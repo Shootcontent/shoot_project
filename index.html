@@ -101,9 +101,10 @@
       position: relative;
       overflow: hidden;
       /* Nav is position:fixed and overlays this section.
-         padding-top equal to nav height shifts the flex centre into
-         the actual visible area so the lockup is truly centred. */
+         padding-bottom pulls the visual centre upward so the
+         lockup feels mid-screen, not bottom-heavy. */
       padding-top: 72px;
+      padding-bottom: 12vh;
       box-sizing: border-box;
     }
     .hero-inner {
@@ -1260,7 +1261,7 @@
 
     @media (max-width: 768px) {
       /* Hero: ensure CTA visible on standard phones without scrolling */
-      #hero { min-height: 100svh; padding: 76px 24px 56px; }
+      #hero { min-height: 100svh; padding: 76px 24px 14vh; }
       .hero-logo-img { margin-bottom: -100px; }
       .hero-cta { padding: 14px 44px; font-size: 11px; }
 
