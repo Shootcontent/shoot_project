@@ -115,6 +115,7 @@
       width: 100%;
       position: relative;
       z-index: 1;
+      margin-top: -5vh;
     }
     #hero::before {
       content: '';
@@ -150,8 +151,8 @@
       max-width: 620px;
       width: 100%;
       height: auto;
-      /* PNG carries ~33% blank at bottom — offset proportionally at this size */
-      margin-bottom: -175px;
+      /* PNG carries ~33% blank at bottom — eat it fully */
+      margin-bottom: -210px;
       mix-blend-mode: screen;
       animation: fadeUp 0.8s ease both;
     }
