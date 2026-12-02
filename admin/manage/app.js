@@ -110,7 +110,11 @@ async function boot(token, config) {
 
   const { data: staff, error } = await app.sb
     .from('staff').select('*').eq('id', claims.staff_id).single();
-  if (error || !staff) { $('#gateMsg').textContent = 'Could not load your profile.'; return; }
+  if (error || !staff) {
+    console.error('[boot] staff query error:', error);
+    $('#gateMsg').textContent = `Could not load profile: ${error?.message || 'no data'}`;
+    return;
+  }
   app.me = staff;
 
   $('#meAv').textContent = initials(staff.full_name);
