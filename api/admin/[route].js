@@ -38,6 +38,7 @@ import quote          from './_quote.js';
 import quotes         from './_quotes.js';
 import slots          from './_slots.js';
 import util           from './_util.js';
+import opsToken       from './_ops-token.js';
 
 const ROUTES = {
   audit,
@@ -57,6 +58,7 @@ const ROUTES = {
   quotes,
   slots,
   util,
+  'ops-token':        opsToken,
 };
 
 export default function handler(req, res) {
