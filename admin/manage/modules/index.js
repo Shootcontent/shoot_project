@@ -15,6 +15,7 @@
  */
 import { ICON, stub } from '../ui.js';
 import { renderTeam } from './team.js';
+import { renderPipeline } from './pipeline.js';
 
 export const MODULES = [
   // ── RUNNING THE DAY ──────────────────────────────────────────────────
@@ -72,20 +73,8 @@ export const MODULES = [
   {
     id:'pipeline', title:'Pipeline', short:'Leads', group:'Growing it',
     blurb:'110 researched leads and what happens next', icon:ICON.funnel,
-    minRole:'manager', pinned:true, built:false,
-    render: el => { el.innerHTML = stub({
-      title:'Pipeline',
-      does:[
-        'All 110 researched prospects by stage, segment and owner',
-        'Elad and Divine each see their own list first',
-        'Log a call, visit, email or WhatsApp against a prospect',
-        'Overdue follow-ups surfaced, on the day-0 / 3 / 7 / 14 / 30 cadence',
-        'Which SHOOT. package to lead with, per prospect',
-        'The Monday report, generated rather than written',
-      ],
-      status:'Data ready, screen not built',
-      needs:'the shoot_prospects and shoot_activities tables. Schema and all 110 rows are written and validated — they just need running against the database.',
-    }); },
+    minRole:'manager', pinned:true, built:true,
+    render: renderPipeline,
   },
   {
     id:'directory', title:'Directory', short:'Contacts', group:'Growing it',
