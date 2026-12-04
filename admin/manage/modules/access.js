@@ -102,6 +102,7 @@ export async function renderAccess(host) {
           <button class="btn btn--sm btn--ghost" data-enrol="${p.staff_id}">Enrolment code</button>
           <button class="btn btn--sm btn--ghost" data-role="${p.staff_id}">Change role</button>
           ${p.modules_overridden ? `<button class="btn btn--sm btn--ghost" data-default="${p.staff_id}">Back to role default</button>` : ''}
+          <button class="btn btn--sm btn--ghost" style="color:var(--red);border-color:var(--red)" data-del="${p.staff_id}" data-delname="${esc(p.full_name)}">Remove</button>
         </div>
       </div>`;
     }).join('') || '<div class="empty">Nobody yet.</div>';
@@ -111,6 +112,7 @@ export async function renderAccess(host) {
     $$('[data-enrol]').forEach(b => b.addEventListener('click', () => makeCode(b.dataset.enrol)));
     $$('[data-role]').forEach(b => b.addEventListener('click', () => changeRole(b.dataset.role)));
     $$('[data-default]').forEach(b => b.addEventListener('click', () => clearOverride(b.dataset.default)));
+    $$('[data-del]').forEach(b => b.addEventListener('click', () => deletePerson(b.dataset.del, b.dataset.delname)));
   }
 
   // ── actions ─────────────────────────────────────────────────────────
@@ -128,6 +130,22 @@ export async function renderAccess(host) {
     const { error } = await app.sb.from('staff').update({ modules: null }).eq('id', id);
     toast(error ? (error.message || 'Failed') : 'Back to role default', !!error);
     if (!error) load();
+  }
+
+  async function deletePerson(id, name) {
+    if (id === app.me.id) return toast('You cannot remove yourself', true);
+    sheet.open(`
+      <div class="h1" style="font-size:25px;margin:0 0 4px">Remove ${esc(name)}?</div>
+      <p class="sub">This deactivates their account. They won't be able to sign in and won't
+      appear in the team list. Their history (punches, leave, bookings) stays in the audit log.</p>
+      <button class="btn" style="background:var(--red);color:#fff" id="d-go">Remove ${esc(name)}</button>
+      <button class="btn btn--ghost" id="d-x">Cancel</button>`);
+    $('#d-x').onclick = sheet.close;
+    $('#d-go').onclick = async () => {
+      const { error } = await app.sb.from('staff').update({ active: false }).eq('id', id);
+      if (error) return toast(error.message || 'Could not remove', true);
+      sheet.close(); toast(`${name} removed`); load();
+    };
   }
 
   async function changeRole(id) {

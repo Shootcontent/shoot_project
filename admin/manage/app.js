@@ -285,6 +285,22 @@ $('#outBtn').addEventListener('click', signOut);
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') sheet.close(); });
 window.addEventListener('hashchange', () => route(location.hash.slice(1)));
 
+// Load staff list for the sign-in dropdown
+(async () => {
+  try {
+    const r = await _origFetch('/api/admin/auth-staff-list');
+    if (r.ok) {
+      const { staff } = await r.json();
+      const sel = $('#pinCode');
+      if (sel && staff?.length) {
+        sel.innerHTML = staff.map(s =>
+          `<option value="${esc(s.code)}">${esc(s.name)}</option>`
+        ).join('');
+      }
+    }
+  } catch {}
+})();
+
 const saved = sessionStorage.getItem('shoot_tok');
 if (saved) boot(saved).catch(e => {
   console.error('[boot]', e);

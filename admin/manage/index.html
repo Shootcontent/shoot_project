@@ -238,9 +238,10 @@ textarea{min-height:88px;resize:vertical}
       <span style="flex:1;height:1px;background:var(--border)"></span>
     </div>
 
-    <label for="pinCode" style="text-align:left">Sign-in code</label>
-    <input id="pinCode" type="text" autocapitalize="characters" autocomplete="username"
-           placeholder="DIVINE" style="text-align:center;letter-spacing:2px">
+    <label for="pinCode" style="text-align:left">Who are you?</label>
+    <select id="pinCode" style="text-align:center;letter-spacing:1px">
+      <option value="">Loading…</option>
+    </select>
     <label for="pinPin" style="text-align:left">PIN</label>
     <input id="pinPin" type="password" inputmode="numeric" maxlength="6"
            autocomplete="current-password" placeholder="······"

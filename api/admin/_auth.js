@@ -71,6 +71,19 @@ function requiredEnv(res, keys) {
   return true;
 }
 
+// ── auth-staff-list: names for the sign-in dropdown ────────────────────
+export async function authStaffList(req, res) {
+  res.setHeader('Cache-Control', 'public, max-age=60');
+  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
+  if (!requiredEnv(res, ['SUPABASE_URL','SUPABASE_SERVICE_KEY'])) return;
+  const sb = db();
+  const { data } = await sb.from('staff')
+    .select('login_code, preferred_name')
+    .eq('active', true)
+    .order('preferred_name');
+  return res.status(200).json({ staff: (data || []).map(s => ({ code: s.login_code, name: s.preferred_name })) });
+}
+
 // ── auth-config: public Supabase client config ─────────────────────────
 export async function authConfig(req, res) {
   res.setHeader('Cache-Control', 'public, max-age=300');

@@ -39,7 +39,7 @@ import quotes         from './_quotes.js';
 import slots          from './_slots.js';
 import util           from './_util.js';
 import opsToken       from './_ops-token.js';
-import { authConfig, authChallenge, authVerify, authRegisterBegin, authRegisterFinish, authPinLogin } from './_auth.js';
+import { authConfig, authStaffList, authChallenge, authVerify, authRegisterBegin, authRegisterFinish, authPinLogin } from './_auth.js';
 
 const ROUTES = {
   audit,
@@ -61,6 +61,7 @@ const ROUTES = {
   util,
   'ops-token':        opsToken,
   'auth-config':          authConfig,
+  'auth-staff-list':      authStaffList,
   'auth-challenge':       authChallenge,
   'auth-verify':          authVerify,
   'auth-register-begin':  authRegisterBegin,
