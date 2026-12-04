@@ -7,7 +7,7 @@
  *   short    nav label on mobile, where space is tight
  *   blurb    one line under the heading
  *   group    rail grouping
- *   icon     from ICON in app.js
+ *   icon     from ICON in ui.js
  *   minRole  casual | staff | manager | owner — the shell gates on this
  *   pinned   show in the mobile bottom bar
  *   built    false renders an honest placeholder
@@ -23,6 +23,7 @@ import { renderDirectory } from './directory.js';
 import { renderPackages } from './packages.js';
 import { renderMembers } from './members.js';
 import { renderReports } from './reports.js';
+import { renderAccess } from './access.js';
 
 export const MODULES = [
   // ── RUNNING THE DAY ──────────────────────────────────────────────────
@@ -85,5 +86,11 @@ export const MODULES = [
     blurb:'Your day, your leave, the team', icon:ICON.clock,
     minRole:'casual', pinned:true, built:true,
     render: renderTeam,
+  },
+  {
+    id:'access', title:'Access', short:'Access', group:'People',
+    blurb:'Who exists, what they can open, and their sign-in', icon:ICON.people,
+    minRole:'owner', pinned:false, built:true,
+    render: renderAccess,
   },
 ];

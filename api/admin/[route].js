@@ -39,6 +39,7 @@ import quotes         from './_quotes.js';
 import slots          from './_slots.js';
 import util           from './_util.js';
 import opsToken       from './_ops-token.js';
+import { authConfig, authChallenge, authVerify, authRegisterBegin, authRegisterFinish, authPinLogin } from './_auth.js';
 
 const ROUTES = {
   audit,
@@ -59,6 +60,12 @@ const ROUTES = {
   slots,
   util,
   'ops-token':        opsToken,
+  'auth-config':          authConfig,
+  'auth-challenge':       authChallenge,
+  'auth-verify':          authVerify,
+  'auth-register-begin':  authRegisterBegin,
+  'auth-register-finish': authRegisterFinish,
+  'auth-pin-login':       authPinLogin,
 };
 
 export default function handler(req, res) {

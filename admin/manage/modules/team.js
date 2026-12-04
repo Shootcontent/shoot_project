@@ -142,7 +142,7 @@ async function paintLeave(el) {
     <button class="btn" id="reqBtn">Request leave</button>
     <div class="sect">Your requests</div>
     <div class="card" id="leaveList"><div class="row-sub">Loading…</div></div>
-    ${can('manager') ? '<div class="sect">Awaiting your decision</div><div class="card" id="approveList"></div>' : ''}`;
+    ${can('owner') ? '<div class="sect">Awaiting your decision</div><div class="card" id="approveList"></div>' : ''}`;
 
   await load();
 
@@ -165,7 +165,7 @@ async function paintLeave(el) {
         <span class="pill pill--${r.status==='approved'?'ok':r.status==='declined'?'no':'pend'}">${esc(r.status)}</span>
       </div>`).join('') : '<div class="row-sub">No requests yet.</div>';
 
-    if (can('manager')) {
+    if (can('owner')) {
       const { data: pend } = await app.sb.from('leave_requests')
         .select('*, staff:staff_id(full_name,preferred_name)')
         .eq('status','pending').order('start_date');

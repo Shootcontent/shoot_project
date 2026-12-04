@@ -11,6 +11,7 @@
 
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import jwt from 'jsonwebtoken';
 import { kv } from './_kv.js';
 
 const SESSION_TTL   = 60 * 60 * 24;      // 24 hours
@@ -55,24 +56,38 @@ export async function destroySession(token) {
 /**
  * Call at the top of any admin handler.
  * Returns { username } on success, or sends 401 and returns null.
+ *
+ * Accepts EITHER:
+ *   1. The original admin session cookie (__shoot_admin → Redis), OR
+ *   2. A JWT Bearer token from the new PIN/passkey auth system
+ *      (must have role_level manager or owner).
  */
 export async function requireSession(req, res) {
+  // Try the original cookie-based session first
   const token = parseToken(req);
-  if (!token) {
-    res.status(401).json({ error: 'Unauthorised.' });
-    return null;
+  if (token) {
+    const raw = await kv('GET', `admin:session:${token}`);
+    if (raw) {
+      try { return JSON.parse(raw); } catch {}
+    }
   }
-  const raw = await kv('GET', `admin:session:${token}`);
-  if (!raw) {
-    res.status(401).json({ error: 'Session expired. Please log in again.' });
-    return null;
+
+  // Fall back to JWT Bearer token from the new auth system
+  const auth = req.headers['authorization'] || '';
+  if (auth.startsWith('Bearer ')) {
+    const secret = process.env.SUPABASE_JWT_SECRET;
+    if (secret) {
+      try {
+        const claims = jwt.verify(auth.slice(7), secret);
+        if (claims.role_level === 'owner' || claims.role_level === 'manager') {
+          return { username: claims.name || 'staff' };
+        }
+      } catch {}
+    }
   }
-  try {
-    return JSON.parse(raw);
-  } catch {
-    res.status(401).json({ error: 'Invalid session.' });
-    return null;
-  }
+
+  res.status(401).json({ error: 'Unauthorised.' });
+  return null;
 }
 
 // ── Rate limiting ─────────────────────────────────────────────────────────────

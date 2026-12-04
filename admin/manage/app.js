@@ -1,9 +1,8 @@
 /**
  * SHOOT. Manage — application shell.
  *
- * Uses the existing admin session (PIN login at /admin/).
- * After session validation, fetches a per-staff Supabase JWT
- * via /api/admin/ops-token so RLS works per person.
+ * Owns: auth (PIN + passkey), role gating, routing, navigation, shared UI.
+ * Owns no business logic — every screen is a module in /modules.
  */
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { $, $$, esc, initials, toast, sheet, ICON } from './ui.js';
@@ -12,93 +11,148 @@ import { MODULES } from './modules/index.js';
 export { $, $$, esc, toast, sheet, ICON } from './ui.js';
 
 // ── state ──────────────────────────────────────────────────────────────
-export const app = { sb: null, me: null, token: null };
+export const app = { sb: null, me: null, token: null, authMethod: 'pin' };
 
 const ROLE_RANK = { casual: 0, staff: 1, manager: 2, owner: 3 };
 export const can = need => ROLE_RANK[app.me?.role_level ?? 'casual'] >= ROLE_RANK[need];
 
-// ══ AUTH (reuses existing admin session) ══════════════════════════════
-async function init() {
+// ══ AUTH ═══════════════════════════════════════════════════════════════
+const b64url = {
+  dec: s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0)),
+  enc: b => btoa(String.fromCharCode(...new Uint8Array(b)))
+          .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+};
+
+async function signIn() {
   const msg = $('#gateMsg');
-
-  // 1. Check admin session
-  const meRes = await fetch('/api/admin/me');
-  if (!meRes.ok) {
-    window.location.href = '/admin/';
-    return;
-  }
-
-  // 2. Fetch staff list + Supabase config
-  msg.textContent = 'Loading staff…';
-  const listRes = await fetch('/api/admin/ops-token');
-  if (!listRes.ok) {
-    msg.textContent = 'Could not load staff. Is the ops schema set up?';
-    return;
-  }
-  const { staff: staffList, config } = await listRes.json();
-
-  if (!staffList || staffList.length === 0) {
-    msg.textContent = 'No staff members found. Insert at least one row in ops.staff.';
-    return;
-  }
-
-  // 3. Auto-select if one person, otherwise show picker
-  const saved = sessionStorage.getItem('shoot_staff');
-  const match = saved && staffList.find(s => s.id === saved);
-
-  if (match) {
-    await selectStaff(match.id, config);
-  } else if (staffList.length === 1) {
-    await selectStaff(staffList[0].id, config);
-  } else {
-    showPicker(staffList, config);
-  }
-}
-
-function showPicker(staffList, config) {
-  const picker = $('#staffPicker');
-  picker.innerHTML = staffList.map(s =>
-    `<option value="${s.id}">${esc(s.preferred_name || s.full_name)} — ${s.role_level}</option>`
-  ).join('');
-  picker.classList.remove('hide');
-
-  const btn = $('#continueBtn');
-  btn.classList.remove('hide');
-  btn.onclick = () => selectStaff(picker.value, config);
-
-  $('#gateMsg').textContent = 'Who are you?';
-}
-
-async function selectStaff(staffId, config) {
-  const msg = $('#gateMsg');
-  msg.textContent = 'Signing in…';
+  if (!window.PublicKeyCredential) { msg.textContent = 'This browser has no passkey support.'; return; }
   try {
-    const r = await fetch('/api/admin/ops-token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ staff_id: staffId })
+    msg.textContent = 'Waiting for Face ID\u2026';
+    const opts = await (await fetch('/api/admin/auth-challenge', { method:'POST' })).json();
+    if (opts.error) throw new Error(opts.error);
+    opts.challenge = b64url.dec(opts.challenge);
+    (opts.allowCredentials || []).forEach(c => c.id = b64url.dec(c.id));
+
+    const cred = await navigator.credentials.get({ publicKey: opts });
+    const r = await fetch('/api/admin/auth-verify', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        id: cred.id, rawId: b64url.enc(cred.rawId), type: cred.type,
+        response: {
+          clientDataJSON:    b64url.enc(cred.response.clientDataJSON),
+          authenticatorData: b64url.enc(cred.response.authenticatorData),
+          signature:         b64url.enc(cred.response.signature),
+          userHandle:        cred.response.userHandle ? b64url.enc(cred.response.userHandle) : null
+        }
+      })
     });
-    if (!r.ok) {
-      const err = await r.json().catch(() => ({}));
-      throw new Error(err.error || 'Could not get token.');
-    }
-    const { token } = await r.json();
-    sessionStorage.setItem('shoot_staff', staffId);
-    await boot(token, config);
+    const out = await r.json();
+    if (!r.ok || out.error) throw new Error(out.error || 'Sign-in failed');
+    sessionStorage.setItem('shoot_tok', out.token);
+    await boot(out.token);
+  } catch (e) {
+    msg.textContent = e.name === 'NotAllowedError' ? 'Cancelled.' : (e.message || 'Could not sign in.');
+  }
+}
+
+async function enrol() {
+  const msg = $('#gateMsg');
+  const code = prompt('Enrolment code from Elad:');
+  if (!code) return;
+  try {
+    msg.textContent = 'Registering this device\u2026';
+    const opts = await (await fetch('/api/admin/auth-register-begin', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ code })
+    })).json();
+    if (opts.error) throw new Error(opts.error);
+    opts.challenge = b64url.dec(opts.challenge);
+    opts.user.id   = b64url.dec(opts.user.id);
+    (opts.excludeCredentials || []).forEach(c => c.id = b64url.dec(c.id));
+
+    const cred = await navigator.credentials.create({ publicKey: opts });
+    const r = await fetch('/api/admin/auth-register-finish', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        code, id: cred.id, rawId: b64url.enc(cred.rawId), type: cred.type,
+        response: {
+          clientDataJSON:    b64url.enc(cred.response.clientDataJSON),
+          attestationObject: b64url.enc(cred.response.attestationObject)
+        }
+      })
+    });
+    const out = await r.json();
+    if (!r.ok || out.error) throw new Error(out.error || 'Registration failed');
+    msg.textContent = 'Device registered. Now sign in with Face ID.';
+  } catch (e) {
+    msg.textContent = e.name === 'NotAllowedError' ? 'Cancelled.' : (e.message || 'Could not register.');
+  }
+}
+
+async function pinSignIn() {
+  const msg = $('#gateMsg');
+  const codeEl = $('#pinCode'), pinEl = $('#pinPin');
+  const login_code = (codeEl?.value || '').trim().toUpperCase();
+  const pin = (pinEl?.value || '').trim();
+  if (!login_code || !/^[0-9]{6}$/.test(pin)) {
+    msg.textContent = 'Sign-in code and a 6-digit PIN.'; return;
+  }
+  try {
+    msg.textContent = 'Checking\u2026';
+    const r = await fetch('/api/admin/auth-pin-login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ login_code, pin })
+    });
+    const out = await r.json();
+    if (!r.ok || out.error) throw new Error(out.error || 'Sign-in failed');
+    if (pinEl) pinEl.value = '';
+    sessionStorage.setItem('shoot_tok', out.token);
+    await boot(out.token);
   } catch (e) {
     msg.textContent = e.message || 'Could not sign in.';
   }
 }
 
+/** A PIN the owner issued is a shared secret. Change it before anything else. */
+async function forcePinChange() {
+  $('#gate').style.display = 'none';
+  $('#shell').classList.add('on');
+  $('#views').innerHTML = `
+    <h1 class="h1">New PIN.</h1>
+    <p class="sub">That PIN was set for you, so someone else knows it. Pick your own before
+    you carry on \u2014 it is what clocks you in and out, and attendance is pay.</p>
+    <div style="max-width:380px">
+      <label for="np1">New 6-digit PIN</label>
+      <input id="np1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+      <label for="np2">Again</label>
+      <input id="np2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+      <button class="btn" id="npGo">Set my PIN</button>
+      <p class="sub" id="npMsg" style="min-height:22px;margin-top:12px"></p>
+    </div>`;
+  $('#npGo').addEventListener('click', async () => {
+    const a = $('#np1').value.trim(), b = $('#np2').value.trim();
+    if (!/^[0-9]{6}$/.test(a)) return ($('#npMsg').textContent = 'Six digits.');
+    if (a !== b)               return ($('#npMsg').textContent = 'Those do not match.');
+    const { error } = await app.sb.rpc('set_pin', {
+      p_staff_id: app.me.id, p_pin: a, p_forced: false,
+    });
+    if (error) return ($('#npMsg').textContent = error.message || 'Could not set that PIN.');
+    location.reload();
+  });
+}
+
 function signOut() {
-  sessionStorage.removeItem('shoot_staff');
-  window.location.href = '/admin/';
+  sessionStorage.removeItem('shoot_tok');
+  location.reload();
 }
 
 // ══ BOOT ═══════════════════════════════════════════════════════════════
-async function boot(token, config) {
+async function boot(token) {
+  const cfg = await (await fetch('/api/admin/auth-config')).json();
+  if (cfg.error) { $('#gateMsg').textContent = 'Server not configured.'; return; }
+
   app.token = token;
-  app.sb = createClient(config.url, config.anonKey, {
+  app.sb = createClient(cfg.url, cfg.anonKey, {
     global: { headers: { Authorization: `Bearer ${token}` } },
     auth:   { persistSession: false, autoRefreshToken: false },
     db:     { schema: 'ops' }
@@ -106,12 +160,27 @@ async function boot(token, config) {
 
   let claims;
   try { claims = JSON.parse(atob(token.split('.')[1])); }
-  catch { $('#gateMsg').textContent = 'Invalid token.'; return; }
+  catch { $('#gateMsg').textContent = 'That session is not valid.'; return; }
+
+  if (claims.exp && claims.exp * 1000 < Date.now()) {
+    sessionStorage.removeItem('shoot_tok');
+    $('#gateMsg').textContent = 'Session expired. Sign in again.';
+    return;
+  }
 
   const { data: staff, error } = await app.sb
     .from('staff').select('*').eq('id', claims.staff_id).single();
   if (error || !staff) { $('#gateMsg').textContent = 'Could not load your profile.'; return; }
   app.me = staff;
+  app.authMethod = claims.amr || 'passkey';
+
+  // Which screens this person may open
+  const { data: access } = await app.sb
+    .from('my_access').select('modules, pin_must_change').eq('staff_id', staff.id).maybeSingle();
+  app.modules = access?.modules ?? null;
+
+  // A PIN the owner issued or reset is a shared secret until it's changed
+  if (access?.pin_must_change) { await forcePinChange(); return; }
 
   $('#meAv').textContent = initials(staff.full_name);
   $('#gate').style.display = 'none';
@@ -122,8 +191,16 @@ async function boot(token, config) {
 }
 
 // ══ NAV & ROUTING ══════════════════════════════════════════════════════
-const visible = () => MODULES.filter(m => can(m.minRole));
-const defaultModule = () => can('manager') ? 'dashboard' : 'team';
+const visible = () => MODULES.filter(m =>
+  can(m.minRole) && (!app.modules || app.modules.includes(m.id)));
+
+const defaultModule = () => {
+  const ids = visible().map(m => m.id);
+  for (const pick of [can('manager') ? 'dashboard' : 'team', 'team', 'directory']) {
+    if (ids.includes(pick)) return pick;
+  }
+  return ids[0] ?? 'team';
+};
 
 function buildNav() {
   const mods = visible();
@@ -179,14 +256,40 @@ export async function route(id) {
   window.scrollTo(0, 0);
 }
 
+// ── inject JWT into admin API calls ────────────────────────────────────
+// Existing modules call /api/admin/* endpoints that check for the admin
+// session cookie. With the new PIN/passkey auth we don't set that cookie,
+// so we inject the JWT as a Bearer token. requireSession in _admin-auth.js
+// accepts either.
+const _origFetch = window.fetch;
+window.fetch = function(input, init) {
+  const url = typeof input === 'string' ? input : input?.url || '';
+  if (url.startsWith('/api/admin/') && app.token) {
+    init = { ...(init || {}) };
+    const h = init.headers;
+    if (h instanceof Headers) {
+      if (!h.has('Authorization')) h.set('Authorization', `Bearer ${app.token}`);
+    } else {
+      init.headers = { ...h, Authorization: `Bearer ${app.token}` };
+    }
+  }
+  return _origFetch.call(this, input, init);
+};
+
 // ── wire up ────────────────────────────────────────────────────────────
+$('#signinBtn').addEventListener('click', signIn);
+$('#pinBtn')?.addEventListener('click', pinSignIn);
+$('#pinPin')?.addEventListener('keydown', e => { if (e.key === 'Enter') pinSignIn(); });
+$('#enrolBtn').addEventListener('click', enrol);
 $('#outBtn').addEventListener('click', signOut);
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') sheet.close(); });
 window.addEventListener('hashchange', () => route(location.hash.slice(1)));
 
-init().catch(e => {
-  console.error('[init]', e);
-  $('#gateMsg').textContent = 'Could not start. Check the console.';
+const saved = sessionStorage.getItem('shoot_tok');
+if (saved) boot(saved).catch(e => {
+  console.error('[boot]', e);
+  sessionStorage.removeItem('shoot_tok');
+  $('#gateMsg').textContent = 'Could not restore your session.';
 });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/admin/manage/sw.js').catch(() => {});

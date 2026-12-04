@@ -224,14 +224,31 @@ textarea{min-height:88px;resize:vertical}
 </head>
 <body>
 
-<!-- gate: staff picker (admin session already valid) -->
+<!-- sign in -->
 <div id="gate">
   <div class="gate-in">
     <div class="gate-logo">SHOOT<span>.</span></div>
     <p class="gate-sub">Management<br>135 Albert Road, Woodstock</p>
-    <select id="staffPicker" class="hide" style="margin-bottom:12px"></select>
-    <button class="btn hide" id="continueBtn">Continue</button>
-    <p class="gate-sub" id="gateMsg" style="margin:22px 0 0;min-height:36px">Loading…</p>
+    <button class="btn" id="signinBtn">Sign in with Face ID</button>
+
+    <div style="display:flex;align-items:center;gap:12px;margin:26px 0 4px">
+      <span style="flex:1;height:1px;background:var(--border)"></span>
+      <span style="font-size:10px;font-weight:900;letter-spacing:1.8px;
+                   text-transform:uppercase;color:var(--dim)">or PIN</span>
+      <span style="flex:1;height:1px;background:var(--border)"></span>
+    </div>
+
+    <label for="pinCode" style="text-align:left">Sign-in code</label>
+    <input id="pinCode" type="text" autocapitalize="characters" autocomplete="username"
+           placeholder="DIVINE" style="text-align:center;letter-spacing:2px">
+    <label for="pinPin" style="text-align:left">PIN</label>
+    <input id="pinPin" type="password" inputmode="numeric" maxlength="6"
+           autocomplete="current-password" placeholder="······"
+           style="text-align:center;letter-spacing:8px;font-size:20px">
+    <button class="btn btn--ghost" id="pinBtn">Sign in with PIN</button>
+
+    <button class="btn btn--ghost" id="enrolBtn" style="margin-top:22px">Set up Face ID on this device</button>
+    <p class="gate-sub" id="gateMsg" style="margin:22px 0 0;min-height:36px"></p>
   </div>
 </div>
 
@@ -244,7 +261,7 @@ textarea{min-height:88px;resize:vertical}
     <div class="topbar-sp"></div>
     <div class="who">
       <div class="avatar" id="meAv"></div>
-      <button class="btn btn--sm btn--ghost" id="outBtn">Back to admin</button>
+      <button class="btn btn--sm btn--ghost" id="outBtn">Sign out</button>
     </div>
   </div></header>
 
