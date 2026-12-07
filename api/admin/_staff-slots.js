@@ -25,8 +25,8 @@
  */
 
 import jwt from 'jsonwebtoken';
-import { createBlock, removeBlock, timeToMins, minsToTime } from './_slot-block.js';
-import { kv, kvHGetAll } from './_kv.js';
+import { createBlock, removeBlock, timeToMins, minsToTime } from '../_slot-block.js';
+import { kv, kvHGetAll } from '../_kv.js';
 
 const DURATION_MINS = { '90min': 90, '2hrs': 120, '3hrs': 180, halfday: 300, fullday: 600 };
 const STUDIOS = ['curve', 'studio1', 'pool'];

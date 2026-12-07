@@ -309,9 +309,9 @@ export async function renderStudio(host) {
 
     try {
       // 1. Check slot availability via staff-slots endpoint
-      const slotRes = await fetch('/api/staff-slots', {
+      const slotRes = await fetch('/api/admin/staff-slots', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${app.token}` },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'check', studio, date, time, duration }),
       });
       const slotData = await slotRes.json();
@@ -387,9 +387,9 @@ export async function renderStudio(host) {
 
     try {
       // 1. Block the slot via staff-slots
-      const blockRes = await fetch('/api/staff-slots', {
+      const blockRes = await fetch('/api/admin/staff-slots', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${app.token}` },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'block',
           studio, date, time, duration,
@@ -422,9 +422,9 @@ export async function renderStudio(host) {
         if (error) throw error;
       } catch (dbErr) {
         // If DB insert fails, release the block
-        await fetch('/api/staff-slots', {
+        await fetch('/api/admin/staff-slots', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${app.token}` },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'release', blockId, blockedBy: `staff:${app.me.id}` }),
         }).catch(() => {});
         throw new Error(dbErr.message || 'Could not save booking');
@@ -493,9 +493,9 @@ export async function renderStudio(host) {
         try {
           // Release the block
           if (blockId) {
-            await fetch('/api/staff-slots', {
+            await fetch('/api/admin/staff-slots', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${app.token}` },
+              headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ action: 'release', blockId, blockedBy: `staff:${app.me.id}` }),
             });
           }
