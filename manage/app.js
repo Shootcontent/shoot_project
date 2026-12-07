@@ -204,9 +204,18 @@ async function offerBiometricEnrol() {
 }
 
 // ══ BOOT ═══════════════════════════════════════════════════════════════
+function bootError(msg) {
+  const booting = document.getElementById('booting');
+  const bootMsg = document.getElementById('bootMsg');
+  const gate = $('#gate');
+  if (booting) booting.style.display = 'none';
+  if (gate) gate.style.display = '';
+  $('#gateMsg').textContent = msg;
+}
+
 async function boot(token) {
   const cfg = await (await fetch('/api/admin/auth-config')).json();
-  if (cfg.error) { $('#gateMsg').textContent = 'Server not configured.'; return; }
+  if (cfg.error) { bootError('Server not configured.'); return; }
 
   app.token = token;
   app.sb = createClient(cfg.url, cfg.anonKey, {
@@ -217,17 +226,17 @@ async function boot(token) {
 
   let claims;
   try { claims = JSON.parse(atob(token.split('.')[1])); }
-  catch { $('#gateMsg').textContent = 'That session is not valid.'; return; }
+  catch { bootError('That session is not valid.'); return; }
 
   if (claims.exp && claims.exp * 1000 < Date.now()) {
     sessionStorage.removeItem('shoot_tok');
-    $('#gateMsg').textContent = 'Session expired. Sign in again.';
+    bootError('Session expired. Sign in again.');
     return;
   }
 
   const { data: staff, error } = await app.sb
     .from('staff').select('*').eq('id', claims.staff_id).single();
-  if (error || !staff) { $('#gateMsg').textContent = 'Could not load your profile.'; return; }
+  if (error || !staff) { bootError('Could not load your profile.'); return; }
   app.me = staff;
   app.authMethod = claims.amr || 'passkey';
 

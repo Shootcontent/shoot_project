@@ -381,6 +381,14 @@ textarea{min-height:88px;resize:vertical}
       document.getElementById('gate').style.display = 'none';
       var boot = document.getElementById('booting');
       boot.style.display = 'grid';
+      // Timeout feedback while waiting for ES module CDN
+      var bootMsg = document.getElementById('bootMsg');
+      setTimeout(function(){ if (boot.style.display !== 'none') bootMsg.textContent = 'Still loading app…'; }, 8000);
+      setTimeout(function(){
+        if (boot.style.display !== 'none') {
+          bootMsg.innerHTML = 'Taking too long.<br><button onclick="location.reload()" style="margin-top:12px;padding:10px 28px;border-radius:10px;background:#c6ff00;color:#000;font-weight:900;font-size:13px;border:none;cursor:pointer">Reload</button>';
+        }
+      }, 20000);
     })
     .catch(function(e){
       showError(e.message || 'Could not sign in.');
@@ -410,6 +418,26 @@ textarea{min-height:88px;resize:vertical}
   });
 })();
 </script>
-<script type="module" src="./app.js?v=5"></script>
+<script>
+// Catch silent ES module errors and show them on the booting screen
+window.addEventListener('error', function(e) {
+  var b = document.getElementById('booting');
+  var m = document.getElementById('bootMsg');
+  if (b && b.style.display !== 'none' && m) {
+    m.innerHTML = 'Error: ' + (e.message || 'Module failed to load') +
+      '<br><button onclick="location.reload()" style="margin-top:12px;padding:10px 28px;border-radius:10px;background:#c6ff00;color:#000;font-weight:900;font-size:13px;border:none;cursor:pointer">Reload</button>';
+  }
+});
+window.addEventListener('unhandledrejection', function(e) {
+  var b = document.getElementById('booting');
+  var m = document.getElementById('bootMsg');
+  if (b && b.style.display !== 'none' && m) {
+    var reason = e.reason ? (e.reason.message || String(e.reason)) : 'Unknown error';
+    m.innerHTML = reason +
+      '<br><button onclick="location.reload()" style="margin-top:12px;padding:10px 28px;border-radius:10px;background:#c6ff00;color:#000;font-weight:900;font-size:13px;border:none;cursor:pointer">Reload</button>';
+  }
+});
+</script>
+<script type="module" src="./app.js?v=6"></script>
 </body>
 </html>
