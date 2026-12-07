@@ -20,6 +20,10 @@ import jwt from 'jsonwebtoken';
 
 const RP_ID     = process.env.RP_ID;
 const RP_ORIGIN = process.env.RP_ORIGIN;
+// Accept both www and non-www origins for WebAuthn verification
+const RP_ORIGINS = RP_ORIGIN ? [RP_ORIGIN,
+  RP_ORIGIN.includes('://www.') ? RP_ORIGIN.replace('://www.', '://') : RP_ORIGIN.replace('://', '://www.')
+] : [];
 const RP_NAME   = 'SHOOT. Team';
 const CHALLENGE_COOKIE = '__shoot_chal';
 const TOKEN_TTL     = 60 * 60 * 12;
@@ -131,7 +135,7 @@ export async function authVerify(req, res) {
     const verification = await verifyAuthenticationResponse({
       response: body,
       expectedChallenge: expected,
-      expectedOrigin: RP_ORIGIN,
+      expectedOrigin: RP_ORIGINS,
       expectedRPID: RP_ID,
       requireUserVerification: true,
       credential: {
@@ -255,7 +259,7 @@ export async function authRegisterFinish(req, res) {
     const verification = await verifyRegistrationResponse({
       response: req.body,
       expectedChallenge: expected,
-      expectedOrigin: RP_ORIGIN,
+      expectedOrigin: RP_ORIGINS,
       expectedRPID: RP_ID,
       requireUserVerification: true,
     });
