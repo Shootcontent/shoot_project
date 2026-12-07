@@ -4,7 +4,7 @@
  * Owns: auth (PIN + passkey), role gating, routing, navigation, shared UI.
  * Owns no business logic — every screen is a module in /modules.
  */
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const { createClient } = window.supabase;
 import { $, $$, esc, initials, toast, sheet, ICON } from './ui.js';
 import { MODULES } from './modules/index.js';
 
