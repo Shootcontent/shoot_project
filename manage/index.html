@@ -10,8 +10,24 @@
 <link rel="manifest" href="./manifest.json">
 <title>SHOOT. Manage</title>
 <script>
-// Kill ALL service workers and caches on every load until stable
-if ('serviceWorker' in navigator) {
+// Kill ALL service workers and caches — force clean slate
+if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+  // A SW is controlling this page — nuke it and hard-reload
+  navigator.serviceWorker.getRegistrations().then(function(regs){
+    return Promise.all(regs.map(function(r){ return r.unregister(); }));
+  }).then(function(){
+    return caches.keys().then(function(keys){
+      return Promise.all(keys.map(function(k){ return caches.delete(k); }));
+    });
+  }).then(function(){
+    // Reload bypassing cache
+    location.href = '/manage/?_=' + Date.now();
+  });
+  // Stop the rest of the page from executing until reload
+  document.write('<div style="background:#000;color:#c6ff00;min-height:100vh;display:grid;place-items:center;font-family:sans-serif;font-weight:900;font-size:18px">Clearing cache…</div>');
+  document.close();
+} else if ('serviceWorker' in navigator) {
+  // No SW controlling but clean up any registered ones
   navigator.serviceWorker.getRegistrations().then(function(regs){
     regs.forEach(function(r){ r.unregister(); });
   });
