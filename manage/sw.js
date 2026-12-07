@@ -2,8 +2,8 @@
  * Minimal service worker — enough to make the app installable.
  * Does NOT cache API responses.
  */
-const SHELL = 'shoot-manage-v1';
-const FILES = ['/admin/manage/', '/admin/manage/index.html', '/admin/manage/manifest.json'];
+const SHELL = 'shoot-manage-v2';
+const FILES = ['/manage/', '/manage/index.html', '/manage/manifest.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -31,6 +31,6 @@ self.addEventListener('fetch', e => {
         }
         return r;
       })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('/admin/manage/index.html')))
+      .catch(() => caches.match(e.request).then(r => r || caches.match('/manage/index.html')))
   );
 });

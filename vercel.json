@@ -7,5 +7,12 @@
         { "key": "Pragma", "value": "no-cache" }
       ]
     }
+  ],
+  "redirects": [
+    { "source": "/admin/manage/:path*", "destination": "/manage/:path*", "permanent": true },
+    { "source": "/admin/manage",        "destination": "/manage/",        "permanent": true },
+    { "source": "/admin",               "destination": "/manage/",        "permanent": true },
+    { "source": "/admin/",              "destination": "/manage/",        "permanent": true },
+    { "source": "/admin/:path(.*\\.html)", "destination": "/manage/",     "permanent": true }
   ]
 }

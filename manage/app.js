@@ -376,4 +376,4 @@ if (!saved && window.PublicKeyCredential) {
     .catch(() => {});
 }
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/admin/manage/sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/manage/sw.js').catch(() => {});
