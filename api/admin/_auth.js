@@ -241,7 +241,7 @@ export async function authRegisterBegin(req, res) {
     return res.status(200).json(options);
   } catch (err) {
     console.error('[auth] register-begin', err);
-    return res.status(500).json({ error: 'Something went wrong.' });
+    return res.status(500).json({ error: err.message || 'Something went wrong.' });
   }
 }
 
@@ -294,7 +294,7 @@ export async function authRegisterFinish(req, res) {
     return res.status(200).json({ ok: true });
   } catch (err) {
     console.error('[auth] register-finish', err);
-    return res.status(500).json({ error: 'Something went wrong.' });
+    return res.status(500).json({ error: err.message || 'Something went wrong.' });
   }
 }
 
