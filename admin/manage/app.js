@@ -146,6 +146,63 @@ function signOut() {
   location.reload();
 }
 
+// ── biometric enrollment prompt (like BCW) ──────────────────────────
+async function offerBiometricEnrol() {
+  if (!window.PublicKeyCredential) return;
+  const avail = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false);
+  if (!avail) return;
+
+  // Already has a passkey? Skip.
+  const { data: access } = await app.sb
+    .from('my_access').select('has_passkey').eq('staff_id', app.me.id).maybeSingle();
+  if (access?.has_passkey) return;
+
+  // Show prompt after a beat
+  setTimeout(() => {
+    sheet.open(`
+      <div style="text-align:center;padding:8px 0 4px">
+        <div style="font-size:48px;margin-bottom:14px">\ud83d\udd12</div>
+        <div class="h1" style="font-size:22px;margin:0 0 8px">Enable Face ID?</div>
+        <p class="sub" style="margin:0 0 22px">Use Face ID or fingerprint to sign in faster next time. Your PIN still works.</p>
+        <button class="btn" id="bio-yes">Enable</button>
+        <button class="btn btn--ghost" id="bio-no" style="margin-top:8px">Not now</button>
+      </div>`);
+    $('#bio-no').onclick = sheet.close;
+    $('#bio-yes').onclick = async () => {
+      sheet.close();
+      const msg = $('#gateMsg');
+      try {
+        // JWT path — no enrolment code needed
+        const opts = await (await fetch('/api/admin/auth-register-begin', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        })).json();
+        if (opts.error) throw new Error(opts.error);
+        opts.challenge = b64url.dec(opts.challenge);
+        opts.user.id   = b64url.dec(opts.user.id);
+        (opts.excludeCredentials || []).forEach(c => c.id = b64url.dec(c.id));
+
+        const cred = await navigator.credentials.create({ publicKey: opts });
+        const r = await fetch('/api/admin/auth-register-finish', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: cred.id, rawId: b64url.enc(cred.rawId), type: cred.type,
+            response: {
+              clientDataJSON:    b64url.enc(cred.response.clientDataJSON),
+              attestationObject: b64url.enc(cred.response.attestationObject)
+            }
+          })
+        });
+        const out = await r.json();
+        if (!r.ok || out.error) throw new Error(out.error || 'Registration failed');
+        toast('Face ID enabled — use it next time you sign in');
+      } catch (e) {
+        if (e.name !== 'NotAllowedError') toast(e.message || 'Could not set up Face ID', true);
+      }
+    };
+  }, 1200);
+}
+
 // ══ BOOT ═══════════════════════════════════════════════════════════════
 async function boot(token) {
   const cfg = await (await fetch('/api/admin/auth-config')).json();
@@ -188,6 +245,9 @@ async function boot(token) {
 
   buildNav();
   await route(location.hash.slice(1) || defaultModule());
+
+  // After PIN login, offer to set up Face ID (like BCW)
+  if (app.authMethod === 'pin') offerBiometricEnrol();
 }
 
 // ══ NAV & ROUTING ══════════════════════════════════════════════════════
@@ -307,5 +367,13 @@ if (saved) boot(saved).catch(e => {
   sessionStorage.removeItem('shoot_tok');
   $('#gateMsg').textContent = 'Could not restore your session.';
 });
+
+// Auto-trigger Face ID on page load if the device supports passkeys
+// and there is no existing session (like BCW's biometric-first flow)
+if (!saved && window.PublicKeyCredential) {
+  PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
+    .then(ok => { if (ok) setTimeout(() => signIn(), 400); })
+    .catch(() => {});
+}
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/admin/manage/sw.js').catch(() => {});

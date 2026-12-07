@@ -173,24 +173,46 @@ export async function authVerify(req, res) {
 }
 
 // ── auth-register-begin ────────────────────────────────────────────────
+// Accepts EITHER an enrolment code (unauthenticated) OR a valid JWT
+// (already signed in via PIN). The JWT path lets the app prompt "Set up
+// Face ID?" right after PIN login — no code from the owner needed.
 export async function authRegisterBegin(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   if (!requiredEnv(res, ['SUPABASE_URL','SUPABASE_SERVICE_KEY','SUPABASE_JWT_SECRET','RP_ID','RP_ORIGIN'])) return;
   const sb = db();
   try {
+    let staff;
     const code = (req.body?.code || '').trim().toUpperCase();
-    if (!code) return res.status(400).json({ error: 'Enrolment code required.' });
 
-    const { data: row } = await sb.from('enrolment_codes')
-      .select('*').eq('code', code).maybeSingle();
-    if (!row)                              return res.status(400).json({ error: 'Unknown code.' });
-    if (row.used_at)                       return res.status(400).json({ error: 'That code has already been used.' });
-    if (new Date(row.expires_at) < new Date()) return res.status(400).json({ error: 'That code has expired.' });
+    // Path 1: JWT — already authenticated via PIN
+    const auth = req.headers['authorization'] || '';
+    if (!code && auth.startsWith('Bearer ')) {
+      try {
+        const claims = jwt.verify(auth.slice(7), process.env.SUPABASE_JWT_SECRET);
+        const { data: s } = await sb.from('staff')
+          .select('id, full_name, active').eq('id', claims.staff_id).single();
+        if (!s?.active) return res.status(403).json({ error: 'This account is not active.' });
+        staff = s;
+      } catch {
+        return res.status(401).json({ error: 'Session expired. Sign in again.' });
+      }
+    }
 
-    const { data: staff } = await sb.from('staff')
-      .select('id, full_name, active').eq('id', row.staff_id).single();
-    if (!staff?.active) return res.status(403).json({ error: 'This account is not active.' });
+    // Path 2: enrolment code (original flow)
+    if (!staff) {
+      if (!code) return res.status(400).json({ error: 'Enrolment code required.' });
+      const { data: row } = await sb.from('enrolment_codes')
+        .select('*').eq('code', code).maybeSingle();
+      if (!row)                              return res.status(400).json({ error: 'Unknown code.' });
+      if (row.used_at)                       return res.status(400).json({ error: 'That code has already been used.' });
+      if (new Date(row.expires_at) < new Date()) return res.status(400).json({ error: 'That code has expired.' });
+
+      const { data: s } = await sb.from('staff')
+        .select('id, full_name, active').eq('id', row.staff_id).single();
+      if (!s?.active) return res.status(403).json({ error: 'This account is not active.' });
+      staff = s;
+    }
 
     const { data: existing } = await sb.from('webauthn_creds')
       .select('cred_id, transports').eq('staff_id', staff.id);
@@ -257,9 +279,12 @@ export async function authRegisterFinish(req, res) {
       return res.status(400).json({ error: 'That device is already registered.' });
     }
 
-    await sb.from('enrolment_codes')
-      .update({ used_at: new Date().toISOString() })
-      .eq('code', (req.body?.code || '').trim().toUpperCase());
+    const usedCode = (req.body?.code || '').trim().toUpperCase();
+    if (usedCode) {
+      await sb.from('enrolment_codes')
+        .update({ used_at: new Date().toISOString() })
+        .eq('code', usedCode);
+    }
 
     clearChallenge(res);
     return res.status(200).json({ ok: true });
