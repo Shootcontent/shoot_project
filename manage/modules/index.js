@@ -25,6 +25,7 @@ import { renderMembers } from './members.js';
 import { renderReports } from './reports.js';
 import { renderAccess } from './access.js';
 import { renderStudio } from './studio.js';
+import { renderSettings } from './settings.js';
 
 export const MODULES = [
   // ── RUNNING THE DAY ──────────────────────────────────────────────────
@@ -100,5 +101,13 @@ export const MODULES = [
     blurb:'Who exists, what they can open, and their sign-in', icon:ICON.people,
     minRole:'owner', pinned:false, built:true,
     render: renderAccess,
+  },
+
+  // ── SETTINGS ──────────────────────────────────────────────────────────
+  {
+    id:'settings', title:'Settings', short:'Settings', group:'Settings',
+    blurb:'Face ID, sign out, device preferences', icon:ICON.gear,
+    minRole:'casual', pinned:false, built:true,
+    render: renderSettings,
   },
 ];
