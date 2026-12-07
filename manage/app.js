@@ -381,12 +381,4 @@ if (!sessionStorage.getItem('shoot_tok')) {
 }
 
 
-if ('serviceWorker' in navigator) {
-  // Unregister any old service workers from /admin/manage/
-  navigator.serviceWorker.getRegistrations().then(regs => {
-    for (const r of regs) {
-      if (r.scope.includes('/admin/manage')) r.unregister();
-    }
-  });
-  navigator.serviceWorker.register('/manage/sw.js').catch(() => {});
-}
+// No service worker — it caused stale cache issues

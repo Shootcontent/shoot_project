@@ -10,26 +10,15 @@
 <link rel="manifest" href="./manifest.json">
 <title>SHOOT. Manage</title>
 <script>
-// One-time cache nuke: kill stale service workers that serve 404s
-(function(){
-  var v = 'shoot-sw-v8';
-  if (localStorage.getItem('shoot_sw_ver') === v) return;
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then(function(regs){
-      var p = regs.map(function(r){ return r.unregister(); });
-      return Promise.all(p);
-    }).then(function(){
-      return caches.keys();
-    }).then(function(keys){
-      return Promise.all(keys.map(function(k){ return caches.delete(k); }));
-    }).then(function(){
-      localStorage.setItem('shoot_sw_ver', v);
-      location.reload();
-    });
-  } else {
-    localStorage.setItem('shoot_sw_ver', v);
-  }
-})();
+// Kill ALL service workers and caches on every load until stable
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(function(regs){
+    regs.forEach(function(r){ r.unregister(); });
+  });
+  caches.keys().then(function(keys){
+    keys.forEach(function(k){ caches.delete(k); });
+  });
+}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -243,7 +232,7 @@ textarea{min-height:88px;resize:vertical}
 .kanban{-webkit-overflow-scrolling:touch}
 @media(max-width:899px){.kanban{grid-template-columns:repeat(5,minmax(180px,1fr))!important}}
 </style>
-<script src="./supabase.min.js"></script>
+<script src="./supabase.min.js?v=1"></script>
 </head>
 <body>
 
