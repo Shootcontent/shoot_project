@@ -241,6 +241,8 @@ async function boot(token) {
 
   $('#meAv').textContent = initials(staff.full_name);
   $('#gate').style.display = 'none';
+  const booting = document.getElementById('booting');
+  if (booting) booting.style.display = 'none';
   $('#shell').classList.add('on');
 
   buildNav();
@@ -345,12 +347,29 @@ $('#outBtn')?.addEventListener('click', signOut);
 $('#sheet')?.addEventListener('click', e => { if (e.target.id === 'sheet') sheet.close(); });
 window.addEventListener('hashchange', () => route(location.hash.slice(1)));
 
-const saved = sessionStorage.getItem('shoot_tok');
-if (saved) boot(saved).catch(e => {
-  console.error('[boot]', e);
-  sessionStorage.removeItem('shoot_tok');
-  $('#gateMsg').textContent = 'Could not restore your session.';
-});
+// Boot with saved token, or poll for one (inline script may set it after module starts loading)
+function tryBoot() {
+  const tok = sessionStorage.getItem('shoot_tok');
+  if (!tok) return;
+  boot(tok).catch(e => {
+    console.error('[boot]', e);
+    sessionStorage.removeItem('shoot_tok');
+    const gate = $('#gate');
+    const booting = document.getElementById('booting');
+    if (booting) booting.style.display = 'none';
+    if (gate) gate.style.display = '';
+    $('#gateMsg').textContent = 'Could not restore your session.';
+  });
+}
+tryBoot();
+// If no token yet, check again shortly (user may still be logging in via inline script)
+if (!sessionStorage.getItem('shoot_tok')) {
+  const poll = setInterval(() => {
+    if (sessionStorage.getItem('shoot_tok')) { clearInterval(poll); tryBoot(); }
+  }, 500);
+  // Stop polling after 5 minutes
+  setTimeout(() => clearInterval(poll), 300000);
+}
 
 
 if ('serviceWorker' in navigator) {

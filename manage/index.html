@@ -287,6 +287,16 @@ textarea{min-height:88px;resize:vertical}
   </div>
 </div>
 
+<!-- loading state between login and app boot -->
+<div id="booting" style="display:none;position:fixed;inset:0;z-index:200;background:#000;
+  display:none;place-items:center">
+  <div style="text-align:center">
+    <div style="font-size:46px;font-weight:900;font-style:italic;letter-spacing:-2.2px;margin-bottom:16px">
+      SHOOT<span style="color:#c6ff00">.</span></div>
+    <div style="color:#8a8a8a;font-size:13px" id="bootMsg">Loading…</div>
+  </div>
+</div>
+
 <!-- app -->
 <div id="shell">
   <nav class="rail" id="rail"></nav>
@@ -316,14 +326,19 @@ textarea{min-height:88px;resize:vertical}
   var msg = document.getElementById('gateMsg');
   var sel = document.getElementById('pinCode');
 
-  // Load staff list
+  // Load staff list + remember last user
+  var lastUser = '';
+  try { lastUser = localStorage.getItem('shoot_last_user') || ''; } catch(e){}
+
   fetch('/api/admin/auth-staff-list')
     .then(function(r){ return r.json(); })
     .then(function(d){
-      if (sel && d.staff && d.staff.length)
+      if (sel && d.staff && d.staff.length) {
         sel.innerHTML = d.staff.map(function(s){
-          return '<option value="'+s.code+'">'+s.name+'</option>';
+          var selected = s.code === lastUser ? ' selected' : '';
+          return '<option value="'+s.code+'"'+selected+'>'+s.name+'</option>';
         }).join('');
+      }
     })
     .catch(function(){
       if (sel) sel.innerHTML = '<option value="">Tap to retry</option>';
@@ -359,9 +374,13 @@ textarea{min-height:88px;resize:vertical}
         return;
       }
       sessionStorage.setItem('shoot_tok', res.data.token);
+      // Remember who logged in on this device
+      try { localStorage.setItem('shoot_last_user', code); } catch(e){}
       if (msg) msg.textContent = '';
-      // Reload to let the ES module boot with the token
-      location.reload();
+      // Hide gate, show loading screen while ES module boots
+      document.getElementById('gate').style.display = 'none';
+      var boot = document.getElementById('booting');
+      boot.style.display = 'grid';
     })
     .catch(function(e){
       showError(e.message || 'Could not sign in.');
@@ -391,6 +410,6 @@ textarea{min-height:88px;resize:vertical}
   });
 })();
 </script>
-<script type="module" src="./app.js?v=4"></script>
+<script type="module" src="./app.js?v=5"></script>
 </body>
 </html>
