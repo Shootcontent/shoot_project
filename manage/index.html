@@ -9,6 +9,28 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="./manifest.json">
 <title>SHOOT. Manage</title>
+<script>
+// One-time cache nuke: kill stale service workers that serve 404s
+(function(){
+  var v = 'shoot-sw-v8';
+  if (localStorage.getItem('shoot_sw_ver') === v) return;
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function(regs){
+      var p = regs.map(function(r){ return r.unregister(); });
+      return Promise.all(p);
+    }).then(function(){
+      return caches.keys();
+    }).then(function(keys){
+      return Promise.all(keys.map(function(k){ return caches.delete(k); }));
+    }).then(function(){
+      localStorage.setItem('shoot_sw_ver', v);
+      location.reload();
+    });
+  } else {
+    localStorage.setItem('shoot_sw_ver', v);
+  }
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,500;0,700;0,900;1,900&display=swap" rel="stylesheet">
@@ -221,6 +243,7 @@ textarea{min-height:88px;resize:vertical}
 .kanban{-webkit-overflow-scrolling:touch}
 @media(max-width:899px){.kanban{grid-template-columns:repeat(5,minmax(180px,1fr))!important}}
 </style>
+<script src="./supabase.min.js"></script>
 </head>
 <body>
 
@@ -418,7 +441,6 @@ textarea{min-height:88px;resize:vertical}
   });
 })();
 </script>
-<script src="./supabase.min.js"></script>
 <script>
 // Catch silent ES module errors and show them on the booting screen
 window.addEventListener('error', function(e) {
