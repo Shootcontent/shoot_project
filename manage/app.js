@@ -368,12 +368,5 @@ if (saved) boot(saved).catch(e => {
   $('#gateMsg').textContent = 'Could not restore your session.';
 });
 
-// Auto-trigger Face ID on page load if the device supports passkeys
-// and there is no existing session (like BCW's biometric-first flow)
-if (!saved && window.PublicKeyCredential) {
-  PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
-    .then(ok => { if (ok) setTimeout(() => signIn(), 400); })
-    .catch(() => {});
-}
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/manage/sw.js').catch(() => {});
