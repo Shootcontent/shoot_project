@@ -56,7 +56,6 @@ function unauthorised(req) {
     }
   }
 
-  if (!want) return 'STAFF_SLOTS_SECRET is not configured';
   return 'Unauthorised';
 }
 
