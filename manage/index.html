@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<link rel="manifest" href="./manifest.json">
+<link rel="manifest" href="/manage/manifest.json">
 <title>SHOOT. Manage</title>
 <script>
 // Kill ALL service workers and caches — force clean slate
@@ -248,7 +248,7 @@ textarea{min-height:88px;resize:vertical}
 .kanban{-webkit-overflow-scrolling:touch}
 @media(max-width:899px){.kanban{grid-template-columns:repeat(5,minmax(180px,1fr))!important}}
 </style>
-<script src="./supabase.min.js?v=1"></script>
+<script src="/manage/supabase.min.js?v=1"></script>
 </head>
 <body>
 
@@ -466,6 +466,6 @@ window.addEventListener('unhandledrejection', function(e) {
   }
 });
 </script>
-<script type="module" src="./app.js?v=7"></script>
+<script type="module" src="/manage/app.js?v=7"></script>
 </body>
 </html>

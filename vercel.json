@@ -15,6 +15,7 @@
     }
   ],
   "redirects": [
+    { "source": "/manage",              "destination": "/manage/",        "permanent": false },
     { "source": "/admin/manage/",       "destination": "/manage/",        "permanent": true },
     { "source": "/admin/manage/:path(.*)", "destination": "/manage/:path", "permanent": true },
     { "source": "/admin/manage",        "destination": "/manage/",        "permanent": true },
