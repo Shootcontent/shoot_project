@@ -274,6 +274,22 @@ textarea{min-height:88px;resize:vertical}
 <div class="sheet" id="sheet"><div class="sheet-in"><div class="grab"></div><div id="sheetBody"></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script type="module" src="./app.js?v=2"></script>
+<script>
+// Load staff list immediately — doesn't wait for the ES module
+fetch('/api/admin/auth-staff-list')
+  .then(r => r.json())
+  .then(d => {
+    const sel = document.getElementById('pinCode');
+    if (sel && d.staff?.length)
+      sel.innerHTML = d.staff.map(s =>
+        '<option value="'+s.code+'">'+s.name+'</option>'
+      ).join('');
+  })
+  .catch(() => {
+    const sel = document.getElementById('pinCode');
+    if (sel) sel.innerHTML = '<option value="">Tap to retry</option>';
+  });
+</script>
+<script type="module" src="./app.js?v=3"></script>
 </body>
 </html>
