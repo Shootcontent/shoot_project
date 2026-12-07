@@ -346,20 +346,27 @@ $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') sheet.
 window.addEventListener('hashchange', () => route(location.hash.slice(1)));
 
 // Load staff list for the sign-in dropdown
-(async () => {
+async function loadStaffList() {
+  const sel = $('#pinCode');
+  if (!sel) return;
   try {
     const r = await _origFetch('/api/admin/auth-staff-list');
-    if (r.ok) {
-      const { staff } = await r.json();
-      const sel = $('#pinCode');
-      if (sel && staff?.length) {
-        sel.innerHTML = staff.map(s =>
-          `<option value="${esc(s.code)}">${esc(s.name)}</option>`
-        ).join('');
-      }
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const { staff } = await r.json();
+    if (staff?.length) {
+      sel.innerHTML = staff.map(s =>
+        `<option value="${esc(s.code)}">${esc(s.name)}</option>`
+      ).join('');
+    } else {
+      sel.innerHTML = '<option value="">No staff found</option>';
     }
-  } catch {}
-})();
+  } catch (e) {
+    console.error('[staff-list]', e);
+    sel.innerHTML = '<option value="">Tap to retry</option>';
+    sel.addEventListener('focus', () => loadStaffList(), { once: true });
+  }
+}
+loadStaffList();
 
 const saved = sessionStorage.getItem('shoot_tok');
 if (saved) boot(saved).catch(e => {
