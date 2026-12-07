@@ -369,4 +369,12 @@ if (saved) boot(saved).catch(e => {
 });
 
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/manage/sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  // Unregister any old service workers from /admin/manage/
+  navigator.serviceWorker.getRegistrations().then(regs => {
+    for (const r of regs) {
+      if (r.scope.includes('/admin/manage')) r.unregister();
+    }
+  });
+  navigator.serviceWorker.register('/manage/sw.js').catch(() => {});
+}
