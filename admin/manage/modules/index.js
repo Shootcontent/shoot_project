@@ -24,6 +24,7 @@ import { renderPackages } from './packages.js';
 import { renderMembers } from './members.js';
 import { renderReports } from './reports.js';
 import { renderAccess } from './access.js';
+import { renderStudio } from './studio.js';
 
 export const MODULES = [
   // ── RUNNING THE DAY ──────────────────────────────────────────────────
@@ -44,6 +45,13 @@ export const MODULES = [
     blurb:'Take and manage bookings', icon:ICON.book,
     minRole:'manager', pinned:false, built:true,
     render: renderBookings,
+  },
+
+  {
+    id:'studio', title:'Book a Studio', short:'Studio', group:'Running the day',
+    blurb:'Book a studio for a client or your own work', icon:ICON.book,
+    minRole:'casual', pinned:false, built:true,
+    render: renderStudio,
   },
 
   // ── GROWING IT ───────────────────────────────────────────────────────
