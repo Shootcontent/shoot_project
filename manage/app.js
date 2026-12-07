@@ -337,36 +337,13 @@ window.fetch = function(input, init) {
 };
 
 // ── wire up ────────────────────────────────────────────────────────────
-$('#signinBtn').addEventListener('click', signIn);
-$('#pinBtn')?.addEventListener('click', pinSignIn);
-$('#pinPin')?.addEventListener('keydown', e => { if (e.key === 'Enter') pinSignIn(); });
-$('#enrolBtn').addEventListener('click', enrol);
-$('#outBtn').addEventListener('click', signOut);
-$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') sheet.close(); });
+// PIN login + staff list are handled by inline script in index.html
+// (runs instantly, doesn't wait for this ES module to load)
+$('#signinBtn')?.addEventListener('click', signIn);
+$('#enrolBtn')?.addEventListener('click', enrol);
+$('#outBtn')?.addEventListener('click', signOut);
+$('#sheet')?.addEventListener('click', e => { if (e.target.id === 'sheet') sheet.close(); });
 window.addEventListener('hashchange', () => route(location.hash.slice(1)));
-
-// Load staff list for the sign-in dropdown
-async function loadStaffList() {
-  const sel = $('#pinCode');
-  if (!sel) return;
-  try {
-    const r = await _origFetch('/api/admin/auth-staff-list');
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const { staff } = await r.json();
-    if (staff?.length) {
-      sel.innerHTML = staff.map(s =>
-        `<option value="${esc(s.code)}">${esc(s.name)}</option>`
-      ).join('');
-    } else {
-      sel.innerHTML = '<option value="">No staff found</option>';
-    }
-  } catch (e) {
-    console.error('[staff-list]', e);
-    sel.innerHTML = '<option value="">Tap to retry</option>';
-    sel.addEventListener('focus', () => loadStaffList(), { once: true });
-  }
-}
-loadStaffList();
 
 const saved = sessionStorage.getItem('shoot_tok');
 if (saved) boot(saved).catch(e => {

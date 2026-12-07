@@ -242,11 +242,45 @@ textarea{min-height:88px;resize:vertical}
     <select id="pinCode" style="text-align:center;letter-spacing:1px">
       <option value="">Loading…</option>
     </select>
-    <label for="pinPin" style="text-align:left">PIN</label>
+
+    <!-- PIN dots -->
+    <div id="pinDots" style="display:flex;justify-content:center;gap:12px;margin:20px 0 16px">
+      <div class="pdot"></div><div class="pdot"></div><div class="pdot"></div>
+      <div class="pdot"></div><div class="pdot"></div><div class="pdot"></div>
+    </div>
+    <style>
+      .pdot{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);
+            transition:background .1s,border-color .1s}
+      .pdot.on{background:var(--lime);border-color:var(--lime)}
+      .pdot.bad{border-color:var(--red);background:var(--red)}
+      .pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:0 auto}
+      .pin-key{width:100%;aspect-ratio:1.4;border-radius:14px;background:rgba(255,255,255,.1);
+               color:#fff;font-size:24px;font-weight:700;font-family:inherit;border:none;
+               cursor:pointer;transition:background .1s}
+      .pin-key:active{background:rgba(198,255,0,.25)}
+      .pin-key--empty{background:transparent;cursor:default}
+      .pin-key--del{font-size:18px;background:rgba(255,255,255,.06)}
+    </style>
+
+    <!-- Number pad -->
+    <div class="pin-grid" id="pinPad">
+      <button class="pin-key" data-k="1">1</button>
+      <button class="pin-key" data-k="2">2</button>
+      <button class="pin-key" data-k="3">3</button>
+      <button class="pin-key" data-k="4">4</button>
+      <button class="pin-key" data-k="5">5</button>
+      <button class="pin-key" data-k="6">6</button>
+      <button class="pin-key" data-k="7">7</button>
+      <button class="pin-key" data-k="8">8</button>
+      <button class="pin-key" data-k="9">9</button>
+      <button class="pin-key pin-key--empty" disabled></button>
+      <button class="pin-key" data-k="0">0</button>
+      <button class="pin-key pin-key--del" data-k="del">&#x232B;</button>
+    </div>
+
+    <!-- hidden input for keyboard support on desktop -->
     <input id="pinPin" type="password" inputmode="numeric" maxlength="6"
-           autocomplete="current-password" placeholder="······"
-           style="text-align:center;letter-spacing:8px;font-size:20px">
-    <button class="btn btn--ghost" id="pinBtn">Sign in with PIN</button>
+           autocomplete="current-password" style="position:absolute;left:-9999px;opacity:0">
 
     <button class="btn btn--ghost" id="enrolBtn" style="margin-top:22px">Set up Face ID on this device</button>
     <p class="gate-sub" id="gateMsg" style="margin:22px 0 0;min-height:36px"></p>
@@ -275,21 +309,88 @@ textarea{min-height:88px;resize:vertical}
 <div class="toast" id="toast"></div>
 
 <script>
-// Load staff list immediately — doesn't wait for the ES module
-fetch('/api/admin/auth-staff-list')
-  .then(r => r.json())
-  .then(d => {
-    const sel = document.getElementById('pinCode');
-    if (sel && d.staff?.length)
-      sel.innerHTML = d.staff.map(s =>
-        '<option value="'+s.code+'">'+s.name+'</option>'
-      ).join('');
-  })
-  .catch(() => {
-    const sel = document.getElementById('pinCode');
-    if (sel) sel.innerHTML = '<option value="">Tap to retry</option>';
+// ── Inline login — runs immediately, no ES module dependency ──
+(function() {
+  var pin = '';
+  var dots = document.querySelectorAll('.pdot');
+  var msg = document.getElementById('gateMsg');
+  var sel = document.getElementById('pinCode');
+
+  // Load staff list
+  fetch('/api/admin/auth-staff-list')
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (sel && d.staff && d.staff.length)
+        sel.innerHTML = d.staff.map(function(s){
+          return '<option value="'+s.code+'">'+s.name+'</option>';
+        }).join('');
+    })
+    .catch(function(){
+      if (sel) sel.innerHTML = '<option value="">Tap to retry</option>';
+    });
+
+  function updateDots() {
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle('on', i < pin.length);
+      dots[i].classList.remove('bad');
+    }
+  }
+
+  function showError(text) {
+    for (var i = 0; i < dots.length; i++) dots[i].classList.add('bad');
+    if (msg) msg.textContent = text;
+    setTimeout(function(){ pin = ''; updateDots(); }, 600);
+  }
+
+  function doLogin() {
+    var code = sel ? sel.value : '';
+    if (!code) { showError('Select your name first.'); return; }
+    if (msg) msg.textContent = 'Checking\u2026';
+
+    fetch('/api/admin/auth-pin-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ login_code: code, pin: pin })
+    })
+    .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, data: d }; }); })
+    .then(function(res){
+      if (!res.ok || res.data.error) {
+        showError(res.data.error || 'Sign-in failed.');
+        return;
+      }
+      sessionStorage.setItem('shoot_tok', res.data.token);
+      if (msg) msg.textContent = '';
+      // Reload to let the ES module boot with the token
+      location.reload();
+    })
+    .catch(function(e){
+      showError(e.message || 'Could not sign in.');
+    });
+  }
+
+  function pressKey(k) {
+    if (msg) msg.textContent = '';
+    if (k === 'del') { pin = pin.slice(0, -1); updateDots(); return; }
+    if (pin.length >= 6) return;
+    pin += k;
+    updateDots();
+    if (pin.length === 6) doLogin();
+  }
+
+  // PIN pad clicks
+  document.getElementById('pinPad').addEventListener('click', function(e) {
+    var btn = e.target.closest('[data-k]');
+    if (btn) pressKey(btn.dataset.k);
   });
+
+  // Keyboard support (desktop)
+  document.addEventListener('keydown', function(e) {
+    if (!document.getElementById('gate') || document.getElementById('gate').style.display === 'none') return;
+    if (e.key >= '0' && e.key <= '9') pressKey(e.key);
+    else if (e.key === 'Backspace') pressKey('del');
+  });
+})();
 </script>
-<script type="module" src="./app.js?v=3"></script>
+<script type="module" src="./app.js?v=4"></script>
 </body>
 </html>
