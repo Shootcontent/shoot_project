@@ -14,6 +14,11 @@ Shoot or crop with the face in the UPPER half of the frame. The site
 crops to 50% 25% so heads survive narrow screens, and a face centred in
 the frame will sit too low.
 
+The name sits large across the MIDDLE of the card, so leave the middle
+band of the frame reasonably plain — a busy or very bright patch right
+behind the type is the one thing that makes the name hard to read. A
+scrim darkens the centre automatically, but it can only do so much.
+
 They are displayed in black and white and come up in colour on hover,
 so pick images that read well without colour.
 
