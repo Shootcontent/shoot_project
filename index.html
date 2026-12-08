@@ -886,7 +886,26 @@
     .space-card-visual {
       position: relative;
       overflow: hidden;
+      cursor: pointer;
     }
+    .space-card-visual:focus-visible { outline: 2px solid #c6ff00; outline-offset: -2px; }
+    /* Hint that the picture itself opens the detail — it is the biggest
+       target on the card, so it should not look inert. */
+    .space-card-hint {
+      position: absolute; top: 14px; right: 14px; z-index: 1;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(0,0,0,.55);
+      border: 1px solid rgba(198,255,0,.5);
+      color: #c6ff00;
+      font-size: 9px; font-weight: 800; letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 6px 10px; border-radius: 999px;
+      pointer-events: none;
+      opacity: 0; transform: translateY(-4px);
+      transition: opacity .25s, transform .25s;
+    }
+    .space-summary-card:hover .space-card-hint,
+    .space-card-visual:focus-visible .space-card-hint { opacity: 1; transform: none; }
     .space-summary-img {
       /* Portrait, not landscape: a 4:3 thumbnail made each space look
          like a stock photo. Tall panels match the photographer cards
@@ -904,26 +923,6 @@
       pointer-events: none; /* button sits below, not inside overlay */
     }
 
-    /* Numbered exactly like the 01/02 on the booking entry screen:
-       an oversized italic numeral bleeding off the corner, not a
-       badge. Over a photo it needs a touch more weight than it does
-       over flat colour, so it sits on its own corner scrim. */
-    .space-card-visual::after {
-      content: '';
-      position: absolute; top: 0; right: 0; width: 58%; height: 42%;
-      background: linear-gradient(to bottom left, rgba(0,0,0,.62), transparent 68%);
-      pointer-events: none;
-    }
-    .space-index-tag {
-      position: absolute; top: -22px; right: -14px; z-index: 1;
-      font-family: var(--font-display);
-      font-size: clamp(86px,9vw,124px); font-weight: 900; font-style: italic;
-      letter-spacing: -7px; line-height: 1;
-      color: rgba(198,255,0,.4);
-      pointer-events: none;
-      transition: transform .45s cubic-bezier(.2,.7,.3,1);
-    }
-    .space-summary-card:hover .space-index-tag { transform: scale(1.07); }
     .space-summary-name {
       font-family: var(--font-display);
       font-size: clamp(26px,2.9vw,38px);
@@ -1039,14 +1038,15 @@
     }
     .sp-book-btn {
       display: block; width: 100%; margin-top: 22px;
-      background: var(--white); color: var(--black);
-      padding: 14px; text-align: center;
-      font-family: var(--font-display); font-size: 11px; font-weight: 700;
+      background: #c6ff00; color: var(--black);
+      border-radius: 8px;
+      padding: 15px; text-align: center;
+      font-family: var(--font-display); font-size: 11px; font-weight: 800;
       letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
       border: none; cursor: pointer;
       transition: background 0.2s, opacity 0.2s;
     }
-    .sp-book-btn:hover { background: #e8e8e8; }
+    .sp-book-btn:hover { background: #d4ff33; }
 
     /* skip animation for users who prefer reduced motion */
     @media (prefers-reduced-motion: reduce) {
@@ -1939,7 +1939,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       <!-- THE CURVE -->
       <div class="space-summary-card scroll-reveal">
         <div class="space-card-visual">
-          <span class="space-index-tag" aria-hidden="true">01</span>
+          <span class="space-card-hint" aria-hidden="true">Tap for pricing +</span>
           <img src="assets/images/our-spaces/the-curve.jpg" alt="The Curve" class="space-summary-img" loading="lazy">
           <div class="space-summary-body" aria-hidden="true">
             <div class="space-summary-name">The Curve</div>
@@ -1981,7 +1981,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       <!-- STUDIO ONE -->
       <div class="space-summary-card scroll-reveal" data-delay="100">
         <div class="space-card-visual">
-          <span class="space-index-tag" aria-hidden="true">02</span>
+          <span class="space-card-hint" aria-hidden="true">Tap for pricing +</span>
           <img src="assets/images/our-spaces/studio-one.jpg" alt="Studio One" class="space-summary-img" loading="lazy">
           <div class="space-summary-body" aria-hidden="true">
             <div class="space-summary-name">Studio One</div>
@@ -2023,7 +2023,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       <!-- THE POOL -->
       <div class="space-summary-card scroll-reveal" data-delay="200">
         <div class="space-card-visual">
-          <span class="space-index-tag" aria-hidden="true">03</span>
+          <span class="space-card-hint" aria-hidden="true">Tap for pricing +</span>
           <img src="assets/images/our-spaces/the-pool.jpg" alt="The Pool" class="space-summary-img" loading="lazy">
           <div class="space-summary-body" aria-hidden="true">
             <div class="space-summary-name">The Pool</div>
@@ -5316,12 +5316,33 @@ window.closePerksPopup = function () {
     allBtns.forEach(function(b)  { if (b) b.setAttribute('aria-expanded', String(opening)); });
     allPanels.forEach(function(p){ if (p) p.classList.toggle('is-open', opening); });
     allLabels.forEach(function(l){ if (l) l.textContent = opening ? 'Close' : 'View More'; });
+    // The pictures are buttons now, so their state has to move with it.
+    cards.forEach(function (c) {
+      var v = c.querySelector('.space-card-visual');
+      var h = c.querySelector('.space-card-hint');
+      if (v) v.setAttribute('aria-expanded', String(opening));
+      if (h) h.textContent = opening ? 'Close \u2212' : 'Tap for pricing +';
+    });
   }
 
   cards.forEach(function (card, i) {
     var btn   = allBtns[i];
     var panel = allPanels[i];
     if (!btn || !panel) return;
+
+    // The picture is the biggest thing on the card, so it opens the
+    // detail too — the bar below is no longer the only way in.
+    var visual = card.querySelector('.space-card-visual');
+    if (visual) {
+      visual.setAttribute('role', 'button');
+      visual.setAttribute('tabindex', '0');
+      visual.setAttribute('aria-controls', panel.id || '');
+      visual.setAttribute('aria-expanded', 'false');
+      visual.addEventListener('click', function () { btn.click(); });
+      visual.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); btn.click(); }
+      });
+    }
 
     btn.addEventListener('click', function () {
       var isOpen = btn.getAttribute('aria-expanded') === 'true';
@@ -5341,6 +5362,13 @@ window.closePerksPopup = function () {
         btn.setAttribute('aria-expanded', String(opening));
         panel.classList.toggle('is-open', opening);
         if (allLabels[i]) allLabels[i].textContent = opening ? 'Close' : 'View More';
+        cards.forEach(function (c, j) {
+          var v = c.querySelector('.space-card-visual');
+          var h = c.querySelector('.space-card-hint');
+          var on = (j === i) && opening;
+          if (v) v.setAttribute('aria-expanded', String(on));
+          if (h) h.textContent = on ? 'Close \u2212' : 'Tap for pricing +';
+        });
         // Scroll expanded panel into view after animation settles
         if (opening) {
           setTimeout(function () {
