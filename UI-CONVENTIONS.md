@@ -44,6 +44,14 @@ On a phone both surfaces are bottom sheets that grow with their content. A
 fixed height there forces a full-height panel over a small screen, which is
 worse, not more consistent. Consistency means *within* a breakpoint.
 
+### No pop-up over a pop-up
+
+The SHOOT. Club offer and the member perks summary used to open as
+full-screen overlays on top of the booking modal. They are now screens
+*inside* the booking window, between Review and Payment, shown by
+`showInterstitial(id)` and cleared by `goToStep()`. Anything else that
+interrupts a flow goes in the same window the same way.
+
 ### Adding a new pop-up
 
 Use the existing container. The booking modal and the staff sheet are each one
