@@ -859,15 +859,12 @@
     }
     .space-summary-card:hover { border-color: rgba(198,255,0,.5); }
 
-    /* Desktop: cards stretch to equal height so panels align bottom-flush */
+    /* Cards are a two-row grid at every width now (photo/panel share row 1,
+       the toggle bar is row 2). The old desktop rule turned the card back
+       into a flex column, which put the panel under the photo again. */
     @media (min-width: 769px) {
       .spaces-card-grid { align-items: stretch; }
-      .space-summary-card {
-        align-self: stretch;
-        display: flex;
-        flex-direction: column;
-      }
-      .space-panel-outer { margin-top: auto; }
+      .space-summary-card { align-self: stretch; }
     }
     /* visual wrapper keeps the image+overlay contained */
     .space-card-visual {
@@ -985,41 +982,69 @@
     }
 
     /* ── EXPAND PANEL — grid-template-rows trick ── */
-    .space-panel-outer {
+    /* ── PRICING FLIPS THE PICTURE ──
+       The panel sits in the same grid cell as the photo instead of
+       growing underneath it, so the card never changes size, the page
+       never jumps, and the other two studios stay as photographs. */
+    .space-summary-card {
       display: grid;
-      grid-template-rows: 0fr;
-      transition: grid-template-rows 380ms cubic-bezier(0.4, 0, 0.2, 1);
+      grid-template-rows: auto auto;
+    }
+    .space-card-visual  { grid-area: 1 / 1; }
+    .space-panel-outer  { grid-area: 1 / 1; z-index: 3; }
+    .space-toggle-btn   { grid-area: 2 / 1; }
+
+    .space-panel-outer {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.015);
+      transition: opacity .32s cubic-bezier(.2,.7,.3,1),
+                  transform .32s cubic-bezier(.2,.7,.3,1),
+                  visibility 0s linear .32s;
     }
     .space-panel-outer.is-open {
-      grid-template-rows: 1fr;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity .32s cubic-bezier(.2,.7,.3,1),
+                  transform .32s cubic-bezier(.2,.7,.3,1),
+                  visibility 0s;
     }
     .space-panel-inner {
       min-height: 0;
+      height: 100%;
       overflow: hidden;
     }
     .space-panel-content {
       background: #0d0d0d;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      padding: 26px 22px 24px;
-      opacity: 0;
-      transform: translateY(-6px);
-      transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1) 60ms,
-                  transform 300ms cubic-bezier(0.4, 0, 0.2, 1) 60ms;
+      height: 100%;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      /* A long Included list on a short card scrolls inside the photo
+         frame rather than stretching it. */
+      overflow-y: auto;
     }
-    .space-panel-outer.is-open .space-panel-content {
-      opacity: 1;
-      transform: translateY(0);
+    /* The Book button holds the bottom of the frame whatever the copy
+       above it does. */
+    .space-panel-content .sp-book-btn { margin-top: auto; }
+    .sp-title {
+      font-family: var(--font-display);
+      font-size: 20px; font-weight: 900; font-style: italic;
+      text-transform: uppercase; letter-spacing: -.6px;
+      color: #fff; margin-bottom: 16px;
+      padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.1);
     }
-    .sp-section { margin-bottom: 22px; }
+    .sp-section { margin-bottom: 16px; }
     .sp-section:last-of-type { margin-bottom: 0; }
     .sp-label {
-      font-size: 9px; font-weight: 700; letter-spacing: 2.5px;
-      text-transform: uppercase; color: rgba(255,255,255,0.28);
-      margin-bottom: 12px;
+      font-size: 9px; font-weight: 800; letter-spacing: 2.5px;
+      text-transform: uppercase; color: #c6ff00;
+      margin-bottom: 10px;
     }
     .sp-pricing-row {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0;
+      padding: 8px 0;
       border-bottom: 1px solid rgba(255,255,255,0.06);
       font-size: 13px;
     }
@@ -1040,11 +1065,11 @@
       background: rgba(255,255,255,0.35); border-radius: 50%; flex-shrink: 0;
     }
     .sp-note {
-      font-size: 11px; color: rgba(255,255,255,0.22);
-      margin-top: 12px; line-height: 1.65;
+      font-size: 10.5px; color: rgba(255,255,255,0.3);
+      margin-top: 10px; line-height: 1.6;
     }
     .sp-book-btn {
-      display: block; width: 100%; margin-top: 22px;
+      display: block; width: 100%; margin-top: 18px;
       background: #c6ff00; color: var(--black);
       border-radius: 8px;
       padding: 15px; text-align: center;
@@ -1968,6 +1993,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
         <div class="space-panel-outer" id="panel-curve" role="region" aria-label="The Curve — pricing and details">
           <div class="space-panel-inner">
             <div class="space-panel-content">
+              <div class="sp-title">The Curve</div>
               <div class="sp-section">
                 <div class="sp-label">Pricing</div>
                 <div class="sp-pricing-row"><span>90 minutes</span><span>R550</span></div>
@@ -2011,6 +2037,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
         <div class="space-panel-outer" id="panel-studio1" role="region" aria-label="Studio One — pricing and details">
           <div class="space-panel-inner">
             <div class="space-panel-content">
+              <div class="sp-title">Studio One</div>
               <div class="sp-section">
                 <div class="sp-label">Pricing</div>
                 <div class="sp-pricing-row"><span>90 minutes</span><span>R550</span></div>
@@ -2054,6 +2081,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
         <div class="space-panel-outer" id="panel-pool" role="region" aria-label="The Pool — pricing and details">
           <div class="space-panel-inner">
             <div class="space-panel-content">
+              <div class="sp-title">The Pool</div>
               <div class="sp-section">
                 <div class="sp-label">Pricing</div>
                 <div class="sp-pricing-row"><span>90 minutes</span><span>R850</span></div>
@@ -5326,22 +5354,6 @@ window.closePerksPopup = function () {
   var allPanels= cards.map(function(c){ return c.querySelector('.space-panel-outer'); });
   var allLabels= cards.map(function(c){ return c.querySelector('.space-toggle-label'); });
 
-  function isDesktop() { return window.innerWidth > 768; }
-
-  // Apply open/close state to ALL cards (desktop synchronized mode)
-  function setAllState(opening) {
-    allBtns.forEach(function(b)  { if (b) b.setAttribute('aria-expanded', String(opening)); });
-    allPanels.forEach(function(p){ if (p) p.classList.toggle('is-open', opening); });
-    allLabels.forEach(function(l){ if (l) l.textContent = opening ? 'Close' : 'View More'; });
-    // The pictures are buttons now, so their state has to move with it.
-    cards.forEach(function (c) {
-      var v = c.querySelector('.space-card-visual');
-      var h = c.querySelector('.space-card-hint');
-      if (v) v.setAttribute('aria-expanded', String(opening));
-      if (h) h.textContent = opening ? 'Close \u2212' : 'Tap for pricing +';
-    });
-  }
-
   cards.forEach(function (card, i) {
     var btn   = allBtns[i];
     var panel = allPanels[i];
@@ -5364,11 +5376,11 @@ window.closePerksPopup = function () {
     btn.addEventListener('click', function () {
       var isOpen = btn.getAttribute('aria-expanded') === 'true';
 
-      if (isDesktop()) {
-        // Desktop: one click opens/closes all three together
-        setAllState(!isOpen);
-      } else {
-        // Mobile: individual accordion — close others, toggle this one
+      {
+        // One card at a time, at every width. Opening all three made
+        // sense when the panel grew below the grid; now that pricing
+        // replaces the photo, the whole point is that the other two
+        // studios stay as pictures.
         var opening = !isOpen;
         cards.forEach(function (other, j) {
           if (j === i) return;
@@ -5386,23 +5398,14 @@ window.closePerksPopup = function () {
           if (v) v.setAttribute('aria-expanded', String(on));
           if (h) h.textContent = on ? 'Close \u2212' : 'Tap for pricing +';
         });
-        // Scroll expanded panel into view after animation settles
-        if (opening) {
-          setTimeout(function () {
-            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }, 400);
-        }
+        // No scroll nudge any more: the card does not change height, so
+        // nothing moves out from under the reader.
       }
     });
   });
 
-  // On resize from mobile→desktop, collapse any individual open cards cleanly
-  window.addEventListener('resize', function () {
-    if (isDesktop()) {
-      var anyOpen = allBtns.some(function(b){ return b && b.getAttribute('aria-expanded') === 'true'; });
-      if (anyOpen) setAllState(true); // ensure all are consistent if one was open
-    }
-  }, { passive: true });
+  // Cards behave the same at every width now, so a resize needs no
+  // reconciling: whatever is open stays open.
 })();
 
 // Reset discount when modal reopens
