@@ -2788,6 +2788,177 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   .bm-counter button { width:38px; height:38px; }
   .bm-submit-btn { padding:14px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   BOOKING FLOW — DARK SKIN
+   The whole flow now matches the entry screen: black surfaces, lime
+   for anything selected, chosen or owed. Last block in the sheet's
+   CSS so it wins over the light rules above, including inside the
+   mobile media query, which only sets layout.
+   ══════════════════════════════════════════════════════════════════ */
+.bm-sheet { background:#000; color:#fff; }
+
+/* Step bar */
+.bm-steps { background:#000; border-bottom:1px solid rgba(255,255,255,.09); }
+.bm-step-num { border-color:#2e2e2e; color:#555; }
+.bm-step.active .bm-step-num { border-color:#c6ff00; color:#c6ff00; }
+.bm-step.done   .bm-step-num { background:#c6ff00; border-color:#c6ff00; color:#000; }
+.bm-step-label { color:#555; }
+.bm-step.active .bm-step-label { color:#fff; }
+.bm-step.done   .bm-step-label { color:rgba(255,255,255,.45); }
+.bm-step-line { background:rgba(255,255,255,.12); }
+
+.bm-main { background:#000; color:#fff; }
+
+/* Sections — one tone up from the page so they read as panels */
+.bm-section {
+  background:#101010;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;
+}
+.bm-section-title {
+  font-family:var(--font-display);
+  font-size:15px; font-weight:900; font-style:italic;
+  letter-spacing:0; color:#fff;
+  padding-left:11px; border-left:3px solid #c6ff00;
+}
+
+/* Every pickable thing in the flow shares one look: dark tile, lime
+   when chosen. Previously each type had its own near-black selected
+   state, which made selection hard to see. */
+.bm-studio-card, .bm-photo-card, .bm-addon-chip,
+.bm-camera-card, .bm-lens-card, .bm-none-opt,
+.bm-yn-btn, .bm-dur-pill {
+  background:#171717;
+  border-color:rgba(255,255,255,.1);
+  color:#fff;
+}
+.bm-studio-card:hover, .bm-photo-card:hover, .bm-addon-chip:hover,
+.bm-camera-card:hover, .bm-lens-card:hover, .bm-none-opt:hover,
+.bm-yn-btn:hover, .bm-dur-pill:hover {
+  border-color:rgba(198,255,0,.55);
+  background:#1d1d1d; color:#fff;
+}
+.bm-studio-card.selected, .bm-photo-card.selected, .bm-addon-chip.selected,
+.bm-camera-card.selected, .bm-lens-card.selected, .bm-none-opt.selected,
+.bm-yn-btn.selected, .bm-dur-pill.selected {
+  border-color:#c6ff00; border-width:2px;
+  background:rgba(198,255,0,.1); color:#fff;
+}
+.bm-studio-name, .bm-photo-name, .bm-addon-name,
+.bm-camera-name, .bm-lens-name { color:#fff; }
+.bm-studio-desc, .bm-addon-restrict, .bm-photo-desc { color:rgba(255,255,255,.4); }
+.bm-studio-prices { color:rgba(255,255,255,.55); }
+.bm-photo-card.selected .bm-photo-name,
+.bm-photo-card.selected .bm-photo-price,
+.bm-addon-chip.selected .bm-addon-name { color:#fff; }
+.bm-photo-card.selected .bm-photo-desc,
+.bm-addon-chip.selected .bm-addon-price { color:rgba(255,255,255,.55); }
+/* Money is lime everywhere in the flow */
+.bm-photo-price, .bm-camera-price-val, .bm-lens-price-val { color:#c6ff00; }
+.bm-camera-card.selected .bm-camera-name,
+.bm-lens-card.selected .bm-lens-name { color:#fff; }
+.bm-camera-price-label, .bm-lens-price-label { color:rgba(255,255,255,.4); }
+.bm-camera-card.selected .bm-camera-price-label,
+.bm-lens-card.selected .bm-lens-price-label { color:rgba(255,255,255,.5); }
+.bm-camera-specs, .bm-lens-specs {
+  color:rgba(255,255,255,.4); border-top-color:rgba(255,255,255,.08);
+}
+.bm-camera-card.selected .bm-camera-specs,
+.bm-lens-card.selected .bm-lens-specs {
+  color:rgba(255,255,255,.5); border-top-color:rgba(255,255,255,.12);
+}
+.bm-addon-price { color:rgba(255,255,255,.5); }
+.bm-none-opt { color:rgba(255,255,255,.5); }
+.bm-none-opt.selected { color:#fff; }
+.bm-addon-chip.unavailable { opacity:.3; }
+
+/* Tick badge: lime disc, black check (the svg stroke is an attribute) */
+.bm-studio-check { background:#c6ff00; }
+.bm-studio-check svg { stroke:#000; }
+
+/* Inputs */
+.bm-field label, .bm-form-group label, .bm-review-item label { color:rgba(255,255,255,.45); }
+.bm-field select, .bm-field input,
+.bm-form-group input, .bm-form-group textarea,
+.bm-discount-input {
+  background:#171717;
+  border-color:rgba(255,255,255,.14);
+  color:#fff;
+  color-scheme:dark;              /* native date picker follows suit */
+}
+.bm-field select:focus, .bm-field input:focus,
+.bm-form-group input:focus, .bm-form-group textarea:focus,
+.bm-discount-input:focus { border-color:#c6ff00; }
+.bm-field input::placeholder, .bm-form-group input::placeholder,
+.bm-form-group textarea::placeholder, .bm-discount-input::placeholder { color:#5a5a5a; }
+.bm-discount-input:disabled { background:#121212; color:#666; }
+.bm-select-wrap::after { color:#c6ff00; }
+.bm-rental-sub { color:#fff; }
+
+/* Extra hours / linked-duration notes */
+.bm-extra-hours {
+  background:rgba(198,255,0,.06);
+  border:1px dashed rgba(198,255,0,.35);
+}
+.bm-extra-label { color:#fff; }
+.bm-extra-note  { color:rgba(255,255,255,.45); }
+.bm-counter button { background:#1a1a1a; border-color:rgba(255,255,255,.18); color:#fff; }
+.bm-counter button:hover { border-color:#c6ff00; color:#c6ff00; }
+.bm-dur-linked { background:#141414; border-color:rgba(255,255,255,.08); color:rgba(255,255,255,.5); }
+.bm-dur-linked strong { color:#c6ff00; }
+.bm-lens-divider { border-top-color:rgba(255,255,255,.08); }
+
+/* Toggles */
+.bm-toggle-row { border-top-color:rgba(255,255,255,.08); }
+.bm-toggle-sub { color:rgba(255,255,255,.45); }
+.bm-toggle { background:#2e2e2e; }
+.bm-toggle.on { background:#c6ff00; }
+.bm-toggle.on::after { background:#000; }
+
+/* Sidebar — one tone off the main area so the split still reads */
+.bm-sidebar { background:#0c0c0c; border-left:1px solid rgba(255,255,255,.09); }
+.bm-total-val { color:#c6ff00; }
+.bm-sidebar-btn { background:#c6ff00; color:#000; font-weight:800; }
+.bm-sidebar-btn:hover { background:#d4ff33; }
+.bm-sidebar-btn:disabled { background:#1e1e1e; color:#555; }
+.bm-sidebar-check-item.done::before { color:#c6ff00; }
+
+/* Buttons */
+.bm-submit-btn, .bm-discount-apply-btn { background:#c6ff00; color:#000; font-weight:800; }
+.bm-submit-btn:hover, .bm-discount-apply-btn:hover:not(:disabled) { background:#d4ff33; }
+.bm-submit-btn:disabled, .bm-discount-apply-btn:disabled { background:#1e1e1e; color:#555; }
+.bm-back-btn {
+  background:transparent; color:#fff;
+  border:1.5px solid rgba(255,255,255,.25); border-radius:6px;
+  padding:13px 28px; font-family:inherit; font-size:14px; font-weight:700;
+  cursor:pointer; transition:border-color .2s, color .2s;
+}
+.bm-back-btn:hover { border-color:#c6ff00; color:#c6ff00; }
+
+/* Flat panels used for notes, summaries and errors */
+.bm-panel {
+  background:#101010; border:1px solid rgba(255,255,255,.08);
+  border-radius:10px; padding:16px 20px;
+}
+.bm-panel--ok { background:rgba(198,255,0,.07); border-color:rgba(198,255,0,.35); }
+.bm-error {
+  background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.4);
+  color:#fca5a5; padding:12px 16px; border-radius:6px;
+  font-size:13px; margin-bottom:16px; line-height:1.5;
+}
+.bm-check-row { color:rgba(255,255,255,.55); }
+.bm-check-row a { color:#c6ff00; }
+.bm-check-row input { accent-color:#c6ff00; }
+.bm-discount-status--ok { color:#c6ff00; }
+.bm-discount-status--err { color:#fca5a5; }
+
+/* Review + success */
+.bm-review-item span { color:#fff; }
+.bm-success-icon { background:#c6ff00; }
+.bm-success-icon svg { stroke:#000; }
+.bm-success h2 { color:#fff; text-transform:uppercase; letter-spacing:-1px; }
+.bm-success p  { color:rgba(255,255,255,.55); }
 </style>
 
 <div class="bm-sheet">
@@ -3074,7 +3245,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
         <!-- 4. Add-ons -->
         <div class="bm-section">
           <div class="bm-section-title">4. Add-ons (Optional)</div>
-          <div style="font-size:13px;font-weight:600;color:#555;margin-bottom:12px;">Equipment</div>
+          <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:12px;">Equipment</div>
           <div class="bm-addons-grid">
             <div class="bm-addon-chip unavailable" id="addon-rgb" title="Available for half/full day only">
               <div class="bm-addon-name">RGB Light</div>
@@ -3148,7 +3319,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
             <hr class="bm-lens-divider">
 
-            <div style="font-size:13px;font-weight:700;color:#333;margin-bottom:12px;">Lens Rental</div>
+            <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:12px;">Lens Rental</div>
             <div class="bm-rental-yn" style="margin-bottom:0;">
               <button class="bm-yn-btn selected" id="yn-lens-no"  onclick="selectLensRental(false)">No lens rental</button>
               <button class="bm-yn-btn"           id="yn-lens-yes" onclick="selectLensRental(true)">Yes, add a lens</button>
@@ -3194,7 +3365,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
         <!-- Next button -->
         <div style="display:flex;justify-content:flex-end;margin-top:8px;">
-          <button onclick="goToStep(2)" style="background:#000;color:#fff;border:none;border-radius:6px;padding:14px 36px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='#000'">
+          <button onclick="goToStep(2)" style="background:#c6ff00;color:#000;border:none;border-radius:6px;padding:14px 36px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='#d4ff33'" onmouseout="this.style.background='#c6ff00'">
             Continue to Your Details →
           </button>
         </div>
@@ -3253,8 +3424,8 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
           </div>
         </div>
         <div style="display:flex;justify-content:space-between;margin-top:8px;">
-          <button onclick="goToStep(1)" style="background:#fff;color:#000;border:1.5px solid #000;border-radius:6px;padding:13px 28px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;">← Back</button>
-          <button onclick="goToStep(3)" style="background:#000;color:#fff;border:none;border-radius:6px;padding:14px 36px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='#000'">Review Booking →</button>
+          <button onclick="goToStep(1)" class="bm-back-btn">← Back</button>
+          <button onclick="goToStep(3)" style="background:#c6ff00;color:#000;border:none;border-radius:6px;padding:14px 36px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='#d4ff33'" onmouseout="this.style.background='#c6ff00'">Review Booking →</button>
         </div>
       </div>
 
@@ -3263,11 +3434,11 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
         <div class="bm-section">
           <div class="bm-section-title">Review Your Booking</div>
           <div class="bm-review-grid" id="bm-review-content"></div>
-          <div id="bm-form-error" style="background:#fee;border:1px solid #fcc;color:#c00;padding:12px 16px;border-radius:6px;font-size:13px;margin-bottom:16px;display:none;"></div>
+          <div id="bm-form-error" class="bm-error" style="display:none;"></div>
           <button class="bm-submit-btn" id="bm-submit-btn" onclick="showMemberPopupOrPay()">Review &amp; Pay →</button>
         </div>
         <div style="display:flex;justify-content:flex-start;margin-top:8px;">
-          <button onclick="goToStep(2)" style="background:#fff;color:#000;border:1.5px solid #000;border-radius:6px;padding:13px 28px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;">← Back</button>
+          <button onclick="goToStep(2)" class="bm-back-btn">← Back</button>
         </div>
       </div>
 
@@ -3354,7 +3525,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
         <div class="bm-section">
           <div class="bm-section-title">Complete Your Payment</div>
           <div id="bm-pay-summary"></div>
-          <div id="bm-pay-error" style="display:none;background:#fee;border:1px solid #fcc;color:#c00;padding:12px 16px;border-radius:6px;font-size:13px;margin-bottom:16px;line-height:1.5;"></div>
+          <div id="bm-pay-error" class="bm-error" style="display:none;"></div>
           <div style="margin-top:8px;margin-bottom:20px;">
             <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#888;margin-bottom:8px;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
@@ -3366,8 +3537,8 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
             </div>
           </div>
           <button id="bm-pay-btn" onclick="processPayment()"
-            style="width:100%;background:#000;color:#fff;border:none;border-radius:6px;padding:16px 24px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;letter-spacing:0.5px;transition:background 0.2s;"
-            onmouseover="this.style.background='#222'" onmouseout="this.style.background='#000'">
+            style="width:100%;background:#c6ff00;color:#000;border:none;border-radius:6px;padding:16px 24px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;letter-spacing:0.5px;transition:background 0.2s;"
+            onmouseover="this.style.background='#d4ff33'" onmouseout="this.style.background='#c6ff00'">
             Pay Now
           </button>
           <p style="font-size:11px;color:#aaa;text-align:center;margin-top:12px;line-height:1.5;">
@@ -3375,7 +3546,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
           </p>
         </div>
         <div style="display:flex;justify-content:flex-start;margin-top:8px;">
-          <button onclick="goToStep(3)" style="background:#fff;color:#000;border:1.5px solid #000;border-radius:6px;padding:13px 28px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;">← Back</button>
+          <button onclick="goToStep(3)" class="bm-back-btn">← Back</button>
         </div>
       </div>
 
@@ -3391,12 +3562,12 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
             </div>
             <h2>Booking Confirmed!</h2>
             <p>Your payment was successful and your session is locked in. A confirmation email has been sent to your inbox.</p>
-            <div style="margin:20px 0;background:#f9f9f9;border-radius:8px;padding:16px 24px;text-align:left;">
+            <div class="bm-panel" style="margin:20px 0;text-align:left;">
               <div style="font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:#999;margin-bottom:6px;">Booking Reference</div>
-              <div id="bm-success-ref" style="font-size:22px;font-weight:900;letter-spacing:2px;color:#000;">—</div>
+              <div id="bm-success-ref" style="font-size:22px;font-weight:900;letter-spacing:2px;color:#c6ff00;">—</div>
             </div>
-            <p style="font-size:13px;color:#666;margin-top:4px;">Save your reference number. We'll see you at the studio!</p>
-            <button onclick="closeBookingModal()" style="margin-top:24px;background:#000;color:#fff;border:none;border-radius:6px;padding:14px 36px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;">Close</button>
+            <p style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px;">Save your reference number. We'll see you at the studio!</p>
+            <button onclick="closeBookingModal()" style="margin-top:24px;background:#c6ff00;color:#000;border:none;border-radius:6px;padding:14px 36px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;">Close</button>
           </div>
         </div>
       </div>
@@ -4169,7 +4340,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       <div class="bm-review-item"><label>Email</label><span>${document.getElementById('bm-email').value}</span></div>
       <div class="bm-review-item"><label>Phone</label><span>${document.getElementById('bm-phone').value}</span></div>
       ${promoApplied ? `
-      <div class="bm-review-item" style="grid-column:1/-1;background:#f0fff4;border-radius:8px;padding:14px;border:1px solid rgba(74,222,128,0.35);">
+      <div class="bm-review-item bm-panel bm-panel--ok" style="grid-column:1/-1;">
         <label style="color:#16a34a;">May Special Applied ✦</label>
         <span style="color:#15803d;font-weight:700;">Book 3 hours, pay for 2 — Save ${fmt(promoDiscount)}</span>
       </div>` : ''}
@@ -4179,13 +4350,13 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
         <span style="color:#c6ff00;font-weight:700;">Saving ${fmt(memberSaving)}${freeAddonAmt > 0 ? ' (incl. free add-on)' : ''}</span>
       </div>` : ''}
       ${!DC.isMember && discountAmt > 0 ? `
-      <div class="bm-review-item" style="grid-column:1/-1;background:#f0fff4;border-radius:8px;padding:14px;border:1px solid rgba(74,222,128,0.35);">
-        <label style="color:#16a34a;">Discount Applied</label>
-        <span style="color:#15803d;font-weight:700;">${DC.code} — Save ${fmt(discountAmt)}</span>
+      <div class="bm-review-item bm-panel bm-panel--ok" style="grid-column:1/-1;">
+        <label style="color:#c6ff00;">Discount Applied</label>
+        <span style="color:#c6ff00;font-weight:700;">${DC.code} — Save ${fmt(discountAmt)}</span>
       </div>` : ''}
-      <div class="bm-review-item" style="grid-column:1/-1;background:#f9f9f9;border-radius:8px;padding:16px;">
+      <div class="bm-review-item bm-panel" style="grid-column:1/-1;">
         <label>Estimated Total</label>
-        <span style="font-size:24px;font-weight:900;">${promoApplied ? '<span style="text-decoration:line-through;font-size:16px;color:#999;margin-right:8px;">' + fmt(studioOriginal + photoTotal + addonTotal + extraTotal + cameraTotal) + '</span>' : ''}${fmt(total)}</span>
+        <span style="font-size:24px;font-weight:900;color:#c6ff00;">${promoApplied ? '<span style="text-decoration:line-through;font-size:16px;color:rgba(255,255,255,.4);margin-right:8px;">' + fmt(studioOriginal + photoTotal + addonTotal + extraTotal + cameraTotal) + '</span>' : ''}${fmt(total)}</span>
       </div>
     `;
   }
@@ -4273,7 +4444,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       ? new Date(BM.date + 'T12:00').toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
       : '';
     document.getElementById('bm-pay-summary').innerHTML = `
-      <div style="background:#f9f9f9;border-radius:8px;padding:20px 24px;margin-bottom:16px;">
+      <div class="bm-panel" style="margin-bottom:16px;">
         <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#999;margin-bottom:14px;">Booking Summary</div>
         <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 20px;font-size:13px;">
           <span style="color:#888;">Studio</span><span style="font-weight:700;">${selected.map(id => studioNames[id]).join(' + ')}</span>
@@ -4282,13 +4453,13 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
           <span style="color:#888;">Time</span><span style="font-weight:700;">${BM.time}</span>
         </div>
       </div>
-      <div style="background:#000;color:#fff;border-radius:8px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;opacity:0.7;">Total Due</span>
-        <span style="font-size:30px;font-weight:900;">${fmt(total)}</span>
+      <div style="background:rgba(198,255,0,.08);border:1px solid rgba(198,255,0,.4);color:#fff;border-radius:8px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.6);">Total Due</span>
+        <span style="font-size:30px;font-weight:900;color:#c6ff00;">${fmt(total)}</span>
       </div>
-      ${promoApplied ? `<div style="font-size:12px;color:#16a34a;padding:4px 0;">✦ May Special applied — saved ${fmt(promoDiscount)}</div>` : ''}
+      ${promoApplied ? `<div style="font-size:12px;color:#c6ff00;padding:4px 0;">✦ May Special applied — saved ${fmt(promoDiscount)}</div>` : ''}
       ${DC.applied && DC.isMember && memberSaving > 0 ? `<div style="font-size:12px;color:#c6ff00;background:#1a1a1a;padding:8px 12px;border-radius:6px;margin-top:4px;">SHOOT. Club — saving ${fmt(memberSaving)}${freeAddonAmt > 0 ? ' (incl. free add-on)' : ''}</div>` : ''}
-      ${!DC.isMember && discountAmt > 0 ? `<div style="font-size:12px;color:#16a34a;padding:2px 0;">${DC.code} discount — saved ${fmt(discountAmt)}</div>` : ''}
+      ${!DC.isMember && discountAmt > 0 ? `<div style="font-size:12px;color:#c6ff00;padding:2px 0;">${DC.code} discount — saved ${fmt(discountAmt)}</div>` : ''}
     `;
     const { total: t } = calcTotal();
     const payBtn = document.getElementById('bm-pay-btn');
@@ -4435,17 +4606,17 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       el.id = 'yoco-return-success';
       el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;padding:24px;';
       el.innerHTML = `
-        <div style="background:#fff;border-radius:12px;padding:40px 36px;max-width:460px;width:100%;text-align:center;">
+        <div style="background:#101010;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:40px 36px;max-width:460px;width:100%;text-align:center;color:#fff;">
           <div style="width:64px;height:64px;background:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;">
             <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2.5"><circle cx="16" cy="16" r="14"/><path d="M10 16l4 4 8-8"/></svg>
           </div>
           <h2 style="font-size:26px;font-weight:900;color:#000;margin:0 0 12px;letter-spacing:-0.5px;">Booking Confirmed!</h2>
-          <p style="font-size:14px;color:#666;line-height:1.6;margin:0 0 24px;">Your payment was successful. A confirmation email is on its way.</p>
-          <div style="background:#f5f5f5;border-radius:8px;padding:16px 20px;margin-bottom:28px;text-align:left;">
+          <p style="font-size:14px;color:rgba(255,255,255,.6);line-height:1.6;margin:0 0 24px;">Your payment was successful. A confirmation email is on its way.</p>
+          <div class="bm-panel" style="margin-bottom:28px;text-align:left;">
             <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#999;margin-bottom:6px;">Booking Reference</div>
-            <div id="yoco-success-ref" style="font-size:20px;font-weight:900;letter-spacing:2px;color:#000;">${bookingId}</div>
+            <div id="yoco-success-ref" style="font-size:20px;font-weight:900;letter-spacing:2px;color:#c6ff00;">${bookingId}</div>
           </div>
-          <button onclick="document.getElementById('yoco-return-success').remove()" style="background:#000;color:#fff;border:none;border-radius:6px;padding:14px 36px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;width:100%;">Done</button>
+          <button onclick="document.getElementById('yoco-return-success').remove()" style="background:#c6ff00;color:#000;border:none;border-radius:6px;padding:14px 36px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;width:100%;">Done</button>
         </div>`;
       document.body.appendChild(el);
     }
@@ -4458,11 +4629,11 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       el.id = 'yoco-return-error';
       el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;padding:24px;';
       el.innerHTML = `
-        <div style="background:#fff;border-radius:12px;padding:40px 36px;max-width:420px;width:100%;text-align:center;">
+        <div style="background:#101010;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:40px 36px;max-width:420px;width:100%;text-align:center;color:#fff;">
           <div style="font-size:32px;margin-bottom:16px;">⚠</div>
           <h3 style="font-size:20px;font-weight:800;color:#000;margin:0 0 12px;">Payment Not Completed</h3>
-          <p id="yoco-error-msg" style="font-size:14px;color:#666;line-height:1.6;margin:0 0 28px;"></p>
-          <button onclick="document.getElementById('yoco-return-error').remove();openBookingModal();" style="background:#000;color:#fff;border:none;border-radius:6px;padding:14px 36px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;width:100%;">Try Again</button>
+          <p id="yoco-error-msg" style="font-size:14px;color:rgba(255,255,255,.6);line-height:1.6;margin:0 0 28px;"></p>
+          <button onclick="document.getElementById('yoco-return-error').remove();openBookingModal();" style="background:#c6ff00;color:#000;border:none;border-radius:6px;padding:14px 36px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;width:100%;">Try Again</button>
         </div>`;
       document.body.appendChild(el);
     }
@@ -5000,7 +5171,7 @@ window.showMemberPerksSummary = function () {
           <div style="background:#333;color:#888;font-size:14px;font-weight:700;min-width:50px;text-align:center;padding:6px 0;border-radius:6px;">0%</div>
           <div>
             <div style="color:#999;font-size:13px;font-weight:700;">No weekend discount</div>
-            <div style="color:#666;font-size:11px;">Member discounts apply on weekdays only</div>
+            <div style="color:rgba(255,255,255,.45);font-size:11px;">Member discounts apply on weekdays only</div>
           </div>
         </div>`}
         ${freeAddonAmt > 0 ? `
