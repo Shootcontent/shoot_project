@@ -2179,6 +2179,12 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   box-shadow:0 32px 100px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.06);
 }
 
+/* Step 0 is a choice, not a workflow — at 880px it reads as a page
+   rather than a dialog. Narrow the sheet while the entry screen is up;
+   goToStep() adds and removes .bm-entry. */
+.bm-sheet.bm-entry { max-width:440px; }
+.bm-sheet.bm-entry .bm-main { padding:4px 24px 24px; }
+
 /* Header */
 .bm-header {
   background:#000;
@@ -2713,9 +2719,9 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
       <!-- ── STEP 0: MEMBER OR GUEST ── -->
       <div id="bm-step-0">
-        <div style="max-width:420px;margin:20px auto;text-align:center;">
+        <div style="max-width:420px;margin:18px auto 4px;text-align:center;">
           <div style="font-size:22px;font-weight:900;margin-bottom:6px;">Welcome to SHOOT.</div>
-          <div style="font-size:13px;color:#888;margin-bottom:32px;">How would you like to book?</div>
+          <div style="font-size:13px;color:#888;margin-bottom:24px;">How would you like to book?</div>
 
           <!-- Two choices, side by side. The whole tile is the button;
                ids are kept so the existing entry handlers still work. -->
@@ -3938,11 +3944,15 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       }
     });
 
-    // Hide step bar + sidebar on step 0
+    // Hide step bar + sidebar on step 0, and shrink the sheet to a
+    // dialog — the full 880px width makes the two-button choice look
+    // like a page rather than a pop-up.
     const stepsBar = document.querySelector('.bm-steps');
     const sidebar  = document.querySelector('.bm-sidebar');
+    const sheet    = document.querySelector('.bm-sheet');
     if (stepsBar) stepsBar.style.display = n === 0 ? 'none' : '';
     if (sidebar)  sidebar.style.display  = n === 0 ? 'none' : '';
+    if (sheet)    sheet.classList.toggle('bm-entry', n === 0);
 
     // Show member banner on step 2 if member is logged in
     const memberBanner = document.getElementById('bm-member-banner');
