@@ -485,31 +485,6 @@
     #photography .section-heading { text-align: center; color: var(--white); }
     #photography .section-sub { text-align: center; color: rgba(255,255,255,.45); margin-bottom: 44px; }
 
-    .work-heading {
-      font-family: var(--font-display);
-      font-size: 28px;
-      font-weight: 900;
-      font-style: italic;
-      text-transform: uppercase;
-      margin-bottom: 28px;
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 16px;
-      background: #101010;
-      border: 1px solid rgba(255,255,255,.08);
-      border-left: 3px solid #c6ff00;
-      border-radius: 12px;
-      padding: 18px 24px;
-      cursor: pointer;
-      transition: border-color .25s, background .25s;
-    }
-    .work-heading:hover { background: #151515; border-color: rgba(198,255,0,.45); border-left-color: #c6ff00; }
-    .work-heading:focus-visible { outline: 2px solid #c6ff00; outline-offset: 3px; }
-    .work-toggle-icon {
-      font-family: var(--font-body); font-style: normal;
-      font-size: 26px; font-weight: 400; line-height: 1; color: #c6ff00;
-      transition: transform .35s cubic-bezier(.4,0,.2,1);
-    }
-    .work-heading[aria-expanded="true"] .work-toggle-icon { transform: rotate(45deg); }
 
     .gallery-grid {
       display: grid;
@@ -1744,40 +1719,11 @@
     /* ── OUR WORK — mobile accordion ── */
     @media (max-width: 768px) {
       /* Toggle heading */
-      #work-toggle {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        cursor: pointer;
-        user-select: none;
-        -webkit-user-select: none;
-        margin-bottom: 0;
-        padding-bottom: 18px;
-        border-bottom: 1px solid rgba(0,0,0,0.12);
-      }
-      #work-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-      .work-toggle-icon {
-        font-size: 22px;
-        font-weight: 300;
-        line-height: 1;
-        opacity: 0.45;
-        flex-shrink: 0;
-        transition: transform 0.38s cubic-bezier(0.4,0,0.2,1),
-                    opacity  0.25s ease;
-      }
-      #work-toggle[aria-expanded="true"] .work-toggle-icon {
-        transform: rotate(45deg);
-        opacity: 0.7;
-      }
-      /* Collapsible panel */
+      /* Panel is always open now that the toggle bar is gone */
       .gallery-panel-outer {
         display: grid;
-        grid-template-rows: 0fr;
-        transition: grid-template-rows 420ms cubic-bezier(0.4,0,0.2,1);
-        margin-top: 0;
-      }
-      .gallery-panel-outer.is-open {
         grid-template-rows: 1fr;
+        margin-top: 0;
       }
       .gallery-panel-inner {
         min-height: 0;
@@ -1791,7 +1737,6 @@
 
     @media (prefers-reduced-motion: reduce) {
       .gallery-panel-outer { transition: none !important; }
-      .work-toggle-icon { transition: none !important; }
     }
 
     /* ── MAY PROMO — mobile fixes ── */
@@ -2088,13 +2033,6 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     <div class="section-heading scroll-reveal">Photography</div>
     <p class="section-sub scroll-reveal" data-delay="100">The photographers who shoot here</p>
 
-    <div class="work-heading scroll-reveal" data-delay="150"
-         id="work-toggle"
-         role="button" tabindex="0"
-         aria-expanded="false" aria-controls="gallery-panel">
-      <span>Our Photographers</span>
-      <span class="work-toggle-icon" aria-hidden="true">+</span>
-    </div>
     <div class="gallery-panel-outer" id="gallery-panel" role="region" aria-label="Our Photographers">
       <div class="gallery-panel-inner">
         <!-- PHOTOGRAPHERS
@@ -5395,28 +5333,6 @@ window.closePerksPopup = function () {
       if (anyOpen) setAllState(true); // ensure all are consistent if one was open
     }
   }, { passive: true });
-})();
-
-// Our Work mobile accordion
-(function () {
-  var toggle = document.getElementById('work-toggle');
-  var panel  = document.getElementById('gallery-panel');
-  if (!toggle || !panel) return;
-
-  function activate() {
-    var open = toggle.getAttribute('aria-expanded') === 'true';
-    var opening = !open;
-    toggle.setAttribute('aria-expanded', String(opening));
-    panel.classList.toggle('is-open', opening);
-  }
-
-  // Only wire up click on mobile; on desktop the panel is always visible
-  if (window.matchMedia('(max-width: 768px)').matches) {
-    toggle.addEventListener('click', activate);
-    toggle.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
-    });
-  }
 })();
 
 // Reset discount when modal reopens
