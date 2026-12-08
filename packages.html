@@ -74,6 +74,7 @@
     .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px 90px; }
     .group { margin-bottom: 66px; }
     .group-head { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
+    .group-head i { flex: 1; }
     .group-head h2 {
       font-size: clamp(26px, 3vw, 38px); font-weight: 900; font-style: italic;
       text-transform: uppercase; letter-spacing: -1px; line-height: 1;
@@ -82,6 +83,41 @@
     .group-head i { flex: 1; height: 1px; background: var(--border); }
 
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+
+    /* ── Carousel (Creators & Portraits) ──
+       The segment is growing past what a grid can hold without turning
+       into a wall, so it scrolls sideways instead. */
+    .rail-wrap { position: relative; }
+    .rail {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(278px, 1fr);
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .rail::-webkit-scrollbar { display: none; }
+    .rail > .card { scroll-snap-align: start; }
+    /* Fixed, not minmax(0,…): with a zero minimum the tracks shrank so
+       all eight cards squeezed into one screen and the rail never
+       scrolled. Four per view, the rest off to the right. */
+    @media (min-width: 769px) { .rail { grid-auto-columns: calc((100% - 42px) / 4); } }
+
+    .rail-nav { display: flex; gap: 8px; }
+    .rail-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: none; border: 1px solid rgba(255,255,255,.22);
+      color: #fff; font-size: 15px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color .2s, color .2s, background .2s, opacity .2s;
+    }
+    .rail-btn:hover:not(:disabled) { border-color: var(--lime); color: var(--lime); }
+    .rail-btn:disabled { opacity: .3; cursor: default; }
+    .rail-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+    @media (max-width: 768px) { .rail-nav { display: none; } }  /* swipe instead */
     .card {
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 14px; padding: 26px 24px 24px;
@@ -205,8 +241,15 @@
 
   <!-- ── CREATORS & PORTRAITS ── -->
   <section class="group">
-    <div class="group-head"><h2>Creators &amp; Portraits</h2><i></i></div>
-    <div class="cards">
+    <div class="group-head">
+      <h2>Creators &amp; Portraits</h2><i></i>
+      <div class="rail-nav">
+        <button class="rail-btn" data-rail-prev aria-label="Previous packages">&#8592;</button>
+        <button class="rail-btn" data-rail-next aria-label="More packages">&#8594;</button>
+      </div>
+    </div>
+    <div class="rail-wrap">
+    <div class="rail" id="creatorRail">
 
       <div class="card card--feature">
         <div class="card-name">The Power 90</div>
@@ -244,6 +287,43 @@
         <a class="card-cta" href="/?space=studio1">Book this</a>
       </div>
 
+      <div class="card">
+        <div class="card-name">Headshot Hour</div>
+        <div class="card-price">R450</div>
+        <div class="card-rate">R450 / hour</div>
+        <p class="card-what"><strong>Studio One, 1 hour.</strong> One look, clean light, straight in and out. For LinkedIn, casting and company pages.</p>
+        <div class="chips"><span class="chip chip--rule">Mon–Thu</span><span class="chip">1 hour</span></div>
+        <a class="card-cta" href="/?space=studio1">Book this</a>
+      </div>
+
+      <div class="card">
+        <div class="card-name">The Reel Run</div>
+        <div class="card-price">R1,450</div>
+        <div class="card-rate">R363 / hour</div>
+        <p class="card-what"><strong>Studio One, 4 hours</strong> with mic, RGB and the sunset lamp. Built for shooting a month of short-form in one sitting.</p>
+        <div class="chips"><span class="chip">Any day</span><span class="chip">Video kit</span></div>
+        <a class="card-cta" href="/?space=studio1">Book this</a>
+      </div>
+
+      <div class="card card--feature">
+        <div class="card-name">The Boudoir Session</div>
+        <div class="card-price">R2,450</div>
+        <div class="card-rate">Shot by Divine</div>
+        <p class="card-what"><strong>Studio One, 2 hours, closed set.</strong> Divine shoots, a private changing area, and you see every frame before anything leaves the studio. 20 edited images.</p>
+        <div class="chips"><span class="chip chip--rule">Female photographer</span><span class="chip chip--rule">Closed set</span><span class="chip">20 edits</span></div>
+        <a class="card-cta" href="https://wa.me/27609948107?text=Hi%20SHOOT.%20%E2%80%94%20I%27d%20like%20to%20ask%20about%20The%20Boudoir%20Session%20(R2%2C450)" target="_blank" rel="noopener">Ask about this</a>
+      </div>
+
+      <div class="card">
+        <div class="card-name">Lingerie Lookbook</div>
+        <div class="card-price">R3,950</div>
+        <div class="card-rate">Half day · shot by Divine</div>
+        <p class="card-what"><strong>Studio One or The Curve, 5 hours.</strong> For lingerie and swim labels: Divine shooting, closed set, changing area and steamer. 40 edited images, e-commerce ready.</p>
+        <div class="chips"><span class="chip chip--rule">Female photographer</span><span class="chip chip--rule">Closed set</span><span class="chip">40 edits</span></div>
+        <a class="card-cta" href="https://wa.me/27609948107?text=Hi%20SHOOT.%20%E2%80%94%20I%27d%20like%20to%20ask%20about%20the%20Lingerie%20Lookbook%20(R3%2C950)" target="_blank" rel="noopener">Ask about this</a>
+      </div>
+
+    </div>
     </div>
   </section>
 
@@ -351,6 +431,31 @@
   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
   Book Now
 </a>
+
+<script>
+  // Arrows scroll by one card; they disable at each end so they never
+  // look live when there is nothing left to show. Touch just swipes.
+  (function () {
+    var rail = document.getElementById('creatorRail');
+    if (!rail) return;
+    var prev = document.querySelector('[data-rail-prev]');
+    var next = document.querySelector('[data-rail-next]');
+    function step() {
+      var card = rail.querySelector('.card');
+      return card ? card.getBoundingClientRect().width + 14 : 300;
+    }
+    function sync() {
+      var max = rail.scrollWidth - rail.clientWidth - 2;
+      if (prev) prev.disabled = rail.scrollLeft <= 2;
+      if (next) next.disabled = rail.scrollLeft >= max;
+    }
+    if (prev) prev.addEventListener('click', function () { rail.scrollLeft -= step(); });
+    if (next) next.addEventListener('click', function () { rail.scrollLeft += step(); });
+    rail.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync, { passive: true });
+    sync();
+  })();
+</script>
 
 </body>
 </html>
