@@ -889,10 +889,30 @@
       cursor: pointer;
     }
     .space-card-visual:focus-visible { outline: 2px solid #c6ff00; outline-offset: -2px; }
+
+    /* Oversized italic numeral bleeding off the top corner, on its own
+       corner scrim so it holds over a photograph. */
+    .space-card-visual::after {
+      content: '';
+      position: absolute; top: 0; right: 0; width: 58%; height: 42%;
+      background: linear-gradient(to bottom left, rgba(0,0,0,.62), transparent 68%);
+      pointer-events: none;
+    }
+    .space-index-tag {
+      position: absolute; top: -22px; right: -14px; z-index: 1;
+      font-family: var(--font-display);
+      font-size: clamp(86px,9vw,124px); font-weight: 900; font-style: italic;
+      letter-spacing: -7px; line-height: 1;
+      color: rgba(198,255,0,.4);
+      pointer-events: none;
+      transition: transform .45s cubic-bezier(.2,.7,.3,1);
+    }
+    .space-summary-card:hover .space-index-tag { transform: scale(1.07); }
     /* Hint that the picture itself opens the detail — it is the biggest
        target on the card, so it should not look inert. */
     .space-card-hint {
-      position: absolute; top: 14px; right: 14px; z-index: 1;
+      /* Top-left: the numeral owns the right corner. */
+      position: absolute; top: 14px; left: 14px; z-index: 2;
       display: inline-flex; align-items: center; gap: 7px;
       background: rgba(0,0,0,.55);
       border: 1px solid rgba(198,255,0,.5);
@@ -1939,6 +1959,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       <!-- THE CURVE -->
       <div class="space-summary-card scroll-reveal">
         <div class="space-card-visual">
+          <span class="space-index-tag" aria-hidden="true">01</span>
           <span class="space-card-hint" aria-hidden="true">Tap for pricing +</span>
           <img src="assets/images/our-spaces/the-curve.jpg" alt="The Curve" class="space-summary-img" loading="lazy">
           <div class="space-summary-body" aria-hidden="true">
@@ -1981,6 +2002,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       <!-- STUDIO ONE -->
       <div class="space-summary-card scroll-reveal" data-delay="100">
         <div class="space-card-visual">
+          <span class="space-index-tag" aria-hidden="true">02</span>
           <span class="space-card-hint" aria-hidden="true">Tap for pricing +</span>
           <img src="assets/images/our-spaces/studio-one.jpg" alt="Studio One" class="space-summary-img" loading="lazy">
           <div class="space-summary-body" aria-hidden="true">
@@ -2023,6 +2045,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       <!-- THE POOL -->
       <div class="space-summary-card scroll-reveal" data-delay="200">
         <div class="space-card-visual">
+          <span class="space-index-tag" aria-hidden="true">03</span>
           <span class="space-card-hint" aria-hidden="true">Tap for pricing +</span>
           <img src="assets/images/our-spaces/the-pool.jpg" alt="The Pool" class="space-summary-img" loading="lazy">
           <div class="space-summary-body" aria-hidden="true">
