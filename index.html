@@ -226,13 +226,20 @@
     /* Lime index above a section heading — ties the dark sections
        together and matches the 01/02 on the booking entry screen. */
     .section-kicker {
-      display: inline-flex; align-items: center; gap: 10px;
-      font-size: 11px; font-weight: 800; letter-spacing: 3px;
+      display: inline-flex; align-items: center; gap: 12px;
+      font-size: 14px; font-weight: 900; letter-spacing: 3.5px;
       text-transform: uppercase; color: #c6ff00;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
+      /* It was an 11px whisper under a 96px heading. */
+      text-shadow: 0 0 22px rgba(198,255,0,.35);
     }
+    .section-kicker::before,
     .section-kicker::after {
-      content: ''; width: 46px; height: 2px; background: #c6ff00; opacity: .5;
+      content: ''; width: 34px; height: 2px; background: #c6ff00; opacity: .55;
+    }
+    @media (max-width: 768px) {
+      .section-kicker { font-size: 12px; letter-spacing: 2.5px; gap: 9px; }
+      .section-kicker::before, .section-kicker::after { width: 22px; }
     }
 
     /* ── WHAT WE OFFER ── */
