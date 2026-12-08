@@ -776,57 +776,62 @@
 
     /* ── CONTACT ── */
     #contact {
-      background: var(--white);
-      color: var(--black);
+      background: var(--black);
+      color: var(--white);
       padding: 100px 0;
     }
+    #contact .section-kicker { display: flex; justify-content: center; }
     .contact-header {
       text-align: center;
       margin-bottom: 56px;
     }
     .contact-sub {
-      color: #888;
+      color: rgba(255,255,255,.45);
       margin-top: 12px;
       font-size: 15px;
     }
+    /* Three panels like the space cards: own surface, hairline edge,
+       lime on hover. The single outlined box read as a table. */
     .contact-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 0;
-      border: 1.5px solid var(--black);
-      max-width: 860px;
+      gap: 14px;
+      max-width: 940px;
       margin: 0 auto;
     }
     .contact-card {
-      padding: 40px 36px;
+      padding: 34px 30px;
+      background: #101010;
+      border: 1px solid rgba(255,255,255,.08);
+      border-left: 3px solid #c6ff00;
+      border-radius: 12px;
+      transition: background .25s, border-color .25s;
     }
-    .contact-card--bordered {
-      border-right: 1.5px solid var(--black);
-    }
+    .contact-card:hover { background: #151515; border-color: rgba(198,255,0,.45); border-left-color: #c6ff00; }
     .contact-label {
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 2.5px;
       text-transform: uppercase;
-      color: #aaa;
+      color: #c6ff00;
       margin-bottom: 14px;
     }
     .contact-value {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--black);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--white);
       line-height: 1.5;
       white-space: nowrap;
     }
     .contact-link {
       text-decoration: none;
       display: block;
-      transition: opacity 0.2s;
+      transition: color .2s;
     }
-    .contact-link:hover { opacity: 0.55; }
+    .contact-link:hover { color: #c6ff00; }
     .contact-note {
       font-size: 12px;
-      color: #aaa;
+      color: rgba(255,255,255,.4);
       margin-top: 8px;
     }
     .location-short { display: none; }
@@ -1426,9 +1431,7 @@
       .pricing-grid { grid-template-columns: 1fr; }
       .charges-wrapper { padding: 28px 20px; }
       .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
-      .contact-grid { grid-template-columns: 1fr; }
-      .contact-card--bordered { border-right: none; border-bottom: 1.5px solid var(--black); }
-      .contact-card--bordered:last-of-type { border-bottom: none; }
+      .contact-grid { grid-template-columns: 1fr; gap: 12px; }
       .contact-value { font-size: 14px; white-space: normal; }
       .location-full { display: none; }
       .location-short { display: inline; }
@@ -2100,15 +2103,16 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 <section id="contact">
   <div class="section-inner">
     <div class="contact-header scroll-reveal">
-      <div class="section-heading" style="color:var(--black);">Get in Touch</div>
+      <div class="section-kicker">Say Hello</div>
+      <div class="section-heading">Get in Touch</div>
       <p class="contact-sub">Questions? Collaborations? Just reach out.</p>
     </div>
     <div class="contact-grid scroll-reveal" data-delay="100">
-      <div class="contact-card contact-card--bordered">
+      <div class="contact-card">
         <div class="contact-label">Email</div>
         <a href="mailto:hello@shootstudios.co.za" class="contact-value contact-link">hello@shootstudios.co.za</a>
       </div>
-      <div class="contact-card contact-card--bordered">
+      <div class="contact-card">
         <div class="contact-label">Phone</div>
         <a href="tel:+27609948107" class="contact-value contact-link">060 994 8107</a>
         <p class="contact-note">WhatsApp available</p>
