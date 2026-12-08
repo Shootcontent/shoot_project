@@ -53,6 +53,7 @@ export async function renderBookings(host) {
           ${STUDIOS.map(s => `<option value="${s.id}" ${studioFilter===s.id?'selected':''}>${esc(s.label)}</option>`).join('')}
         </select>
         <button class="tb" id="searchBtn">Search</button>
+        <button class="tb" id="blockBtn">⛔ Block studio</button>
         <button class="tb" id="createBtn" style="background:var(--lime);color:#000;border-color:var(--lime)">+ Create booking</button>
       </div>
 
@@ -94,6 +95,7 @@ export async function renderBookings(host) {
     $('#prevPage')?.addEventListener('click', () => { page--; refresh(); });
     $('#nextPage')?.addEventListener('click', () => { page++; refresh(); });
     $('#createBtn')?.addEventListener('click', openCreateForm);
+    $('#blockBtn')?.addEventListener('click', openBlockForm);
   }
 
   async function openDetail(id) {
@@ -145,8 +147,8 @@ export async function renderBookings(host) {
     sheet.open(`
       <div style="font-size:16px;font-weight:900;margin-bottom:16px">Create booking</div>
       <label>Studios</label>
-      <div style="display:flex;gap:8px;margin-bottom:4px">
-        ${STUDIOS.map(s => `<label style="display:flex;align-items:center;gap:6px;font-size:13px;text-transform:none;letter-spacing:0;color:var(--white);margin:0"><input type="checkbox" class="cStudio" value="${s.id}"> ${esc(s.label)}</label>`).join('')}
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:4px">
+        ${STUDIOS.map(s => `<label style="display:flex;align-items:center;gap:7px;font-size:12.5px;white-space:nowrap;text-transform:none;letter-spacing:0;color:var(--white);margin:0"><input type="checkbox" class="cStudio" value="${s.id}" style="flex:none;margin:0"> ${esc(s.label)}</label>`).join('')}
       </div>
       <label>Duration</label>
       <select id="cDur" class="inp">${DURATIONS.map(d => `<option value="${d.id}">${esc(d.label)}</option>`).join('')}</select>
@@ -186,6 +188,121 @@ export async function renderBookings(host) {
           <div style="font-size:28px;font-weight:900;font-style:italic">${rands(p.subtotal)}</div>
           <div style="font-size:11px;color:var(--mid);margin-top:6px">Studio ${rands(p.studioTotal)}${p.surcharge ? ' + surcharge ' + rands(p.surcharge) : ''}</div>
         </div>`;
+    });
+  }
+
+  /**
+   * Block a studio — internal production, portfolio shoots, maintenance.
+   * Writes through POST /api/admin/slots, which already existed and which the
+   * calendar already draws; there was simply no way to create one from the app.
+   */
+  function openBlockForm() {
+    const today = new Date().toISOString().slice(0, 10);
+    sheet.open(`
+      <div style="font-size:16px;font-weight:900;margin-bottom:4px">Block a studio</div>
+      <div class="pm" style="margin:0 0 16px">Takes the studio off sale. No client, no invoice.</div>
+
+      <label>Studio</label>
+      <select id="bStudio" class="inp">${STUDIOS.map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join('')}</select>
+
+      <label>Date</label>
+      <input id="bDate" type="date" class="inp" value="${today}">
+
+      <label>How much of the day</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px">
+        <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;white-space:nowrap;text-transform:none;letter-spacing:0;color:var(--white);margin:0"><input type="radio" name="bScope" value="full_day" checked style="flex:none;margin:0"> Full day</label>
+        <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;white-space:nowrap;text-transform:none;letter-spacing:0;color:var(--white);margin:0"><input type="radio" name="bScope" value="time_slot" style="flex:none;margin:0"> Part of the day</label>
+      </div>
+
+      <div id="bSlotFields" class="two" style="display:none">
+        <div><label>Start</label><select id="bTime" class="inp">${TIMES.map(t => `<option value="${t}" ${t==='09:00'?'selected':''}>${t}</option>`).join('')}</select></div>
+        <div><label>Length</label><select id="bDur" class="inp">${DURATIONS.map(d => `<option value="${d.id}">${esc(d.label)}</option>`).join('')}</select></div>
+      </div>
+
+      <label>Reason</label>
+      <input id="bReason" class="inp" placeholder="e.g. Portfolio / content production" value="Portfolio / content production">
+
+      <div id="bExisting" style="margin-top:14px"></div>
+      <div id="bWarn" style="margin-top:12px"></div>
+
+      <button class="btn" id="bSave" style="margin-top:12px;background:var(--red)">Block studio</button>
+      <button class="btn btn--ghost" onclick="document.getElementById('sheet').classList.remove('on')">Cancel</button>
+    `);
+
+    const scopeInputs = [...document.querySelectorAll('input[name="bScope"]')];
+    const syncScope = () => {
+      const slot = scopeInputs.find(i => i.checked)?.value === 'time_slot';
+      $('#bSlotFields').style.display = slot ? '' : 'none';
+    };
+    scopeInputs.forEach(i => i.addEventListener('change', syncScope));
+    syncScope();
+
+    async function showExisting() {
+      const studio = $('#bStudio').value, date = $('#bDate').value;
+      if (!studio || !date) return;
+      try {
+        const r = await fetch(`/api/admin/slots?studio=${encodeURIComponent(studio)}&date=${encodeURIComponent(date)}`);
+        if (!r.ok) return;
+        const { blocks = [] } = await r.json();
+        $('#bExisting').innerHTML = blocks.length ? `
+          <div style="font-size:10px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase;color:var(--mid);margin-bottom:6px">Already blocked that day</div>
+          ${blocks.map(b => `<div class="row" style="padding:8px 0">
+            <div class="row-main">
+              <div class="row-title" style="font-size:13px">${b.scope === 'full_day' ? 'Full day' : esc(b.time || '')}</div>
+              <div class="row-sub">${esc(b.reason || 'No reason given')}</div>
+            </div>
+            <button class="tb" data-unblock="${esc(b.blockId)}">Remove</button>
+          </div>`).join('')}` : '';
+        $$('[data-unblock]').forEach(btn => btn.addEventListener('click', async () => {
+          if (!confirm('Remove this block? The studio goes back on sale.')) return;
+          const d = await fetch(`/api/admin/slots?blockId=${encodeURIComponent(btn.dataset.unblock)}`, { method: 'DELETE' });
+          if (!d.ok) return toast('Could not remove block', true);
+          toast('Block removed');
+          showExisting();
+        }));
+      } catch { /* listing is a convenience, not a gate */ }
+    }
+    $('#bStudio').addEventListener('change', showExisting);
+    $('#bDate').addEventListener('change', showExisting);
+    showExisting();
+
+    $('#bSave')?.addEventListener('click', async () => {
+      const scope = scopeInputs.find(i => i.checked)?.value || 'full_day';
+      const body = {
+        studio: $('#bStudio').value,
+        date:   $('#bDate').value,
+        scope,
+        reason: $('#bReason').value.trim(),
+      };
+      if (scope === 'time_slot') { body.time = $('#bTime').value; body.duration = $('#bDur').value; }
+      if (!body.date) return toast('Pick a date', true);
+
+      const btn = $('#bSave');
+      btn.disabled = true; btn.textContent = 'Blocking\u2026';
+      try {
+        const r = await fetch('/api/admin/slots', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) { toast(data.error || 'Could not block', true); return; }
+
+        // The API blocks regardless, but it tells us when a paid booking is
+        // already sitting in that window. That has to be said out loud.
+        const clash = data.block?.confirmedConflicts || [];
+        if (clash.length) {
+          $('#bWarn').innerHTML = `<div class="card" style="padding:12px 16px;border-color:var(--red)">
+            <div style="font-size:12px;font-weight:800;color:var(--red);margin-bottom:4px">Blocked, but ${clash.length} confirmed booking${clash.length>1?'s':''} already sits in that window</div>
+            <div style="font-size:11.5px;color:var(--mid)">${clash.map(c => esc(c.bookingId) + ' at ' + esc(c.time)).join(', ')} \u2014 the client still has it. Move or cancel it.</div>
+          </div>`;
+          toast('Blocked \u2014 check the clash warning', true);
+        } else {
+          toast('Studio blocked');
+          sheet.close();
+        }
+        showExisting();
+      } finally {
+        btn.disabled = false; btn.textContent = 'Block studio';
+      }
     });
   }
 

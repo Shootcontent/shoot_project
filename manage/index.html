@@ -120,6 +120,12 @@ label{display:block;font-size:11px;font-weight:900;letter-spacing:1.6px;
   text-transform:uppercase;color:var(--mid);margin:16px 0 7px}
 input,select,textarea{width:100%;background:var(--g800);border:1px solid var(--border);
   border-radius:10px;padding:13px 14px;color:var(--white);font-weight:500}
+/* Checkboxes and radios were caught by the rule above: a tick box stretched
+   to the full width of its column and shoved its own label sideways. That is
+   the broken studio row on the create-booking form. */
+input[type="checkbox"],input[type="radio"]{
+  width:auto;min-width:0;flex:none;padding:0;margin:0;
+  accent-color:var(--lime);border:none;background:none}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--lime)}
 textarea{min-height:88px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
