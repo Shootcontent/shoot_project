@@ -2717,26 +2717,31 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
           <div style="font-size:22px;font-weight:900;margin-bottom:6px;">Welcome to SHOOT.</div>
           <div style="font-size:13px;color:#888;margin-bottom:32px;">How would you like to book?</div>
 
-          <!-- Member Login Card -->
-          <div id="bm-entry-member-card" style="background:#111;border-radius:14px;padding:28px;margin-bottom:16px;text-align:left;border:1.5px solid #c6ff00;cursor:pointer;transition:transform 0.15s;" onclick="showEntryMemberLogin()" onmouseover="this.style.transform='scale(1.01)'" onmouseout="this.style.transform=''">
-            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-              <div style="background:#c6ff00;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <!-- Two choices, side by side. The whole tile is the button;
+               ids are kept so the existing entry handlers still work. -->
+          <div id="bm-entry-choice" style="display:flex;gap:12px;align-items:stretch;">
+
+            <!-- Members (left) -->
+            <div id="bm-entry-member-card" role="button" tabindex="0" style="flex:1 1 0;min-width:0;background:#111;border-radius:14px;padding:22px 16px;text-align:center;border:1.5px solid #c6ff00;cursor:pointer;transition:transform .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;" onclick="showEntryMemberLogin()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showEntryMemberLogin();}" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform=''">
+              <div style="background:#c6ff00;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               </div>
-              <div>
-                <div style="color:#fff;font-size:16px;font-weight:800;">SHOOT. Club Member</div>
-                <div style="color:#999;font-size:11px;">Sign in with your member code</div>
-              </div>
+              <div style="color:#fff;font-size:15px;font-weight:900;letter-spacing:1px;">MEMBERS</div>
+              <div style="color:#c6ff00;font-size:10px;font-weight:700;line-height:1.4;">Up to 25% off<br>Free add-on</div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <span style="background:#1a1a1a;color:#c6ff00;font-size:10px;font-weight:700;padding:5px 10px;border-radius:20px;">Up to 25% off</span>
-              <span style="background:#1a1a1a;color:#c6ff00;font-size:10px;font-weight:700;padding:5px 10px;border-radius:20px;">Free add-on</span>
-              <span style="background:#1a1a1a;color:#c6ff00;font-size:10px;font-weight:700;padding:5px 10px;border-radius:20px;">Faster checkout</span>
+
+            <!-- Book now (right) -->
+            <div id="bm-entry-guest-card" role="button" tabindex="0" style="flex:1 1 0;min-width:0;background:#c6ff00;border-radius:14px;padding:22px 16px;text-align:center;border:1.5px solid #c6ff00;cursor:pointer;transition:transform .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;" onclick="startAsGuest()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();startAsGuest();}" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform=''">
+              <div style="background:#000;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#c6ff00" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </div>
+              <div style="color:#000;font-size:15px;font-weight:900;letter-spacing:1px;">BOOK NOW</div>
+              <div style="color:#000;opacity:.6;font-size:10px;font-weight:700;line-height:1.4;">No membership<br>needed</div>
             </div>
           </div>
 
-          <!-- Member Login Form (hidden initially) -->
-          <div id="bm-entry-member-form" style="display:none;background:#111;border-radius:14px;padding:28px;margin-bottom:16px;text-align:left;border:1.5px solid #c6ff00;">
+          <!-- Member Login Form (hidden initially; replaces the pair) -->
+          <div id="bm-entry-member-form" style="display:none;background:#111;border-radius:14px;padding:28px;text-align:left;border:1.5px solid #c6ff00;">
             <div style="color:#fff;font-size:16px;font-weight:800;margin-bottom:4px;">Sign in as Member</div>
             <div style="color:#888;font-size:12px;margin-bottom:18px;">Enter your member code and email to continue.</div>
             <div style="margin-bottom:10px;">
@@ -2754,19 +2759,6 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
             <div style="display:flex;gap:8px;">
               <button onclick="cancelEntryMember()" style="flex:1;padding:13px;background:#222;color:#999;border:none;border-radius:6px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;">Cancel</button>
               <button id="bm-entry-submit" onclick="submitEntryMember()" style="flex:2;padding:13px;background:#c6ff00;color:#000;border:none;border-radius:6px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;">Sign In</button>
-            </div>
-          </div>
-
-          <!-- Guest Card -->
-          <div style="background:#f5f5f5;border-radius:14px;padding:24px;text-align:left;cursor:pointer;transition:transform 0.15s;border:1.5px solid transparent;" onclick="startAsGuest()" onmouseover="this.style.transform='scale(1.01)';this.style.borderColor='#ddd'" onmouseout="this.style.transform='';this.style.borderColor='transparent'">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <div style="background:#e5e5e5;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </div>
-              <div>
-                <div style="font-size:16px;font-weight:800;color:#111;">Continue as Guest</div>
-                <div style="font-size:11px;color:#999;">Book without a membership</div>
-              </div>
             </div>
           </div>
 
@@ -4705,14 +4697,17 @@ window.applyDiscountCode = async function () {
 
 // ── Membership popup (between step 3 → 4) ──
 // ── Step 0: Entry splash functions ──
+// The two choices sit side by side in #bm-entry-choice, so the sign-in
+// form hides the whole row — hiding only the members tile would leave
+// BOOK NOW stranded next to the form.
 window.showEntryMemberLogin = function () {
-  document.getElementById('bm-entry-member-card').style.display = 'none';
+  document.getElementById('bm-entry-choice').style.display = 'none';
   document.getElementById('bm-entry-member-form').style.display = '';
   document.getElementById('bm-entry-code').focus();
 };
 
 window.cancelEntryMember = function () {
-  document.getElementById('bm-entry-member-card').style.display = '';
+  document.getElementById('bm-entry-choice').style.display = 'flex';
   document.getElementById('bm-entry-member-form').style.display = 'none';
   document.getElementById('bm-entry-status').textContent = '';
 };
@@ -4975,9 +4970,12 @@ window.openBookingModal = function (preStudio) {
   if (ec) ec.value = '';
   if (ee) ee.value = '';
   if (es) { es.textContent = ''; es.style.color = ''; }
-  const card = document.getElementById('bm-entry-member-card');
+  // Reset the choice row, not the members tile: the tile is itself a
+  // flex box, so clearing its inline display would drop it to block and
+  // break its own centring.
+  const choice = document.getElementById('bm-entry-choice');
   const form = document.getElementById('bm-entry-member-form');
-  if (card) card.style.display = '';
+  if (choice) choice.style.display = 'flex';
   if (form) form.style.display = 'none';
   // Reset details fields
   ['bm-first','bm-last','bm-email','bm-phone'].forEach(id => {
