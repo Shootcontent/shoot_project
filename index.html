@@ -533,9 +533,72 @@
       margin-top: 4px;
     }
     .gallery-bg { width: 100%; height: 100%; object-fit: cover; }
-    .gallery-bg-fashion { background: linear-gradient(135deg, #2a2a2a 0%, #4a4a4a 100%); }
-    .gallery-bg-product { background: linear-gradient(135deg, #1a1a1a 0%, #3a3a3a 100%); }
-    .gallery-bg-creative { background: linear-gradient(135deg, #222 0%, #555 100%); }
+    /* ── PHOTOGRAPHERS ────────────────────────────────────────────── */
+    .shooter {
+      position: relative;
+      aspect-ratio: 4/5;          /* portrait — people, not landscapes */
+      overflow: hidden;
+      background: #141414;
+      display: block;
+    }
+    .shooter img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      /* Faces sit in the top third of most portraits, so bias the crop
+         upward — centre crops decapitate people on narrow screens. */
+      object-position: 50% 25%;
+      display: block;
+      transition: transform .5s cubic-bezier(.2,.7,.3,1), filter .35s;
+      filter: grayscale(100%) contrast(1.05);
+    }
+    .shooter:hover img { transform: scale(1.04); filter: grayscale(0%) contrast(1); }
+
+    /* The scrim is what makes the name legible over ANY photo — without
+       it a light background swallows white type and the overlay fails on
+       exactly the images you can't predict. */
+    .shooter-scrim {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top,
+        rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 28%, rgba(0,0,0,.05) 62%, transparent 100%);
+      pointer-events: none;
+    }
+    .shooter-name {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .shooter-name strong {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 2.4vw, 34px);
+      font-weight: 900;
+      font-style: italic;
+      text-transform: uppercase;
+      letter-spacing: -1px;
+      line-height: .95;
+      color: #fff;
+    }
+    .shooter-name span {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--lime, #c6ff00);
+    }
+
+    /* Until a photo is dropped in: a deliberate monogram, not a broken
+       image icon. Delete .shooter-placeholder once all three are in. */
+    .shooter-placeholder {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(145deg, #1c1c1c 0%, #2e2e2e 100%);
+      font-family: var(--font-display);
+      font-size: 58px; font-weight: 900; font-style: italic;
+      color: rgba(255,255,255,.08);
+      letter-spacing: -2px;
+    }
 
     /* Pricing cards */
     .pricing-cards {
@@ -1274,6 +1337,11 @@
       /* What We Do — compact 2-col mobile layout */
       #services { padding: 52px 0 44px; }
       #services .section-heading { font-size: clamp(34px, 8vw, 48px); letter-spacing: -1.5px; }
+      /* "PHOTOGRAPHY" is long enough to push the whole page sideways at
+         desktop type size — it was causing an 18px horizontal scroll on
+         every phone. #services already had this treatment; this didn't. */
+      #photography .section-heading { font-size: clamp(28px, 7vw, 48px); letter-spacing: -1.5px; }
+      #photography .section-sub { font-size: 13px; }
       #services .section-sub { font-size: 13px; margin-bottom: 28px; }
       .services-grid { grid-template-columns: repeat(2, 1fr); }
       .service-card { padding: 20px 16px; }
@@ -1985,7 +2053,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 <section id="photography">
   <div class="section-inner">
     <div class="section-heading scroll-reveal">Photography</div>
-    <p class="section-sub scroll-reveal" data-delay="100">Professional packages for your vision</p>
+    <p class="section-sub scroll-reveal" data-delay="100">The photographers who shoot here</p>
 
     <div class="work-heading scroll-reveal" data-delay="150"
          id="work-toggle"
@@ -1996,26 +2064,47 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     </div>
     <div class="gallery-panel-outer" id="gallery-panel" role="region" aria-label="Our Photographers">
       <div class="gallery-panel-inner">
+        <!-- PHOTOGRAPHERS
+             Drop the three portraits in at the paths below and delete the
+             matching .shooter-placeholder div. Portrait crop, roughly
+             4:5, at least 800×1000 — they are displayed large on desktop.
+             Everything else is already handled: the scrim keeps the name
+             readable over any image, and the crop is biased upward so
+             faces survive narrow screens. -->
         <div class="gallery-grid">
-          <div class="gallery-item scroll-reveal" data-delay="0">
-            <div class="gallery-bg gallery-bg-fashion" style="width:100%;height:100%;position:absolute;inset:0;"></div>
-            <div class="gallery-label">
-              <strong>Fashion</strong>
-              <span>View Gallery</span>
+          <div class="gallery-item shooter scroll-reveal" data-delay="0">
+            <div class="shooter-placeholder" aria-hidden="true">JL</div>
+            <img src="assets/images/photographers/jorden-lee.jpg"
+                 alt="Jorden Lee, photographer at SHOOT. Studios"
+                 loading="lazy" onerror="this.style.display='none'">
+            <div class="shooter-scrim" aria-hidden="true"></div>
+            <div class="shooter-name">
+              <span>Photographer</span>
+              <strong>Jorden Lee</strong>
             </div>
           </div>
-          <div class="gallery-item scroll-reveal" data-delay="100">
-            <div class="gallery-bg gallery-bg-product" style="width:100%;height:100%;position:absolute;inset:0;"></div>
-            <div class="gallery-label">
-              <strong>Product</strong>
-              <span>View Gallery</span>
+
+          <div class="gallery-item shooter scroll-reveal" data-delay="100">
+            <div class="shooter-placeholder" aria-hidden="true">D</div>
+            <img src="assets/images/photographers/divine.jpg"
+                 alt="Divine, photographer at SHOOT. Studios"
+                 loading="lazy" onerror="this.style.display='none'">
+            <div class="shooter-scrim" aria-hidden="true"></div>
+            <div class="shooter-name">
+              <span>Photographer</span>
+              <strong>Divine</strong>
             </div>
           </div>
-          <div class="gallery-item scroll-reveal" data-delay="200">
-            <div class="gallery-bg gallery-bg-creative" style="width:100%;height:100%;position:absolute;inset:0;"></div>
-            <div class="gallery-label">
-              <strong>Creative</strong>
-              <span>View Gallery</span>
+
+          <div class="gallery-item shooter scroll-reveal" data-delay="200">
+            <div class="shooter-placeholder" aria-hidden="true">W</div>
+            <img src="assets/images/photographers/wilsy.jpg"
+                 alt="Wilsy, photographer at SHOOT. Studios"
+                 loading="lazy" onerror="this.style.display='none'">
+            <div class="shooter-scrim" aria-hidden="true"></div>
+            <div class="shooter-name">
+              <span>Photographer</span>
+              <strong>Wilsy</strong>
             </div>
           </div>
         </div>
