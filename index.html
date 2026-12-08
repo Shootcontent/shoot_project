@@ -851,6 +851,7 @@
     }
     .space-summary-card {
       position: relative;
+      overflow: hidden;
       background: var(--grey-dark);
       align-self: start;
       border: 1px solid rgba(255,255,255,.07);
@@ -882,8 +883,10 @@
       background: linear-gradient(to bottom left, rgba(0,0,0,.62), transparent 68%);
       pointer-events: none;
     }
+    /* Sits on the card, not inside the photo, so it stays put when the
+       card flips to its prices — the number is the one fixed point. */
     .space-index-tag {
-      position: absolute; top: -22px; right: -14px; z-index: 1;
+      position: absolute; top: -22px; right: -14px; z-index: 4;
       font-family: var(--font-display);
       font-size: clamp(86px,9vw,124px); font-weight: 900; font-style: italic;
       letter-spacing: -7px; line-height: 1;
@@ -1018,7 +1021,9 @@
       overflow: hidden;
     }
     .space-panel-content {
-      background: #0d0d0d;
+      background:
+        linear-gradient(to bottom left, rgba(198,255,0,.07), transparent 55%),
+        #0d0d0d;
       height: 100%;
       padding: 24px 20px;
       position: relative;
@@ -1032,23 +1037,24 @@
        above it does. */
     .space-panel-content .sp-book-btn { margin-top: auto; }
     .sp-close {
-      position: absolute; top: 16px; right: 16px; z-index: 2;
+      position: absolute; top: 16px; left: 16px; z-index: 5;
       width: 34px; height: 34px; border-radius: 50%;
-      background: rgba(255,255,255,.07);
-      border: 1px solid rgba(255,255,255,.18);
-      color: #fff; font-size: 17px; line-height: 1;
+      background: rgba(198,255,0,.12);
+      border: 1px solid #c6ff00;
+      color: #c6ff00; font-size: 17px; line-height: 1;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; padding: 0;
       transition: background .2s, border-color .2s, color .2s, transform .2s;
     }
     .sp-close:hover {
-      background: #c6ff00; border-color: #c6ff00; color: #000;
+      background: #c6ff00; color: #000;
       transform: rotate(90deg);
     }
     .sp-close:focus-visible { outline: 2px solid #c6ff00; outline-offset: 2px; }
 
     .sp-title {
-      padding-right: 44px;
+      padding-left: 44px;   /* clears the round close */
+      padding-right: 54px;  /* clears the numeral */
       font-family: var(--font-display);
       font-size: 20px; font-weight: 900; font-style: italic;
       text-transform: uppercase; letter-spacing: -.6px;
