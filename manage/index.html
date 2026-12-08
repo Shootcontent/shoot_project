@@ -221,7 +221,18 @@ textarea{min-height:88px;resize:vertical}
   border-top:1px solid var(--border);animation:up .25s cubic-bezier(.2,.8,.3,1)}
 @media(min-width:900px){
   .sheet{align-items:center;justify-content:center}
-  .sheet-in{max-width:460px;border-radius:18px;animation:in .2s ease;padding:26px}
+  /* One size for every sheet in the app. They all share this container,
+     so letting it size to its content meant each action opened a
+     different box - a two-line confirm, then a tall form. Fixed box,
+     scroll inside. Phone keeps the bottom sheet, which grows with its
+     content by design. */
+  .sheet-in{
+    width:460px;max-width:460px;
+    height:min(78vh,620px);max-height:min(78vh,620px);
+    display:flex;flex-direction:column;
+    border-radius:18px;animation:in .2s ease;padding:26px;
+  }
+  .sheet-in > #sheetBody{flex:1;overflow-y:auto;min-height:0}
 }
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 .grab{width:38px;height:4px;background:var(--g700);border-radius:2px;margin:0 auto 18px}
