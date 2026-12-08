@@ -2170,6 +2170,11 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   transform:translate(-50%,-50%);
   width:calc(100% - 48px);
   max-width:880px;
+  /* One fixed box for every step, so the dialog never resizes or jumps
+     as you move through the flow — the welcome screen is exactly the
+     window the booking steps use. 82vh is what step 1 already filled on
+     a laptop; the 760px cap stops it stretching on a tall monitor. */
+  height:min(82vh, 760px);
   max-height:82vh;
   border-radius:16px;
   background:#fff;
@@ -2179,11 +2184,18 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   box-shadow:0 32px 100px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.06);
 }
 
-/* Step 0 is a choice, not a workflow — at 880px it reads as a page
-   rather than a dialog. Narrow the sheet while the entry screen is up;
-   goToStep() adds and removes .bm-entry. */
-.bm-sheet.bm-entry { max-width:440px; }
-.bm-sheet.bm-entry .bm-main { padding:4px 24px 24px; }
+/* The entry screen is short, so centre it in the window instead of
+   letting it hang from the top with a void underneath. Desktop only —
+   on mobile the sheet is a bottom sheet sized to its content, and
+   centring short content in a scroll container can clip it. goToStep()
+   adds and removes .bm-entry. */
+@media(min-width:769px){
+  .bm-sheet.bm-entry .bm-main {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+}
 
 /* Header */
 .bm-header {
@@ -2592,6 +2604,9 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     left:0; transform:none;
     width:100%;
     max-width:100%;
+    /* Bottom sheet grows with its content here — the fixed desktop
+       height would force a full-height panel on a phone. */
+    height:auto;
     max-height:92vh;
     border-radius:16px 16px 0 0;
   }
@@ -2719,29 +2734,29 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
       <!-- ── STEP 0: MEMBER OR GUEST ── -->
       <div id="bm-step-0">
-        <div style="max-width:420px;margin:18px auto 4px;text-align:center;">
+        <div style="max-width:560px;margin:0 auto;text-align:center;">
           <div style="font-size:22px;font-weight:900;margin-bottom:6px;">Welcome to SHOOT.</div>
           <div style="font-size:13px;color:#888;margin-bottom:24px;">How would you like to book?</div>
 
           <!-- Two choices, side by side. The whole tile is the button;
                ids are kept so the existing entry handlers still work. -->
-          <div id="bm-entry-choice" style="display:flex;gap:12px;align-items:stretch;">
+          <div id="bm-entry-choice" style="display:flex;gap:16px;align-items:stretch;">
 
             <!-- Members (left) -->
-            <div id="bm-entry-member-card" role="button" tabindex="0" style="flex:1 1 0;min-width:0;background:#111;border-radius:14px;padding:22px 16px;text-align:center;border:1.5px solid #c6ff00;cursor:pointer;transition:transform .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;" onclick="showEntryMemberLogin()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showEntryMemberLogin();}" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform=''">
+            <div id="bm-entry-member-card" role="button" tabindex="0" style="flex:1 1 0;min-width:0;background:#111;border-radius:14px;padding:34px 18px;text-align:center;border:1.5px solid #c6ff00;cursor:pointer;transition:transform .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;" onclick="showEntryMemberLogin()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showEntryMemberLogin();}" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform=''">
               <div style="background:#c6ff00;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               </div>
-              <div style="color:#fff;font-size:15px;font-weight:900;letter-spacing:1px;">MEMBERS</div>
+              <div style="color:#fff;font-size:17px;font-weight:900;letter-spacing:1px;white-space:nowrap;">MEMBERS</div>
               <div style="color:#c6ff00;font-size:10px;font-weight:700;line-height:1.4;">Up to 25% off<br>Free add-on</div>
             </div>
 
             <!-- Book now (right) -->
-            <div id="bm-entry-guest-card" role="button" tabindex="0" style="flex:1 1 0;min-width:0;background:#c6ff00;border-radius:14px;padding:22px 16px;text-align:center;border:1.5px solid #c6ff00;cursor:pointer;transition:transform .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;" onclick="startAsGuest()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();startAsGuest();}" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform=''">
+            <div id="bm-entry-guest-card" role="button" tabindex="0" style="flex:1 1 0;min-width:0;background:#c6ff00;border-radius:14px;padding:34px 18px;text-align:center;border:1.5px solid #c6ff00;cursor:pointer;transition:transform .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;" onclick="startAsGuest()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();startAsGuest();}" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform=''">
               <div style="background:#000;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#c6ff00" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
               </div>
-              <div style="color:#000;font-size:15px;font-weight:900;letter-spacing:1px;">BOOK NOW</div>
+              <div style="color:#000;font-size:17px;font-weight:900;letter-spacing:1px;white-space:nowrap;">BOOK NOW</div>
               <div style="color:#000;opacity:.6;font-size:10px;font-weight:700;line-height:1.4;">No membership<br>needed</div>
             </div>
           </div>
