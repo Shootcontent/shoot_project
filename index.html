@@ -551,7 +551,17 @@
       transition: transform .5s cubic-bezier(.2,.7,.3,1), filter .35s;
       filter: grayscale(100%) contrast(1.05) brightness(.78);
     }
-    .shooter:hover img { transform: scale(1.04); filter: grayscale(0%) contrast(1) brightness(1); }
+    /* Hover tints the portrait lime rather than revealing colour —
+       the brand colour arrives on the picture itself. */
+    .shooter:hover img { transform: scale(1.04); }
+    .shooter-tint {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: #c6ff00; mix-blend-mode: color;
+      opacity: 0; transition: opacity .4s ease;
+    }
+    .shooter:hover .shooter-tint { opacity: .9; }
+    .shooter-scrim { z-index: 2; }
+    .shooter-name  { z-index: 3; }
 
     /* The scrim is what makes the name legible over ANY photo — without
        it a light background swallows white type and the overlay fails on
@@ -2044,6 +2054,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
             <img src="assets/images/photographers/jorden-lee.jpg"
                  alt="Jorden Lee, photographer at SHOOT. Studios"
                  loading="lazy">
+            <div class="shooter-tint" aria-hidden="true"></div>
             <div class="shooter-scrim" aria-hidden="true"></div>
             <div class="shooter-name">
               <strong>Jorden Lee</strong>
@@ -2054,6 +2065,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
             <img src="assets/images/photographers/divine.jpg"
                  alt="Divine, photographer at SHOOT. Studios"
                  loading="lazy">
+            <div class="shooter-tint" aria-hidden="true"></div>
             <div class="shooter-scrim" aria-hidden="true"></div>
             <div class="shooter-name">
               <strong>Divine</strong>
@@ -2064,6 +2076,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
             <img src="assets/images/photographers/wilsy.jpg"
                  alt="Wilsy, photographer at SHOOT. Studios"
                  loading="lazy">
+            <div class="shooter-tint" aria-hidden="true"></div>
             <div class="shooter-scrim" aria-hidden="true"></div>
             <div class="shooter-name">
               <strong>Wilsy</strong>
