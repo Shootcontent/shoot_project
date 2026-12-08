@@ -303,24 +303,6 @@
       margin-bottom: 60px;
     }
 
-    .included-banner {
-      background: #101010;
-      border: 1px solid rgba(255,255,255,.08);
-      border-left: 3px solid #c6ff00;
-      border-radius: 12px;
-      padding: 22px 32px;
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      margin-bottom: 70px;
-    }
-    .included-banner svg { flex-shrink: 0; stroke: #c6ff00; }
-    .included-banner strong {
-      font-family: var(--font-display);
-      font-weight: 900; font-style: italic; text-transform: uppercase;
-      font-size: 17px; letter-spacing: -.3px;
-    }
-    .included-banner p { font-size: 13px; color: rgba(255,255,255,.5); margin-top: 3px; }
 
     .space-row {
       display: grid;
@@ -873,105 +855,122 @@
     .location-short { display: none; }
 
     /* ── SPACE SUMMARY CARDS ── */
-    /* ── SPACES AS AN INDEX ──
-       One wide row per space instead of three equal tiles: picture on
-       one side, the detail on the other, alternating down the page. */
-    .spaces-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-      margin-top: 60px;
-      border-top: 1px solid rgba(255,255,255,.1);
+    .spaces-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 52px;
+      align-items: start;
     }
     .space-summary-card {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 0 56px;
-      align-items: center;
-      padding: 48px 0;
-      border-bottom: 1px solid rgba(255,255,255,.1);
       position: relative;
+      background: var(--grey-dark);
+      align-self: start;
+      border: 1px solid rgba(255,255,255,.07);
+      transition: border-color .3s;
+      /* overflow NOT hidden here — panel must expand below */
     }
-    /* Flip every second row so the eye zig-zags down the page. */
-    .space-summary-card:nth-child(even) .space-row-media { order: 2; }
-    .space-summary-card:nth-child(even) .space-row-info  { order: 1; }
+    .space-summary-card:hover { border-color: rgba(198,255,0,.5); }
 
-    .space-row-media {
+    /* Desktop: cards stretch to equal height so panels align bottom-flush */
+    @media (min-width: 769px) {
+      .spaces-card-grid { align-items: stretch; }
+      .space-summary-card {
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+      }
+      .space-panel-outer { margin-top: auto; }
+    }
+    /* visual wrapper keeps the image+overlay contained */
+    .space-card-visual {
       position: relative;
       overflow: hidden;
-      background: #111;
     }
     .space-summary-img {
-      width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block;
-      transition: transform .6s cubic-bezier(.2,.7,.3,1), filter .4s;
-      filter: grayscale(55%) contrast(1.05);
+      /* Portrait, not landscape: a 4:3 thumbnail made each space look
+         like a stock photo. Tall panels match the photographer cards
+         further down the page. */
+      width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block;
+      transition: transform 0.6s cubic-bezier(.2,.7,.3,1);
     }
-    .space-summary-card:hover .space-summary-img {
-      transform: scale(1.04); filter: grayscale(0%) contrast(1);
-    }
-    /* Oversized index bled off the corner, as on the booking entry. */
-    /* Lime numeral in the corner of the picture. Blend modes looked
-       accidental over a white curve and a green wall, so it is solid
-       with a scrim behind it instead - readable on any photo. */
-    .space-row-media::after {
-      content: '';
-      position: absolute; left: 0; bottom: 0; width: 55%; height: 45%;
-      background: linear-gradient(to top right, rgba(0,0,0,.72), transparent 70%);
-      pointer-events: none;
-    }
-    .space-row-index {
-      position: absolute; left: 18px; bottom: 2px; z-index: 1;
-      font-family: var(--font-display);
-      font-size: clamp(64px,6.5vw,96px); font-weight: 900; font-style: italic;
-      line-height: 1; letter-spacing: -5px;
-      color: #c6ff00;
-      pointer-events: none;
+    .space-card-visual:hover .space-summary-img { transform: scale(1.05); }
+    .space-summary-body {
+      background: linear-gradient(to top,
+        rgba(0,0,0,.92) 0%, rgba(0,0,0,.6) 32%, rgba(0,0,0,.08) 68%, transparent 100%);
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 28px 24px;
+      pointer-events: none; /* button sits below, not inside overlay */
     }
 
-    .space-row-info { min-width: 0; }
-    .space-row-kicker {
-      display: block;
-      font-size: 10px; font-weight: 800; letter-spacing: 3px;
-      text-transform: uppercase; color: #c6ff00; margin-bottom: 12px;
+    /* Numbered exactly like the 01/02 on the booking entry screen:
+       an oversized italic numeral bleeding off the corner, not a
+       badge. Over a photo it needs a touch more weight than it does
+       over flat colour, so it sits on its own corner scrim. */
+    .space-card-visual::after {
+      content: '';
+      position: absolute; top: 0; right: 0; width: 58%; height: 42%;
+      background: linear-gradient(to bottom left, rgba(0,0,0,.62), transparent 68%);
+      pointer-events: none;
     }
+    .space-index-tag {
+      position: absolute; top: -22px; right: -14px; z-index: 1;
+      font-family: var(--font-display);
+      font-size: clamp(86px,9vw,124px); font-weight: 900; font-style: italic;
+      letter-spacing: -7px; line-height: 1;
+      color: rgba(198,255,0,.4);
+      pointer-events: none;
+      transition: transform .45s cubic-bezier(.2,.7,.3,1);
+    }
+    .space-summary-card:hover .space-index-tag { transform: scale(1.07); }
     .space-summary-name {
       font-family: var(--font-display);
-      font-size: clamp(32px,4.4vw,60px);
+      font-size: clamp(26px,2.9vw,38px);
       font-weight: 900; font-style: italic; text-transform: uppercase;
-      letter-spacing: -2px; color: #fff; line-height: .92;
-      margin: 0 0 14px;
+      letter-spacing: -1px; color: #fff; line-height: .95;
+      margin-bottom: 8px;
     }
     .space-summary-desc {
-      font-size: 15px; color: rgba(255,255,255,0.55);
-      line-height: 1.6; margin: 0 0 18px; max-width: 42ch;
+      font-size: 12px; color: rgba(255,255,255,0.6);
+      line-height: 1.5; margin-bottom: 12px;
+      /* Two lines reserved, so names and price chips sit on the same
+         line across all three cards whatever the copy length. */
+      min-height: 3em;
     }
+    /* Price is the thing people scan for, so it gets the lime chip
+       rather than being the faintest line on the card. */
     .space-summary-price {
-      display: block;
-      font-family: var(--font-display);
-      font-size: 15px; font-weight: 900; font-style: italic;
-      letter-spacing: 0; text-transform: uppercase; color: #c6ff00;
-      margin-bottom: 22px;
+      align-self: flex-start;
+      font-size: 11px; font-weight: 800; letter-spacing: 1.5px;
+      text-transform: uppercase; color: #c6ff00;
+      border: 1px solid rgba(198,255,0,.45);
+      border-radius: 999px; padding: 5px 12px;
     }
 
     /* ── SPACE TOGGLE BUTTON ── */
     .space-toggle-btn {
-      display: inline-flex; align-items: center; gap: 10px;
-      background: none;
-      color: #fff;
+      width: 100%;
+      background: #111;
+      color: var(--white);
       border: none;
-      border-bottom: 2px solid #c6ff00;
-      padding: 0 0 5px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding: 14px 22px;
+      display: flex; align-items: center; justify-content: space-between;
       font-family: var(--font-display);
-      font-size: 11px; font-weight: 800;
+      font-size: 10px; font-weight: 700;
       letter-spacing: 2.5px; text-transform: uppercase;
       cursor: pointer;
-      transition: color .2s, gap .2s;
+      transition: background 0.2s;
     }
-    .space-toggle-btn:hover { color: #c6ff00; gap: 14px; }
-    .space-toggle-btn:focus-visible { outline: 2px solid #c6ff00; outline-offset: 4px; }
+    .space-toggle-btn:hover { background: #c6ff00; color: #000; }
+    .space-toggle-btn:hover .space-toggle-icon { color: #000; }
+    .space-toggle-btn[aria-expanded="true"] { background: #c6ff00; color: #000; }
+    .space-toggle-btn[aria-expanded="true"] .space-toggle-icon { color: #000; }
+    .space-toggle-icon { color: #c6ff00; transition: color .2s; }
+    .space-toggle-btn:focus-visible { outline: 2px solid rgba(255,255,255,0.5); outline-offset: -2px; }
     .space-toggle-icon {
       display: inline-block;
-      color: #c6ff00;
       transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
       line-height: 1;
     }
@@ -1040,15 +1039,14 @@
     }
     .sp-book-btn {
       display: block; width: 100%; margin-top: 22px;
-      background: #c6ff00; color: var(--black);
-      border-radius: 8px;
+      background: var(--white); color: var(--black);
       padding: 14px; text-align: center;
-      font-family: var(--font-display); font-size: 11px; font-weight: 800;
+      font-family: var(--font-display); font-size: 11px; font-weight: 700;
       letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
       border: none; cursor: pointer;
       transition: background 0.2s, opacity 0.2s;
     }
-    .sp-book-btn:hover { background: #d4ff33; }
+    .sp-book-btn:hover { background: #e8e8e8; }
 
     /* skip animation for users who prefer reduced motion */
     @media (prefers-reduced-motion: reduce) {
@@ -1398,14 +1396,8 @@
       .hero-logo-img { margin-bottom: -100px; }
       .hero-cta { padding: 14px 44px; font-size: 11px; }
 
-      /* Spaces: rows stack, picture always above the detail */
-      .spaces-rows { margin-top: 32px; }
-      .space-summary-card { grid-template-columns: 1fr; gap: 18px; padding: 30px 0; }
-      .space-summary-card:nth-child(even) .space-row-media { order: 0; }
-      .space-summary-card:nth-child(even) .space-row-info  { order: 0; }
-      .space-row-index { font-size: 66px; bottom: -16px; letter-spacing: -4px; }
-      .space-summary-desc { font-size: 14px; margin-bottom: 14px; }
-      .space-summary-img { aspect-ratio: 16/11; }
+      /* Space & photo cards: single column on mobile */
+      .spaces-card-grid { grid-template-columns: 1fr; gap: 2px; margin-top: 32px; }
       nav { padding: 20px 24px; }
       .nav-links, .nav-book { display: none; }
       .nav-hamburger { display: flex; }
@@ -1936,138 +1928,140 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 <section id="spaces">
   <div class="section-inner">
     <div class="spaces-header scroll-reveal">
-      <div class="section-kicker">01 — The Spaces</div>
+      <div class="section-kicker">The Spaces</div>
       <div class="section-heading">Our Spaces</div>
       <p class="section-sub">Three spaces, each with its own character</p>
     </div>
 
 
-    <!-- Spaces as an index: one wide row each, image and detail side by
-         side, alternating which side the picture sits on. -->
-    <div class="spaces-rows">
+    <div class="spaces-card-grid">
 
       <!-- THE CURVE -->
-      <article class="space-summary-card scroll-reveal">
-        <div class="space-row-media">
+      <div class="space-summary-card scroll-reveal">
+        <div class="space-card-visual">
+          <span class="space-index-tag" aria-hidden="true">01</span>
           <img src="assets/images/our-spaces/the-curve.jpg" alt="The Curve" class="space-summary-img" loading="lazy">
-          <span class="space-row-index" aria-hidden="true">01</span>
+          <div class="space-summary-body" aria-hidden="true">
+            <div class="space-summary-name">The Curve</div>
+            <p class="space-summary-desc">Seamless white infinity curve. Portraits, product, editorial.</p>
+            <div class="space-summary-price">From R550</div>
+          </div>
         </div>
-        <div class="space-row-info">
-          <span class="space-row-kicker">Space 01</span>
-          <h3 class="space-summary-name">The Curve</h3>
-          <p class="space-summary-desc">Seamless white infinity curve. Portraits, product, editorial.</p>
-          <div class="space-summary-price">From R550</div>
-          <button class="space-toggle-btn" aria-expanded="false" aria-controls="panel-curve">
-            <span class="space-toggle-label">View More</span>
-            <span class="space-toggle-icon" aria-hidden="true">↓</span>
-          </button>
-    <div class="space-panel-outer" id="panel-curve" role="region" aria-label="The Curve — pricing and details">
-              <div class="space-panel-inner">
-                <div class="space-panel-content">
-                  <div class="sp-section">
-                    <div class="sp-label">Pricing</div>
-                    <div class="sp-pricing-row"><span>90 minutes</span><span>R550</span></div>
-                    <div class="sp-pricing-row"><span>2 hours</span><span>R900</span></div>
-                    <div class="sp-pricing-row"><span>Half day (5 hrs)</span><span>R1,750</span></div>
-                    <div class="sp-pricing-row"><span>Full day (10 hrs)</span><span>R3,300</span></div>
-                  </div>
-                  <div class="sp-section">
-                    <div class="sp-label">Included</div>
-                    <ul class="sp-features">
-                      <li>Curved infinity backdrop</li>
-                      <li>Professional lighting setup</li>
-                      <li>2× Godox MS200 soft boxes + 2× Godox LED 500</li>
-                    </ul>
-                    <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.</p>
-                  </div>
-                  <a href="#book" class="sp-book-btn" onclick="openBookingModal('curve');return false;">Book This Space</a>
-                </div>
+        <button class="space-toggle-btn"
+          aria-expanded="false"
+          aria-controls="panel-curve">
+          <span class="space-toggle-label">View More</span>
+          <span class="space-toggle-icon" aria-hidden="true">↓</span>
+        </button>
+        <div class="space-panel-outer" id="panel-curve" role="region" aria-label="The Curve — pricing and details">
+          <div class="space-panel-inner">
+            <div class="space-panel-content">
+              <div class="sp-section">
+                <div class="sp-label">Pricing</div>
+                <div class="sp-pricing-row"><span>90 minutes</span><span>R550</span></div>
+                <div class="sp-pricing-row"><span>2 hours</span><span>R900</span></div>
+                <div class="sp-pricing-row"><span>Half day (5 hrs)</span><span>R1,750</span></div>
+                <div class="sp-pricing-row"><span>Full day (10 hrs)</span><span>R3,300</span></div>
               </div>
+              <div class="sp-section">
+                <div class="sp-label">Included</div>
+                <ul class="sp-features">
+                  <li>Curved infinity backdrop</li>
+                  <li>Professional lighting setup</li>
+                  <li>2× Godox MS200 soft boxes + 2× Godox LED 500</li>
+                </ul>
+                <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.</p>
+              </div>
+              <a href="#book" class="sp-book-btn" onclick="openBookingModal('curve');return false;">Book This Space</a>
             </div>
+          </div>
         </div>
-      </article>
+      </div>
 
       <!-- STUDIO ONE -->
-      <article class="space-summary-card scroll-reveal" data-delay="100">
-        <div class="space-row-media">
+      <div class="space-summary-card scroll-reveal" data-delay="100">
+        <div class="space-card-visual">
+          <span class="space-index-tag" aria-hidden="true">02</span>
           <img src="assets/images/our-spaces/studio-one.jpg" alt="Studio One" class="space-summary-img" loading="lazy">
-          <span class="space-row-index" aria-hidden="true">02</span>
+          <div class="space-summary-body" aria-hidden="true">
+            <div class="space-summary-name">Studio One</div>
+            <p class="space-summary-desc">Bold, high-contrast space with strong natural light.</p>
+            <div class="space-summary-price">From R550</div>
+          </div>
         </div>
-        <div class="space-row-info">
-          <span class="space-row-kicker">Space 02</span>
-          <h3 class="space-summary-name">Studio One</h3>
-          <p class="space-summary-desc">Bold, high-contrast space with strong natural light.</p>
-          <div class="space-summary-price">From R550</div>
-          <button class="space-toggle-btn" aria-expanded="false" aria-controls="panel-studio1">
-            <span class="space-toggle-label">View More</span>
-            <span class="space-toggle-icon" aria-hidden="true">↓</span>
-          </button>
-    <div class="space-panel-outer" id="panel-studio1" role="region" aria-label="Studio One — pricing and details">
-              <div class="space-panel-inner">
-                <div class="space-panel-content">
-                  <div class="sp-section">
-                    <div class="sp-label">Pricing</div>
-                    <div class="sp-pricing-row"><span>90 minutes</span><span>R550</span></div>
-                    <div class="sp-pricing-row"><span>2 hours</span><span>R700</span></div>
-                    <div class="sp-pricing-row"><span>Half day (5 hrs)</span><span>R1,650</span></div>
-                    <div class="sp-pricing-row"><span>Full day (10 hrs)</span><span>R3,150</span></div>
-                  </div>
-                  <div class="sp-section">
-                    <div class="sp-label">Included</div>
-                    <ul class="sp-features">
-                      <li>Strong natural light</li>
-                      <li>Unique architectural backdrop</li>
-                      <li>2× Godox MS200 soft boxes + 2× Godox LED 500</li>
-                    </ul>
-                    <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.</p>
-                  </div>
-                  <a href="#book" class="sp-book-btn" onclick="openBookingModal('studio1');return false;">Book This Space</a>
-                </div>
+        <button class="space-toggle-btn"
+          aria-expanded="false"
+          aria-controls="panel-studio1">
+          <span class="space-toggle-label">View More</span>
+          <span class="space-toggle-icon" aria-hidden="true">↓</span>
+        </button>
+        <div class="space-panel-outer" id="panel-studio1" role="region" aria-label="Studio One — pricing and details">
+          <div class="space-panel-inner">
+            <div class="space-panel-content">
+              <div class="sp-section">
+                <div class="sp-label">Pricing</div>
+                <div class="sp-pricing-row"><span>90 minutes</span><span>R550</span></div>
+                <div class="sp-pricing-row"><span>2 hours</span><span>R700</span></div>
+                <div class="sp-pricing-row"><span>Half day (5 hrs)</span><span>R1,650</span></div>
+                <div class="sp-pricing-row"><span>Full day (10 hrs)</span><span>R3,150</span></div>
               </div>
+              <div class="sp-section">
+                <div class="sp-label">Included</div>
+                <ul class="sp-features">
+                  <li>Strong natural light</li>
+                  <li>Unique architectural backdrop</li>
+                  <li>2× Godox MS200 soft boxes + 2× Godox LED 500</li>
+                </ul>
+                <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.</p>
+              </div>
+              <a href="#book" class="sp-book-btn" onclick="openBookingModal('studio1');return false;">Book This Space</a>
             </div>
+          </div>
         </div>
-      </article>
+      </div>
 
       <!-- THE POOL -->
-      <article class="space-summary-card scroll-reveal" data-delay="200">
-        <div class="space-row-media">
+      <div class="space-summary-card scroll-reveal" data-delay="200">
+        <div class="space-card-visual">
+          <span class="space-index-tag" aria-hidden="true">03</span>
           <img src="assets/images/our-spaces/the-pool.jpg" alt="The Pool" class="space-summary-img" loading="lazy">
-          <span class="space-row-index" aria-hidden="true">03</span>
+          <div class="space-summary-body" aria-hidden="true">
+            <div class="space-summary-name">The Pool</div>
+            <p class="space-summary-desc">Outdoor pool, murals, open sky. Music videos, events, content.</p>
+            <div class="space-summary-price">From R850</div>
+          </div>
         </div>
-        <div class="space-row-info">
-          <span class="space-row-kicker">Space 03</span>
-          <h3 class="space-summary-name">The Pool</h3>
-          <p class="space-summary-desc">Outdoor pool, murals, open sky. Music videos, events, content.</p>
-          <div class="space-summary-price">From R850</div>
-          <button class="space-toggle-btn" aria-expanded="false" aria-controls="panel-pool">
-            <span class="space-toggle-label">View More</span>
-            <span class="space-toggle-icon" aria-hidden="true">↓</span>
-          </button>
-    <div class="space-panel-outer" id="panel-pool" role="region" aria-label="The Pool — pricing and details">
-              <div class="space-panel-inner">
-                <div class="space-panel-content">
-                  <div class="sp-section">
-                    <div class="sp-label">Pricing</div>
-                    <div class="sp-pricing-row"><span>90 minutes</span><span>R850</span></div>
-                    <div class="sp-pricing-row"><span>2 hours</span><span>R1,100</span></div>
-                    <div class="sp-pricing-row"><span>Half day (5 hrs)</span><span>R2,650</span></div>
-                    <div class="sp-pricing-row"><span>Full day (10 hrs)</span><span>R5,300</span></div>
-                  </div>
-                  <div class="sp-section">
-                    <div class="sp-label">Included</div>
-                    <ul class="sp-features">
-                      <li>Outdoor pool access</li>
-                      <li>Murals &amp; open-sky backdrop</li>
-                      <li>Event and production ready</li>
-                    </ul>
-                    <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.</p>
-                  </div>
-                  <a href="#book" class="sp-book-btn" onclick="openBookingModal('pool');return false;">Book This Space</a>
-                </div>
+        <button class="space-toggle-btn"
+          aria-expanded="false"
+          aria-controls="panel-pool">
+          <span class="space-toggle-label">View More</span>
+          <span class="space-toggle-icon" aria-hidden="true">↓</span>
+        </button>
+        <div class="space-panel-outer" id="panel-pool" role="region" aria-label="The Pool — pricing and details">
+          <div class="space-panel-inner">
+            <div class="space-panel-content">
+              <div class="sp-section">
+                <div class="sp-label">Pricing</div>
+                <div class="sp-pricing-row"><span>90 minutes</span><span>R850</span></div>
+                <div class="sp-pricing-row"><span>2 hours</span><span>R1,100</span></div>
+                <div class="sp-pricing-row"><span>Half day (5 hrs)</span><span>R2,650</span></div>
+                <div class="sp-pricing-row"><span>Full day (10 hrs)</span><span>R5,300</span></div>
               </div>
+              <div class="sp-section">
+                <div class="sp-label">Included</div>
+                <ul class="sp-features">
+                  <li>Outdoor pool access</li>
+                  <li>Murals &amp; open-sky backdrop</li>
+                  <li>Event and production ready</li>
+                </ul>
+                <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.</p>
+              </div>
+              <a href="#book" class="sp-book-btn" onclick="openBookingModal('pool');return false;">Book This Space</a>
             </div>
+          </div>
         </div>
-      </article>
+      </div>
+
     </div>
   </div>
 </section>
@@ -2075,7 +2069,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 <!-- PHOTOGRAPHY -->
 <section id="photography">
   <div class="section-inner">
-    <div class="section-kicker scroll-reveal">02 — The People</div>
+    <div class="section-kicker scroll-reveal">The People</div>
     <div class="section-heading scroll-reveal">Photography</div>
     <p class="section-sub scroll-reveal" data-delay="100">The photographers who shoot here</p>
 
@@ -5315,6 +5309,15 @@ window.closePerksPopup = function () {
   var allPanels= cards.map(function(c){ return c.querySelector('.space-panel-outer'); });
   var allLabels= cards.map(function(c){ return c.querySelector('.space-toggle-label'); });
 
+  function isDesktop() { return window.innerWidth > 768; }
+
+  // Apply open/close state to ALL cards (desktop synchronized mode)
+  function setAllState(opening) {
+    allBtns.forEach(function(b)  { if (b) b.setAttribute('aria-expanded', String(opening)); });
+    allPanels.forEach(function(p){ if (p) p.classList.toggle('is-open', opening); });
+    allLabels.forEach(function(l){ if (l) l.textContent = opening ? 'Close' : 'View More'; });
+  }
+
   cards.forEach(function (card, i) {
     var btn   = allBtns[i];
     var panel = allPanels[i];
@@ -5323,10 +5326,11 @@ window.closePerksPopup = function () {
     btn.addEventListener('click', function () {
       var isOpen = btn.getAttribute('aria-expanded') === 'true';
 
-      {
-        // Each row opens on its own. The old build synced all three,
-        // which made sense as a grid of equal tiles; as rows down the
-        // page it would open panels nowhere near the one clicked.
+      if (isDesktop()) {
+        // Desktop: one click opens/closes all three together
+        setAllState(!isOpen);
+      } else {
+        // Mobile: individual accordion — close others, toggle this one
         var opening = !isOpen;
         cards.forEach(function (other, j) {
           if (j === i) return;
@@ -5347,8 +5351,13 @@ window.closePerksPopup = function () {
     });
   });
 
-  // Rows behave the same at every width now, so a resize needs no
-  // reconciling - what is open stays open.
+  // On resize from mobile→desktop, collapse any individual open cards cleanly
+  window.addEventListener('resize', function () {
+    if (isDesktop()) {
+      var anyOpen = allBtns.some(function(b){ return b && b.getAttribute('aria-expanded') === 'true'; });
+      if (anyOpen) setAllState(true); // ensure all are consistent if one was open
+    }
+  }, { passive: true });
 })();
 
 // Our Work mobile accordion
