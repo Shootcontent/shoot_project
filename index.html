@@ -4801,8 +4801,11 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       a.addEventListener('click', e => { e.preventDefault(); openBookingModal(); });
     });
     // Open modal pre-selected when arriving from a space page (e.g. /?space=curve)
-    const spaceParam = new URLSearchParams(window.location.search).get('space');
+    const qs = new URLSearchParams(window.location.search);
+    const spaceParam = qs.get('space');
     if (spaceParam) setTimeout(() => openBookingModal(spaceParam), 400);
+    // /?book=1 from another page (packages, a campaign link) opens the modal
+    else if (qs.get('book')) setTimeout(() => openBookingModal(), 400);
     // Set today as min date
     document.getElementById('bm-date').min = new Date().toISOString().split('T')[0];
     updateSidebar();

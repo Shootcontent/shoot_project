@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Packages — SHOOT. Studios</title>
+  <meta name="description" content="SHOOT. Studios packages — studio hire, photography and equipment in one price. Cape Town, Woodstock." />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,900;1,900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --lime: #c6ff00;
+      --black: #000;
+      --panel: #101010;
+      --border: rgba(255,255,255,.08);
+      --mid: rgba(255,255,255,.55);
+      --dim: rgba(255,255,255,.35);
+      --font: 'Montserrat', -apple-system, sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font); background: var(--black); color: #fff; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 48px;
+      background: rgba(0,0,0,.85); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-links { display: flex; gap: 38px; list-style: none; }
+    .nav-links a {
+      font-size: 12px; font-weight: 600; letter-spacing: 2.5px;
+      text-transform: uppercase; color: rgba(255,255,255,.75);
+      transition: color .2s;
+    }
+    .nav-links a:hover, .nav-links a[aria-current] { color: var(--lime); }
+    .nav-logo { font-size: 17px; font-weight: 900; font-style: italic; letter-spacing: -.5px; }
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links { gap: 18px; }
+      .nav-links a { font-size: 10px; letter-spacing: 1.5px; }
+    }
+
+    /* ── Header ── */
+    header { padding: 150px 24px 60px; text-align: center; }
+    .kicker {
+      display: inline-block; color: var(--lime);
+      font-size: clamp(17px, 1.7vw, 22px); font-weight: 900;
+      letter-spacing: 4px; text-transform: uppercase; line-height: 1;
+      margin-bottom: 18px; text-shadow: 0 0 26px rgba(198,255,0,.3);
+    }
+    h1 {
+      font-size: clamp(48px, 8vw, 96px); font-weight: 900; font-style: italic;
+      text-transform: uppercase; letter-spacing: -2px; line-height: 1;
+    }
+    .sub { font-size: 15px; font-weight: 300; color: var(--mid); margin-top: 14px; }
+
+    /* ── Positioning line ── */
+    .claim {
+      max-width: 1180px; margin: 0 auto 70px; padding: 26px 32px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-left: 3px solid var(--lime); border-radius: 12px;
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px;
+    }
+    .claim strong {
+      font-size: clamp(17px, 2vw, 22px); font-weight: 900; font-style: italic;
+      text-transform: uppercase; letter-spacing: -.4px;
+    }
+    .claim span { font-size: 13.5px; color: var(--mid); }
+
+    /* ── Groups ── */
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px 90px; }
+    .group { margin-bottom: 66px; }
+    .group-head { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
+    .group-head h2 {
+      font-size: clamp(26px, 3vw, 38px); font-weight: 900; font-style: italic;
+      text-transform: uppercase; letter-spacing: -1px; line-height: 1;
+      white-space: nowrap;
+    }
+    .group-head i { flex: 1; height: 1px; background: var(--border); }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 26px 24px 24px;
+      display: flex; flex-direction: column;
+      transition: border-color .25s, background .25s, transform .25s;
+    }
+    .card:hover { border-color: rgba(198,255,0,.45); background: #151515; transform: translateY(-3px); }
+    .card--feature { border-color: rgba(198,255,0,.35); }
+
+    .card-name {
+      font-size: 20px; font-weight: 900; font-style: italic;
+      text-transform: uppercase; letter-spacing: -.5px; line-height: 1.05;
+      margin-bottom: 10px;
+    }
+    .card-price {
+      font-size: 32px; font-weight: 900; font-style: italic; color: var(--lime);
+      line-height: 1; margin-bottom: 4px;
+    }
+    .card-rate { font-size: 11.5px; color: var(--dim); margin-bottom: 16px; }
+    .card-what { font-size: 13px; color: var(--mid); line-height: 1.65; margin-bottom: 14px; }
+    .card-what strong { color: #fff; font-weight: 700; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+    .chip {
+      font-size: 10px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
+      padding: 5px 10px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16); color: rgba(255,255,255,.6);
+    }
+    .chip--rule { border-color: rgba(198,255,0,.45); color: var(--lime); }
+
+    .card-cta {
+      margin-top: auto; display: block; text-align: center;
+      background: var(--lime); color: #000;
+      font-size: 11px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
+      padding: 14px; border-radius: 8px; transition: background .2s;
+    }
+    .card-cta:hover { background: #d4ff33; }
+    .card-cta--ghost {
+      background: none; color: #fff; border: 1px solid rgba(255,255,255,.22);
+      margin-top: 8px;
+    }
+    .card-cta--ghost:hover { border-color: var(--lime); color: var(--lime); background: none; }
+
+    /* ── Rules ── */
+    .rules {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 30px 32px;
+    }
+    .rules h3 {
+      font-size: 11px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase;
+      color: var(--lime); margin-bottom: 18px;
+    }
+    .rules ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    /* Block, not flex: as a flex row the bold lead-in became its own
+       column and the sentence broke across two ragged blocks. */
+    .rules li { font-size: 13.5px; color: var(--mid); line-height: 1.7; position: relative; padding-left: 16px; }
+    .rules li::before {
+      content: ''; position: absolute; left: 0; top: 10px;
+      width: 4px; height: 4px; border-radius: 50%; background: var(--lime);
+    }
+    .rules li strong { color: #fff; font-weight: 700; }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border); padding: 46px 24px;
+      text-align: center; font-size: 12px; color: var(--dim);
+    }
+    footer a { color: var(--lime); font-weight: 700; }
+
+    /* ── Floating actions, same as the main site ── */
+    .wa-btn {
+      position: fixed; bottom: 28px; left: 20px; width: 52px; height: 52px;
+      background: #25D366; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; z-index: 99;
+      box-shadow: 0 4px 16px rgba(37,211,102,.4); transition: transform .2s;
+    }
+    .wa-btn:hover { transform: scale(1.08); }
+    .book-fab {
+      position: fixed; bottom: 28px; right: 20px; z-index: 99;
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 15px 24px; background: var(--lime); color: #000;
+      border-radius: 999px; font-size: 12px; font-weight: 800;
+      letter-spacing: 2px; text-transform: uppercase;
+      box-shadow: 0 6px 22px rgba(198,255,0,.28);
+      transition: transform .2s, background .2s;
+    }
+    .book-fab:hover { background: #d4ff33; transform: translateY(-2px); }
+    @media (max-width: 768px) {
+      .book-fab { bottom: 22px; right: 16px; padding: 13px 18px; font-size: 11px; }
+      header { padding: 120px 20px 44px; }
+      .claim { margin-bottom: 46px; padding: 22px 24px; }
+      .group { margin-bottom: 46px; }
+      .rules { padding: 24px 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <ul class="nav-links">
+    <li><a href="/#spaces">Spaces</a></li>
+    <li><a href="/#photography">Photographers</a></li>
+    <li><a href="/packages.html" aria-current="page">Packages</a></li>
+    <li><a href="/#contact">Contact</a></li>
+  </ul>
+  <a href="/" class="nav-logo">SHOOT.</a>
+</nav>
+
+<header>
+  <div class="kicker">The Menu</div>
+  <h1>Packages</h1>
+  <p class="sub">Studio, photography and kit in one price. No enquiry form.</p>
+</header>
+
+<div class="wrap">
+
+  <div class="claim">
+    <strong>The cheapest fully-equipped studio in Woodstock.</strong>
+    <span>Lighting is included in every price on this page — 2× Godox MS200 soft boxes and 2× Godox LED 500. Nothing here is "from".</span>
+  </div>
+
+  <!-- ── CREATORS & PORTRAITS ── -->
+  <section class="group">
+    <div class="group-head"><h2>Creators &amp; Portraits</h2><i></i></div>
+    <div class="cards">
+
+      <div class="card card--feature">
+        <div class="card-name">The Power 90</div>
+        <div class="card-price">R550</div>
+        <div class="card-rate">R367 / hour</div>
+        <p class="card-what"><strong>Studio One, 90 minutes.</strong> Two-light setup ready when you walk in.</p>
+        <div class="chips"><span class="chip">Any day</span><span class="chip">Any time</span></div>
+        <a class="card-cta" href="/?space=studio1">Book this</a>
+      </div>
+
+      <div class="card">
+        <div class="card-name">The Early Call</div>
+        <div class="card-price">R595</div>
+        <div class="card-rate">R298 / hour</div>
+        <p class="card-what"><strong>Studio One, 2 hours.</strong> The cheapest two hours we sell.</p>
+        <div class="chips"><span class="chip chip--rule">Mon–Thu</span><span class="chip chip--rule">Start 08:00–13:00</span></div>
+        <a class="card-cta" href="/?space=studio1">Book this</a>
+      </div>
+
+      <div class="card">
+        <div class="card-name">Creator Session</div>
+        <div class="card-price">R1,150</div>
+        <div class="card-rate">R383 / hour</div>
+        <p class="card-what"><strong>Studio One, 3 hours</strong> plus mic, sunset lamp and snoot.</p>
+        <div class="chips"><span class="chip">Any day</span><span class="chip">Kit included</span></div>
+        <a class="card-cta" href="/?space=studio1">Book this</a>
+      </div>
+
+      <div class="card">
+        <div class="card-name">Student Rate</div>
+        <div class="card-price">R495</div>
+        <div class="card-rate">R248 / hour</div>
+        <p class="card-what"><strong>Studio One, 2 hours.</strong> Bring a valid student card — we check it on arrival.</p>
+        <div class="chips"><span class="chip chip--rule">Mon–Thu</span><span class="chip chip--rule">Start 08:00–13:00</span><span class="chip chip--rule">Max 2 people</span></div>
+        <a class="card-cta" href="/?space=studio1">Book this</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── PREPAID HOURS ── -->
+  <section class="group">
+    <div class="group-head"><h2>Prepaid Hours</h2><i></i></div>
+    <div class="cards">
+
+      <div class="card">
+        <div class="card-name">The Block — 10</div>
+        <div class="card-price">R2,950</div>
+        <div class="card-rate">R295 / hour · valid 6 months</div>
+        <p class="card-what">Ten hours at Studio One or The Curve, split across as many bookings as you like.</p>
+        <div class="chips"><span class="chip">Paid upfront</span><span class="chip">Two studios</span></div>
+        <a class="card-cta" href="https://wa.me/27609948107?text=Hi%20SHOOT.%20%E2%80%94%20I%27d%20like%20The%20Block%20%E2%80%94%2010%20(R2%2C950)" target="_blank" rel="noopener">Request this</a>
+      </div>
+
+      <div class="card card--feature">
+        <div class="card-name">The Block — 20</div>
+        <div class="card-price">R5,400</div>
+        <div class="card-rate">R270 / hour · valid 9 months</div>
+        <p class="card-what">Twenty hours, our lowest hourly rate. Studio One or The Curve, any split.</p>
+        <div class="chips"><span class="chip">Best hourly rate</span><span class="chip">Paid upfront</span></div>
+        <a class="card-cta" href="https://wa.me/27609948107?text=Hi%20SHOOT.%20%E2%80%94%20I%27d%20like%20The%20Block%20%E2%80%94%2020%20(R5%2C400)" target="_blank" rel="noopener">Request this</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── BRANDS & PRODUCT ── -->
+  <section class="group">
+    <div class="group-head"><h2>Brands &amp; Product</h2><i></i></div>
+    <div class="cards">
+
+      <div class="card">
+        <div class="card-name">The Product Run</div>
+        <div class="card-price">R3,750</div>
+        <div class="card-rate">Half day, shot and delivered</div>
+        <p class="card-what"><strong>Studio One half day (5 hours)</strong> plus our Standard photography package and a snoot for tight product light.</p>
+        <div class="chips"><span class="chip">Photographer included</span><span class="chip">5 hours</span></div>
+        <a class="card-cta" href="https://wa.me/27609948107?text=Hi%20SHOOT.%20%E2%80%94%20I%27d%20like%20The%20Product%20Run%20(R3%2C750)" target="_blank" rel="noopener">Request this</a>
+      </div>
+
+      <div class="card">
+        <div class="card-name">Brand Partner</div>
+        <div class="card-price">R3,450<span style="font-size:15px;font-style:normal;font-weight:700;color:var(--mid)"> / month</span></div>
+        <div class="card-rate">6-month term</div>
+        <p class="card-what">One half day and one Standard photography package every month. Same crew, same set-up, every time.</p>
+        <div class="chips"><span class="chip">Monthly</span><span class="chip">6 months</span></div>
+        <a class="card-cta" href="https://wa.me/27609948107?text=Hi%20SHOOT.%20%E2%80%94%20I%27d%20like%20to%20talk%20about%20Brand%20Partner%20(R3%2C450%2Fmonth)" target="_blank" rel="noopener">Talk to us</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── AGENCIES & FILM ── -->
+  <section class="group">
+    <div class="group-head"><h2>Agencies &amp; Film</h2><i></i></div>
+    <div class="cards">
+
+      <div class="card card--feature">
+        <div class="card-name">The Agency Day</div>
+        <div class="card-price">R5,950</div>
+        <div class="card-rate">Both studios, full day</div>
+        <p class="card-what"><strong>The Curve and Studio One together</strong>, ten hours, RGB and mic included. Overtime R450/hr per studio.</p>
+        <div class="chips"><span class="chip">Two studios</span><span class="chip">10 hours</span></div>
+        <a class="card-cta" href="https://wa.me/27609948107?text=Hi%20SHOOT.%20%E2%80%94%20I%27d%20like%20The%20Agency%20Day%20(R5%2C950)" target="_blank" rel="noopener">Request this</a>
+      </div>
+
+      <div class="card">
+        <div class="card-name">The Pool — Day</div>
+        <div class="card-price">R5,300</div>
+        <div class="card-rate">Half day R2,650</div>
+        <p class="card-what">Outdoor pool, murals and open sky for a full day. Music videos, events, content.</p>
+        <div class="chips"><span class="chip">Outdoor</span><span class="chip">10 hours</span></div>
+        <a class="card-cta" href="/?space=pool">Book this</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── RULES ── -->
+  <div class="rules">
+    <h3>Before you book</h3>
+    <ul>
+      <li><strong>Off-hours surcharge is R200/hour</strong> before 08:00, after 17:00, on weekends and on public holidays. It applies on top of package prices — we would rather you knew now than at checkout.</li>
+      <li><strong>Packages and SHOOT. Club do not stack.</strong> Club discounts apply to standard hire, extra hours and equipment, not to the packages on this page.</li>
+      <li><strong>If you are a member, do the maths.</strong> Two hours in Studio One off-peak costs a member R525 — less than The Early Call at R595. Membership usually wins on standard hire.</li>
+      <li><strong>Student Rate is checked on arrival.</strong> Valid student card, maximum two people, Mon–Thu mornings only.</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  SHOOT. Studios · 135 Albert Rd, Woodstock, Cape Town ·
+  <a href="tel:+27609948107">060 994 8107</a> ·
+  <a href="mailto:hello@shootstudios.co.za">hello@shootstudios.co.za</a>
+</footer>
+
+<a href="https://wa.me/27609948107" target="_blank" rel="noopener" class="wa-btn" aria-label="Chat on WhatsApp">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.5c.1-.2.2-.3.3-.5 0-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.4 2.5 1 3 .8 3.6.8.5 0 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3z"/><path d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1112 20.2z"/></svg>
+</a>
+<a href="/?book=1" class="book-fab" aria-label="Book a session">
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+  Book Now
+</a>
+
+</body>
+</html>
