@@ -75,6 +75,11 @@
     }
     .nav-links a:hover { opacity: 1; }
 
+    /* The floating Book Now is always on screen, so the nav copy of it
+       is two identical CTAs a few centimetres apart. Delete this one
+       rule to bring the nav button back. */
+    .nav-book { display: none !important; }
+
     .nav-book {
       background: var(--white);
       color: var(--black);
@@ -1334,6 +1339,44 @@
       transition: transform 0.2s, box-shadow 0.2s;
     }
     .wa-btn:hover { transform: scale(1.08); box-shadow: 0 6px 24px rgba(37,211,102,0.5); }
+
+    /* Floating BOOK NOW — fixed at every width, opposite WhatsApp.
+       The nav button vanished under 768px, so on a phone the only way
+       to book was to scroll to a CTA. */
+    .book-fab {
+      position: fixed;
+      bottom: 28px;
+      right: 20px;
+      z-index: 99;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 15px 24px;
+      background: #c6ff00;
+      color: #000;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      box-shadow: 0 6px 22px rgba(198,255,0,.28);
+      transition: transform .2s, box-shadow .2s, background .2s;
+    }
+    .book-fab:hover {
+      background: #d4ff33;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(198,255,0,.4);
+    }
+    .book-fab:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .book-fab svg { width: 15px; height: 15px; flex: none; }
+    @media (max-width: 768px) {
+      .book-fab { bottom: 22px; right: 16px; padding: 13px 18px; font-size: 11px; letter-spacing: 1.5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .book-fab { transition: none; }
+    }
 
     /* ── MOBILE MENU ── */
     .mobile-menu {
@@ -3707,6 +3750,13 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 </footer>
 
 <!-- WHATSAPP BUTTON -->
+<a href="#book" class="book-fab" onclick="openBookingModal();return false;" aria-label="Book a session">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+    <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/>
+  </svg>
+  Book Now
+</a>
+
 <a href="https://wa.me/27609948107" target="_blank" class="wa-btn" title="Chat on WhatsApp">
   <svg width="26" height="26" viewBox="0 0 32 32" fill="white">
     <path d="M16 2C8.28 2 2 8.28 2 16c0 2.45.64 4.74 1.76 6.74L2 30l7.48-1.73A13.93 13.93 0 0016 30c7.72 0 14-6.28 14-14S23.72 2 16 2zm0 25.5c-2.1 0-4.1-.56-5.84-1.54l-.42-.24-4.44 1.02 1.06-4.33-.28-.44A11.44 11.44 0 014.5 16C4.5 9.6 9.6 4.5 16 4.5S27.5 9.6 27.5 16 22.4 27.5 16 27.5zm6.3-8.56c-.34-.17-2.02-.99-2.34-1.1-.31-.12-.54-.17-.77.17-.22.34-.88 1.1-1.08 1.33-.2.22-.39.25-.73.08-.34-.17-1.44-.53-2.74-1.69-1.01-.9-1.7-2.02-1.9-2.36-.2-.34-.02-.52.15-.69.15-.15.34-.39.51-.59.17-.2.22-.34.34-.57.11-.22.06-.42-.03-.59-.09-.17-.77-1.85-1.05-2.53-.28-.67-.56-.58-.77-.59h-.66c-.22 0-.57.08-.87.42-.3.34-1.14 1.11-1.14 2.71s1.17 3.14 1.33 3.36c.17.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.49.21 2.05.13.63-.09 2.02-.82 2.3-1.62.28-.8.28-1.49.2-1.62-.08-.14-.3-.22-.65-.39z"/>
