@@ -2184,17 +2184,128 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   box-shadow:0 32px 100px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.06);
 }
 
-/* The entry screen is short, so centre it in the window instead of
-   letting it hang from the top with a void underneath. Desktop only —
-   on mobile the sheet is a bottom sheet sized to its content, and
-   centring short content in a scroll container can clip it. goToStep()
+/* ── ENTRY SCREEN ──
+   The welcome screen fills the window edge to edge: a headline band,
+   then two half-panels that are themselves the buttons. goToStep()
    adds and removes .bm-entry. */
+/* Black, so the sign-in state (which replaces the split) sits on the
+   same surface instead of a white field. */
+.bm-sheet.bm-entry .bm-main { padding:0; overflow:hidden; background:#000; }
+.bm-sheet.bm-entry #bm-step-0 { height:100%; }
+
+.bm-entry-wrap { display:flex; flex-direction:column; height:100%; }
+
+/* Black band, so step 0 is all brand: black over black-and-lime, no
+   white panel anywhere. It reads as one block with the title bar. */
+.bm-entry-head { padding:30px 32px 26px; text-align:center; flex:none; background:#000; }
+.bm-entry-head h2 {
+  font-family:var(--font-display);
+  font-size:clamp(26px,3vw,38px);
+  font-weight:900; font-style:italic; text-transform:uppercase;
+  letter-spacing:-1.5px; line-height:1; color:#fff; margin:0;
+}
+.bm-entry-head h2 em { font-style:italic; color:#c6ff00; }
+.bm-entry-head p {
+  margin:11px 0 0; font-size:11px; font-weight:700;
+  letter-spacing:2.5px; text-transform:uppercase; color:rgba(255,255,255,.45);
+}
+
+/* Hairline + a lighter black on the left panel, so the members half
+   reads as its own surface instead of merging into the title band. */
+.bm-entry-split { flex:1; display:flex; min-height:0; border-top:1px solid rgba(255,255,255,.09); }
+
+.bm-choice {
+  flex:1 1 0; min-width:0; position:relative; overflow:hidden;
+  cursor:pointer; display:flex; align-items:flex-end;
+  padding:30px 28px;
+  transition:flex-grow .45s cubic-bezier(.2,.7,.3,1), background .3s;
+}
+.bm-choice:focus-visible { outline:3px solid #000; outline-offset:-3px; }
+/* The hovered half takes a little more of the window. Both halves
+   animate, so nothing jumps — the divider slides. */
 @media(min-width:769px){
-  .bm-sheet.bm-entry .bm-main {
-    display:flex;
-    align-items:center;
-    justify-content:center;
-  }
+  .bm-choice:hover { flex-grow:1.22; }
+}
+.bm-choice--member { background:#141414; color:#fff; }
+.bm-choice--member:hover { background:#1c1c1c; }
+.bm-choice--guest  { background:#c6ff00; color:#000; }
+.bm-choice--guest:hover { background:#d4ff33; }
+
+/* Oversized numeral bled off the top corner — pure texture, hidden
+   from screen readers. */
+.bm-choice-ghost {
+  position:absolute; top:50%; right:-18px; transform:translateY(-58%);
+  font-family:var(--font-display);
+  font-size:clamp(170px,19vw,252px); font-weight:900; font-style:italic;
+  letter-spacing:-12px; line-height:1; pointer-events:none;
+  transition:transform .45s cubic-bezier(.2,.7,.3,1);
+}
+.bm-choice--member .bm-choice-ghost { color:rgba(198,255,0,.085); }
+.bm-choice--guest  .bm-choice-ghost { color:rgba(0,0,0,.08); }
+.bm-choice:hover .bm-choice-ghost { transform:translateY(-58%) scale(1.07); }
+
+.bm-choice-body { position:relative; z-index:1; width:100%; }
+.bm-choice-kicker {
+  display:block; font-size:10px; font-weight:800; letter-spacing:2px;
+  text-transform:uppercase; margin-bottom:8px;
+}
+.bm-choice--member .bm-choice-kicker { color:#c6ff00; }
+.bm-choice--guest  .bm-choice-kicker { color:rgba(0,0,0,.55); }
+.bm-choice-title {
+  display:block; font-family:var(--font-display);
+  font-size:clamp(28px,3.4vw,44px);
+  font-weight:900; font-style:italic; text-transform:uppercase;
+  letter-spacing:-1.5px; line-height:.95;
+}
+.bm-choice-perks {
+  list-style:none; margin:16px 0 0; padding:0;
+  font-size:12px; font-weight:600; line-height:1.9;
+}
+.bm-choice--guest .bm-choice-perks { color:rgba(0,0,0,.72); }
+.bm-choice--member .bm-choice-perks { color:rgba(255,255,255,.72); }
+.bm-choice-perks li { display:flex; align-items:center; gap:8px; }
+.bm-choice-perks li::before {
+  content:''; width:5px; height:5px; border-radius:50%; flex:none;
+  background:currentColor; opacity:.55;
+}
+.bm-choice-go {
+  display:inline-flex; align-items:center; gap:8px; margin-top:20px;
+  font-size:12px; font-weight:800; letter-spacing:1.5px;
+  text-transform:uppercase; padding-bottom:4px;
+  border-bottom:2px solid currentColor;
+}
+.bm-choice-go svg {
+  width:15px; height:15px;
+  transition:transform .3s cubic-bezier(.2,.7,.3,1);
+}
+.bm-choice:hover .bm-choice-go svg { transform:translateX(5px); }
+
+.bm-entry-foot {
+  flex:none; padding:16px 24px; text-align:center;
+  background:#000; font-size:11px; color:#777;
+  border-top:1px solid rgba(255,255,255,.09);
+}
+.bm-entry-foot a { color:#c6ff00; font-weight:700; text-decoration:none; margin-left:6px; }
+.bm-entry-foot a:hover { text-decoration:underline; }
+
+/* The sign-in form replaces the whole screen, so it needs the padding
+   .bm-main no longer provides on this step. */
+.bm-sheet.bm-entry #bm-entry-member-form { max-width:400px; margin:72px auto; }
+
+/* Phone: same split, scaled down. The sheet has no fixed height here,
+   so the split needs its own, or the panels collapse to their text. */
+@media(max-width:768px){
+  .bm-entry-head { padding:22px 20px 16px; }
+  .bm-entry-head p { font-size:10px; letter-spacing:2px; }
+  .bm-entry-split { min-height:330px; }
+  .bm-choice { padding:20px 15px; }
+  .bm-choice-title { font-size:23px; letter-spacing:-1px; }
+  .bm-choice-perks { font-size:10.5px; line-height:1.75; margin-top:12px; }
+  .bm-choice-perks li { gap:6px; align-items:flex-start; }
+  .bm-choice-perks li::before { margin-top:7px; }
+  .bm-choice-go { font-size:10px; letter-spacing:1px; margin-top:14px; }
+  .bm-choice-ghost { font-size:132px; right:-10px; letter-spacing:-7px; }
+  .bm-sheet.bm-entry #bm-entry-member-form { margin:22px 16px; }
 }
 
 /* Header */
@@ -2733,33 +2844,64 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     <div class="bm-main" id="bm-main-content">
 
       <!-- ── STEP 0: MEMBER OR GUEST ── -->
+      <!-- Full-bleed split. The two halves ARE the buttons - no cards
+           floating in white space. Ids are unchanged so the existing
+           entry handlers keep working; #bm-entry-choice is now the whole
+           screen, which is what the sign-in form replaces. -->
       <div id="bm-step-0">
-        <div style="max-width:560px;margin:0 auto;text-align:center;">
-          <div style="font-size:22px;font-weight:900;margin-bottom:6px;">Welcome to SHOOT.</div>
-          <div style="font-size:13px;color:#888;margin-bottom:24px;">How would you like to book?</div>
+        <div id="bm-entry-choice" class="bm-entry-wrap">
 
-          <!-- Two choices, side by side. The whole tile is the button;
-               ids are kept so the existing entry handlers still work. -->
-          <div id="bm-entry-choice" style="display:flex;gap:16px;align-items:stretch;">
+          <div class="bm-entry-head">
+            <h2>Welcome to <em>SHOOT.</em></h2>
+            <p>How would you like to book?</p>
+          </div>
+
+          <div class="bm-entry-split">
 
             <!-- Members (left) -->
-            <div id="bm-entry-member-card" role="button" tabindex="0" style="flex:1 1 0;min-width:0;background:#111;border-radius:14px;padding:34px 18px;text-align:center;border:1.5px solid #c6ff00;cursor:pointer;transition:transform .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;" onclick="showEntryMemberLogin()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showEntryMemberLogin();}" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform=''">
-              <div style="background:#c6ff00;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <div id="bm-entry-member-card" class="bm-choice bm-choice--member" role="button" tabindex="0"
+                 onclick="showEntryMemberLogin()"
+                 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showEntryMemberLogin();}">
+              <span class="bm-choice-ghost" aria-hidden="true">01</span>
+              <div class="bm-choice-body">
+                <span class="bm-choice-kicker">Already with us</span>
+                <span class="bm-choice-title">Members</span>
+                <ul class="bm-choice-perks">
+                  <li>Up to 25% off</li>
+                  <li>Free add-on</li>
+                  <li>Faster checkout</li>
+                </ul>
+                <span class="bm-choice-go">Sign in
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </span>
               </div>
-              <div style="color:#fff;font-size:17px;font-weight:900;letter-spacing:1px;white-space:nowrap;">MEMBERS</div>
-              <div style="color:#c6ff00;font-size:10px;font-weight:700;line-height:1.4;">Up to 25% off<br>Free add-on</div>
             </div>
 
             <!-- Book now (right) -->
-            <div id="bm-entry-guest-card" role="button" tabindex="0" style="flex:1 1 0;min-width:0;background:#c6ff00;border-radius:14px;padding:34px 18px;text-align:center;border:1.5px solid #c6ff00;cursor:pointer;transition:transform .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;" onclick="startAsGuest()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();startAsGuest();}" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform=''">
-              <div style="background:#000;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#c6ff00" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            <div id="bm-entry-guest-card" class="bm-choice bm-choice--guest" role="button" tabindex="0"
+                 onclick="startAsGuest()"
+                 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();startAsGuest();}">
+              <span class="bm-choice-ghost" aria-hidden="true">02</span>
+              <div class="bm-choice-body">
+                <span class="bm-choice-kicker">First time here</span>
+                <span class="bm-choice-title">Book&nbsp;now</span>
+                <ul class="bm-choice-perks">
+                  <li>No membership needed</li>
+                  <li>Pick your studio &amp; time</li>
+                  <li>Pay securely online</li>
+                </ul>
+                <span class="bm-choice-go">Start booking
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </span>
               </div>
-              <div style="color:#000;font-size:17px;font-weight:900;letter-spacing:1px;white-space:nowrap;">BOOK NOW</div>
-              <div style="color:#000;opacity:.6;font-size:10px;font-weight:700;line-height:1.4;">No membership<br>needed</div>
             </div>
           </div>
+
+          <div class="bm-entry-foot">
+            Not a member yet?
+            <a href="/membership.html" target="_blank">Learn about SHOOT. Club →</a>
+          </div>
+        </div>
 
           <!-- Member Login Form (hidden initially; replaces the pair) -->
           <div id="bm-entry-member-form" style="display:none;background:#111;border-radius:14px;padding:28px;text-align:left;border:1.5px solid #c6ff00;">
@@ -2783,11 +2925,6 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
             </div>
           </div>
 
-          <div style="margin-top:24px;padding-top:18px;border-top:1px solid #eee;">
-            <div style="font-size:11px;color:#bbb;margin-bottom:8px;">Not a member yet?</div>
-            <a href="/membership.html" target="_blank" style="font-size:12px;color:#000;font-weight:700;text-decoration:underline;">Learn about SHOOT. Club →</a>
-          </div>
-        </div>
       </div>
 
       <!-- ── STEP 1: BUILD YOUR SHOOT ── -->
