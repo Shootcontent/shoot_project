@@ -112,35 +112,6 @@
       max-width: 440px;
       margin: 0 auto 20px;
     }
-    .founding-counter {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 24px;
-    }
-    .founding-stat {
-      text-align: center;
-    }
-    .founding-stat-val {
-      font-size: 36px;
-      font-weight: 900;
-      font-style: italic;
-      color: var(--lime);
-      line-height: 1;
-    }
-    .founding-stat-label {
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.35);
-      margin-top: 4px;
-    }
-    .founding-divider {
-      width: 1px;
-      height: 40px;
-      background: rgba(255,255,255,0.12);
-    }
 
     /* ── Price Section ── */
     .price-section {
@@ -438,8 +409,6 @@
       .join-card { padding: 32px 20px; }
       .join-section { padding: 0 20px 60px; }
       .founding-card { padding: 24px 20px; }
-      .founding-counter { gap: 16px; }
-      .founding-stat-val { font-size: 28px; }
       .steps-section { padding: 0 20px; }
     }
   </style>
@@ -461,23 +430,12 @@
       <div class="hero-sub">The membership for creatives who shoot regularly. Save on every weekday booking with discounted studio and equipment hire.</div>
     </div>
 
-    <!-- Founding Members -->
+    <!-- Limited spots banner -->
     <div class="founding-section">
       <div class="founding-card" id="foundingCard">
-        <div class="founding-badge">Limited — Founding Members</div>
-        <div class="founding-headline">Be one of the first <span class="lime">25.</span></div>
-        <div class="founding-desc">Our first 25 members become <strong style="color:#fff;">Founding Members</strong> — locking in the R850/year price forever, even when prices go up. Plus a special founding member card.</div>
-        <div class="founding-counter">
-          <div class="founding-stat">
-            <div class="founding-stat-val" id="foundingTaken">0</div>
-            <div class="founding-stat-label">Joined</div>
-          </div>
-          <div class="founding-divider"></div>
-          <div class="founding-stat">
-            <div class="founding-stat-val" id="foundingRemaining">25</div>
-            <div class="founding-stat-label">Spots Left</div>
-          </div>
-        </div>
+        <div class="founding-badge">Limited Spots</div>
+        <div class="founding-headline">Become a <span class="lime">Member.</span></div>
+        <div class="founding-desc">We're capping membership at <strong style="color:#fff;">25 members</strong> to keep the experience exclusive. Once spots are filled, membership closes until a spot opens up.</div>
       </div>
     </div>
 
@@ -614,17 +572,16 @@
     const pendingId = params.get('id');
 
     async function init() {
-      // Load founding stats
+      // Check if membership is full (capped at 25)
       try {
         const r = await fetch('/api/get-config');
         if (r.ok) {
           const { founding } = await r.json();
-          if (founding) {
-            document.getElementById('foundingTaken').textContent = founding.foundingTaken || 0;
-            document.getElementById('foundingRemaining').textContent = founding.foundingRemaining ?? 25;
-            if (founding.foundingRemaining <= 0) {
-              document.getElementById('foundingCard').style.display = 'none';
-            }
+          if (founding && founding.foundingRemaining <= 0) {
+            document.getElementById('foundingCard').querySelector('.founding-headline').innerHTML = 'Membership <span class="lime">Full.</span>';
+            document.getElementById('foundingCard').querySelector('.founding-desc').textContent = 'All 25 spots are taken. Join the waitlist and we\'ll let you know when a spot opens up.';
+            document.getElementById('joinBtn').textContent = 'Join Waitlist';
+            document.getElementById('joinBtn').disabled = true;
           }
         }
       } catch {}
