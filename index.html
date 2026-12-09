@@ -4795,6 +4795,8 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
   // Override href="#book" buttons to open modal instead
   document.addEventListener('DOMContentLoaded', () => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
     document.querySelectorAll('a[href="#book"]').forEach(a => {
       a.addEventListener('click', e => { e.preventDefault(); openBookingModal(); });
     });
