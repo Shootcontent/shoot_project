@@ -6,6 +6,7 @@
  */
 
 import { requireSession } from '../_admin-auth.js';
+import { getPackage, isPrepaid } from '../_packages.js';
 
 const STUDIO_PRICES = {
   curve:   { '90min': 550,  '2hrs': 900,  '3hrs': 1350, halfday: 1750, fullday: 3300 },
@@ -16,7 +17,7 @@ const EXTRA_RATE    = 450;
 const SURCHARGE_RATE = 200;
 const START_HOURS   = 8;
 const AFTER_HOURS   = 17;
-const DURATION_HOURS = { '90min': 1.5, '2hrs': 2, '3hrs': 3, halfday: 5, fullday: 10 };
+const DURATION_HOURS = { '1hr': 1, '90min': 1.5, '2hrs': 2, '3hrs': 3, '4hrs': 4, halfday: 5, fullday: 10 };
 const SA_HOLIDAYS = new Set([
   '2025-01-01','2025-03-21','2025-04-18','2025-04-21','2025-04-28','2025-05-01',
   '2025-06-16','2025-08-09','2025-09-24','2025-12-16','2025-12-25','2025-12-26',
@@ -44,7 +45,19 @@ export default async function handler(req, res) {
   const session = await requireSession(req, res);
   if (!session) return;
 
-  const { studios = [], duration, extraHours = 0, date, time } = req.body || {};
+  const { studios = [], duration, extraHours = 0, date, time, packageId } = req.body || {};
+
+  // Package pricing
+  if (packageId) {
+    const pkg = getPackage(packageId);
+    if (!pkg) return res.status(400).json({ error: 'Unknown package.' });
+    if (isPrepaid(packageId)) return res.status(200).json({ subtotal: pkg.price, subtotalCents: pkg.price * 100, breakdown: { package: pkg.price } });
+    const surchargeHours = (date && time) ? getSurchargeHours(date, time, pkg.duration, extraHours) : 0;
+    const surcharge = Math.round(surchargeHours * SURCHARGE_RATE);
+    const extraTotal = (extraHours || 0) * EXTRA_RATE;
+    const subtotal = pkg.price + extraTotal + surcharge;
+    return res.status(200).json({ subtotal, subtotalCents: subtotal * 100, breakdown: { package: pkg.price, extra: extraTotal, surcharge } });
+  }
 
   if (!studios.length || !duration || !date || !time) {
     return res.status(400).json({ error: 'studios, duration, date and time required.' });

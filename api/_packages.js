@@ -1,0 +1,47 @@
+/**
+ * _packages.js — Single source of truth for SHOOT. packages.
+ *
+ * Imported by:
+ *   - api/create-booking.js   (server-side price validation)
+ *   - api/create-checkout.js  (server-side price validation)
+ *   - api/admin/_calc-price.js (staff app quotes)
+ *
+ * The same table is duplicated in index.html for the frontend UI.
+ * If you change a price here, change it there too — or the customer
+ * sees a price change at checkout.
+ */
+
+export const PACKAGES = {
+  // ── Group 01: Creators & portraits (bookable) ──────────────────
+  'headshot-hour':    { name: 'Headshot Hour',    group: 'creators',  price: 450,  studio: 'studio1', duration: '1hr',    dayRule: 'mon-thu', startWindow: null,          included: 'lighting' },
+  'power-90':         { name: 'The Power 90',     group: 'creators',  price: 550,  studio: 'studio1', duration: '90min',  dayRule: 'any',     startWindow: null,          included: 'two-light setup' },
+  'early-call':       { name: 'The Early Call',    group: 'creators',  price: 595,  studio: 'studio1', duration: '2hrs',   dayRule: 'mon-thu', startWindow: [8, 13],       included: 'lighting' },
+  'student-rate':     { name: 'Student Rate',      group: 'creators',  price: 495,  studio: 'studio1', duration: '2hrs',   dayRule: 'mon-thu', startWindow: [8, 13],       included: 'lighting; max 2 people; card checked on arrival' },
+  'creator-session':  { name: 'Creator Session',   group: 'creators',  price: 1150, studio: 'studio1', duration: '3hrs',   dayRule: 'any',     startWindow: null,          included: 'mic, sunset lamp, snoot' },
+  'reel-run':         { name: 'The Reel Run',      group: 'creators',  price: 1450, studio: 'studio1', duration: '4hrs',   dayRule: 'any',     startWindow: null,          included: 'mic, RGB, sunset lamp' },
+
+  // ── Group 03: Agencies & film (bookable) ───────────────────────
+  'pool-party':       { name: 'The Pool Party',    group: 'agencies',  price: 5300, studio: 'pool',    duration: 'fullday', dayRule: 'any',    startWindow: null,          included: 'full day outdoor' },
+
+  // ── 04: Prepaid hours (credit, no date) ────────────────────────
+  'block-10':         { name: 'The Block — 10',    group: 'prepaid',   price: 2950, hours: 10, rate: 295, validMonths: 6, studios: ['studio1', 'curve'] },
+  'block-20':         { name: 'The Block — 20',    group: 'prepaid',   price: 5400, hours: 20, rate: 270, validMonths: 9, studios: ['studio1', 'curve'] },
+};
+
+// Request-only packages (not in PACKAGES because they never enter the pricing path):
+// product-run (R3,750), brand-partner (R3,450/month), agency-day (R5,950)
+// boudoir-session (R2,450), lingerie-lookbook (R3,950) — prices unapproved
+
+export function getPackage(id) {
+  return PACKAGES[id] || null;
+}
+
+export function isBookable(id) {
+  const pkg = PACKAGES[id];
+  return pkg && pkg.group !== 'prepaid';
+}
+
+export function isPrepaid(id) {
+  const pkg = PACKAGES[id];
+  return pkg && pkg.group === 'prepaid';
+}

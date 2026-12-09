@@ -17,11 +17,12 @@ import { icsAttachment } from './_ics.js';
 import { isWeekendCutoff } from './_weekend-cutoff.js';
 import { getMemberByEmail, getMemberByCode, getRemainingCap, MEMBERSHIP_PRICE } from './_member.js';
 import { calcMemberDiscount } from './_member-discount.js';
+import { getPackage, isBookable, isPrepaid } from './_packages.js';
 
 const YOCO_CHECKOUT_URL = 'https://payments.yoco.com/api/checkouts';
 
 const VALID_STUDIOS   = new Set(['curve', 'studio1', 'pool']);
-const VALID_DURATIONS = new Set(['90min', '2hrs', '3hrs', 'halfday', 'fullday']);
+const VALID_DURATIONS = new Set(['1hr', '90min', '2hrs', '3hrs', '4hrs', 'halfday', 'fullday']);
 const DATE_RE         = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE         = /^\d{2}:\d{2}$/;
 const EMAIL_RE        = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -40,9 +41,9 @@ const SURCHARGE_RATE = 200;
 const START_HOURS    = 8;   // 08:00 — before this triggers early-hours surcharge
 const AFTER_HOURS    = 17;  // 17:00 — after this triggers after-hours surcharge
 
-const DURATION_MINS  = { '90min': 90, '2hrs': 120, '3hrs': 180, halfday: 300, fullday: 600 };
+const DURATION_MINS  = { '1hr': 60, '90min': 90, '2hrs': 120, '3hrs': 180, '4hrs': 240, halfday: 300, fullday: 600 };
 const BUFFER_MINS    = 30; // mandatory gap between bookings
-const DURATION_HOURS = { '90min': 1.5, '2hrs': 2, '3hrs': 3, halfday: 5, fullday: 10 };
+const DURATION_HOURS = { '1hr': 1, '90min': 1.5, '2hrs': 2, '3hrs': 3, '4hrs': 4, halfday: 5, fullday: 10 };
 
 const SA_HOLIDAYS = new Set([
   '2025-01-01','2025-03-21','2025-04-18','2025-04-21','2025-04-28',
@@ -94,6 +95,27 @@ async function calcAmount(body) {
   const { studios, duration, extraHours = 0, date, time,
           photo, addons = [], cameraBody, rentalDuration, lensChoice,
           discountCode, memberCode } = body;
+
+  // --- Package booking: fixed price, surcharge still applies ---
+  if (body.packageId) {
+    const pkg = getPackage(body.packageId);
+    if (!pkg) return null;
+
+    if (isPrepaid(body.packageId)) {
+      return { total: pkg.price, memberSavedCents: 0, memberId: null };
+    }
+
+    const surchargeHours = time ? getSurchargeHours(date, time, pkg.duration, extraHours) : 0;
+    const surchargeTotal = Math.round(surchargeHours * SURCHARGE_RATE);
+    let addonTotal = 0;
+    for (const a of (addons || [])) addonTotal += ADDON_PRICES[a] || 0;
+    let cameraTotal = 0;
+    if (cameraBody && rentalDuration) cameraTotal += CAMERA_PRICES[cameraBody]?.[rentalDuration] || 0;
+    if (lensChoice && rentalDuration) cameraTotal += LENS_PRICES[lensChoice]?.[rentalDuration] || 0;
+    const extraTotal = (extraHours || 0) * EXTRA_RATE;
+
+    return { total: pkg.price + extraTotal + addonTotal + cameraTotal + surchargeTotal, memberSavedCents: 0, memberId: null };
+  }
 
   let studio = 0;
   for (const s of studios) {
@@ -221,19 +243,37 @@ export default async function handler(req, res) {
     return handleMembershipCheckout(req, res, body);
   }
 
-  const { studios, duration, date, time, firstName, lastName, email, phone } = body;
+  let { studios, duration, date, time, firstName, lastName, email, phone } = body;
+
+  // ── Package booking — resolve studio/duration from package ───────────────
+  let pkg = null;
+  let prepaid = false;
+  if (body.packageId) {
+    pkg = getPackage(body.packageId);
+    if (!pkg) return res.status(400).json({ error: 'Unknown package.' });
+    prepaid = isPrepaid(body.packageId);
+    if (!prepaid) {
+      // Bookable package: derive studio + duration from package definition
+      studios  = [pkg.studio];
+      duration = pkg.duration;
+
+      // Validate day rule (server-side enforcement)
+      if (pkg.dayRule === 'mon-thu' && date) {
+        const d = new Date(date + 'T00:00:00');
+        const dow = d.getDay();
+        if (dow === 0 || dow === 5 || dow === 6 || SA_HOLIDAYS.has(date))
+          return res.status(400).json({ error: 'This package is only available Monday to Thursday.' });
+      }
+      // Validate start window (server-side enforcement)
+      if (pkg.startWindow && time) {
+        const startH = parseInt(time.split(':')[0], 10);
+        if (startH < pkg.startWindow[0] || startH > pkg.startWindow[1])
+          return res.status(400).json({ error: `Start time must be between ${String(pkg.startWindow[0]).padStart(2,'0')}:00 and ${String(pkg.startWindow[1]).padStart(2,'0')}:00 for this package.` });
+      }
+    }
+  }
 
   // ── Validate inputs ───────────────────────────────────────────────────────
-  if (!Array.isArray(studios) || !studios.length || studios.some(s => !VALID_STUDIOS.has(s)))
-    return res.status(400).json({ error: 'Invalid studio selection.' });
-  if (!VALID_DURATIONS.has(duration))
-    return res.status(400).json({ error: 'Invalid duration.' });
-  if (!date || !DATE_RE.test(date) || date < new Date().toISOString().split('T')[0])
-    return res.status(400).json({ error: 'Invalid or past date.' });
-  if (isWeekendCutoff(date))
-    return res.status(403).json({ error: 'Weekend bookings close on Friday at 4:00 PM. Please contact us directly to arrange a weekend session.', weekendCutoff: true });
-  if (!time || !TIME_RE.test(time))
-    return res.status(400).json({ error: 'Invalid time.' });
   if (!firstName?.trim() || !lastName?.trim())
     return res.status(400).json({ error: 'Full name required.' });
   if (!email || !EMAIL_RE.test(email))
@@ -241,8 +281,22 @@ export default async function handler(req, res) {
   if (!phone?.trim())
     return res.status(400).json({ error: 'Phone number required.' });
 
+  if (!prepaid) {
+    // Date/time/studio/duration only required for non-prepaid
+    if (!Array.isArray(studios) || !studios.length || studios.some(s => !VALID_STUDIOS.has(s)))
+      return res.status(400).json({ error: 'Invalid studio selection.' });
+    if (!VALID_DURATIONS.has(duration))
+      return res.status(400).json({ error: 'Invalid duration.' });
+    if (!date || !DATE_RE.test(date) || date < new Date().toISOString().split('T')[0])
+      return res.status(400).json({ error: 'Invalid or past date.' });
+    if (isWeekendCutoff(date))
+      return res.status(403).json({ error: 'Weekend bookings close on Friday at 4:00 PM. Please contact us directly to arrange a weekend session.', weekendCutoff: true });
+    if (!time || !TIME_RE.test(time))
+      return res.status(400).json({ error: 'Invalid time.' });
+  }
+
   const extraHours  = Math.max(0, Math.min(8, parseInt(body.extraHours, 10) || 0));
-  const calcResult = await calcAmount({ ...body, extraHours });
+  const calcResult = await calcAmount({ ...body, studios, duration, extraHours });
   if (calcResult === null) {
     console.error('[create-checkout] Price calculation returned null.', {
       studios, duration, extraHours, date, time,
@@ -258,8 +312,8 @@ export default async function handler(req, res) {
   const amountCents = finalAmount * 100;
 
   // Compute the booking's time interval in minutes-since-midnight
-  const durMins   = (DURATION_MINS[duration] || 0) + (extraHours * 60);
-  const startMins = timeToMins(time);
+  const durMins   = prepaid ? 0 : (DURATION_MINS[duration] || 0) + (extraHours * 60);
+  const startMins = prepaid ? 0 : timeToMins(time);
   const endMins   = startMins + durMins;
 
   const bookingId  = genId();
@@ -268,6 +322,8 @@ export default async function handler(req, res) {
   let   succeeded  = false;
 
   try {
+    // Prepaid packages skip slot reservation entirely (no date/time)
+    if (!prepaid) {
     // ── Acquire locks (sorted to prevent deadlock) ────────────────────────────
     const sortedStudios = [...studios].sort();
     for (const studio of sortedStudios) {
@@ -307,17 +363,20 @@ export default async function handler(req, res) {
       // Record interval as pending in the hash
       await kv('HSET', `booking:intervals:${studio}:${date}`, `p:${bookingId}`, `${startMins}:${endMins}`);
     }
+    } // end if (!prepaid)
 
     // ── Build booking record ─────────────────────────────────────────────────
     const bookingRecord = {
       bookingId,
-      studios,
-      duration,
-      extraHours,
-      date,
-      time,
-      startMins,
-      endMins,
+      packageId:  body.packageId || null,
+      packageName: pkg ? pkg.name : null,
+      studios:    prepaid ? [] : studios,
+      duration:   prepaid ? null : duration,
+      extraHours: prepaid ? 0 : extraHours,
+      date:       prepaid ? null : date,
+      time:       prepaid ? null : time,
+      startMins:  prepaid ? 0 : startMins,
+      endMins:    prepaid ? 0 : endMins,
       firstName:      sanitize(firstName),
       lastName:       sanitize(lastName),
       email:          email.toLowerCase().trim(),
@@ -386,7 +445,7 @@ export default async function handler(req, res) {
     const baseUrl = `${proto}://${host}`;
 
     const studioNames = { curve: 'The Curve', studio1: 'Studio One', pool: 'The Pool' };
-    const description = studios.map(s => studioNames[s] || s).join(' + ');
+    const description = pkg ? pkg.name : studios.map(s => studioNames[s] || s).join(' + ');
 
     const yocoRes = await fetch(YOCO_CHECKOUT_URL, {
       method:  'POST',
@@ -430,9 +489,9 @@ export default async function handler(req, res) {
     for (const lk of locksHeld) await releaseLock(lk);
 
     // If we didn't succeed, clean up slot keys and interval entries
-    if (!succeeded) {
+    if (!succeeded && !prepaid) {
       for (const sk of slotsSet) await kv('DEL', sk).catch(() => {});
-      for (const studio of studios) {
+      for (const studio of (studios || [])) {
         await kv('HDEL', `booking:intervals:${studio}:${date}`, `p:${bookingId}`).catch(() => {});
       }
       await kv('DEL', `booking:pending:${bookingId}`).catch(() => {});

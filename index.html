@@ -3058,6 +3058,65 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 .bm-sidebar-btn:disabled { background:#1e1e1e; color:#555; }
 .bm-sidebar-check-item.done::before { color:#c6ff00; }
 
+/* ── Package booking UI ─────────────────────────────────────────────── */
+.bm-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:6px;margin-bottom:22px}
+.bm-seg button{all:unset;text-align:center;padding:13px 10px;border-radius:8px;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#8a8a8a;line-height:1.35;cursor:pointer}
+.bm-seg button span{display:block;font-size:10px;font-weight:600;letter-spacing:.3px;text-transform:none;color:#6a6a6a;margin-top:4px}
+.bm-seg button.on{background:#c6ff00;color:#000}.bm-seg button.on span{color:rgba(0,0,0,.6)}
+.bm-ask{font-size:13px;color:#9a9a9a;margin-bottom:14px}
+.bm-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.bm-groups{grid-template-columns:1fr}}
+.bm-g{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);border-radius:12px;padding:20px 18px;display:flex;flex-direction:column;min-height:210px;cursor:pointer;transition:border-color .2s,background .2s}
+@media(max-width:700px){.bm-g{min-height:0;padding:16px}}
+.bm-g .gnum{font-size:40px;font-weight:900;font-style:italic;color:rgba(198,255,0,.35);line-height:1;margin-bottom:12px}
+@media(max-width:700px){.bm-g .gnum{font-size:26px;margin-bottom:6px}}
+.bm-g .gt{font-size:15px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.3px;margin-bottom:7px;line-height:1.15}
+.bm-g .gd{font-size:11.5px;color:#8a8a8a;line-height:1.6;flex:1}
+.bm-g .gf{margin-top:14px;font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#c6ff00;display:flex;justify-content:space-between;align-items:center}
+.bm-g:hover{border-color:#c6ff00;background:rgba(198,255,0,.07)}
+.bm-prepaid{margin-top:14px;border:1px solid rgba(198,255,0,.4);background:rgba(198,255,0,.06);border-radius:12px;padding:16px 18px;display:flex;align-items:center;gap:18px;cursor:pointer}
+@media(max-width:700px){.bm-prepaid{flex-direction:column;align-items:flex-start;gap:10px;padding:14px}}
+.bm-prepaid .pnum{font-size:30px;font-weight:900;font-style:italic;color:rgba(198,255,0,.45);line-height:1}
+.bm-prepaid .ptx{flex:1}
+.bm-prepaid .pt{font-size:14px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.3px;margin-bottom:4px}
+.bm-prepaid .pd{font-size:11.5px;color:#9a9a9a;line-height:1.55}
+.bm-prepaid .pf{font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#c6ff00;white-space:nowrap}
+.bm-back{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#8a8a8a;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 14px;margin-bottom:16px;cursor:pointer;transition:border-color .15s}
+.bm-back:hover{border-color:#c6ff00;color:#c6ff00}
+.bm-ghead{font-size:16px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.4px;margin-bottom:4px}
+.bm-gsub{font-size:11.5px;color:#8a8a8a;margin-bottom:16px}
+.bm-pkg-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:700px){.bm-pkg-cards{grid-template-columns:1fr}}
+.bm-pkg-c{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);border-radius:10px;padding:14px;cursor:pointer;transition:border-color .15s,background .15s}
+.bm-pkg-c:hover{border-color:rgba(198,255,0,.5)}
+.bm-pkg-c.on{border:2px solid #c6ff00;background:rgba(198,255,0,.1);padding:13px}
+.bm-pkg-c .nm{font-size:13.5px;font-weight:800;margin-bottom:3px}
+.bm-pkg-c .pr{font-size:19px;font-weight:900;color:#c6ff00;margin-bottom:5px}
+.bm-pkg-c .ds{font-size:11px;color:#8a8a8a;line-height:1.55}
+.bm-pkg-c .pkg-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
+.bm-pkg-c .pkg-chip{font-size:9px;letter-spacing:.4px;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.07);color:#9a9a9a}
+.bm-pkg-c .pkg-chip.rule{background:rgba(198,255,0,.12);color:#c6ff00}
+.bm-pkg-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+@media(max-width:700px){.bm-pkg-mini{grid-template-columns:1fr}}
+.bm-pkg-mini .bm-pkg-c{padding:10px}.bm-pkg-mini .bm-pkg-c .ds{display:none}
+.bm-locked{background:rgba(198,255,0,.07);border:1px dashed rgba(198,255,0,.45);border-radius:8px;padding:12px 13px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
+.bm-locked em{font-style:normal;color:#c6ff00;font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.bm-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+@media(max-width:700px){.bm-row2{grid-template-columns:1fr}}
+.bm-f2{margin-bottom:12px}
+.bm-f2 label{display:block;font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#8a8a8a;margin-bottom:6px}
+.bm-times{display:flex;flex-wrap:wrap;gap:6px}
+.bm-t2{border:1px solid rgba(255,255,255,.14);border-radius:7px;padding:8px 11px;font-size:12px;color:#ddd;cursor:pointer;transition:border-color .15s}
+.bm-t2:hover:not(.off){border-color:#c6ff00}
+.bm-t2.on{border-color:#c6ff00;background:rgba(198,255,0,.12);color:#c6ff00;font-weight:800}
+.bm-t2.off{opacity:.3;text-decoration:line-through;cursor:default}
+.bm-pkg-note{font-size:10.5px;color:#8a8a8a;line-height:1.6;margin-top:10px;border-left:2px solid rgba(198,255,0,.4);padding-left:10px}
+.bm-pkg-note b{color:#c6ff00;font-weight:800}
+.bm-pkgtag{background:rgba(198,255,0,.12);border:1px solid rgba(198,255,0,.4);border-radius:8px;padding:10px 12px;margin-bottom:14px}
+.bm-pkgtag .k{font-size:9px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#c6ff00;margin-bottom:3px}
+.bm-pkgtag .v{font-size:13px;font-weight:800}
+.bm-pkgtag .ch{font-size:10px;color:#9a9a9a;margin-top:4px}
+
 /* Buttons */
 .bm-submit-btn, .bm-discount-apply-btn { background:#c6ff00; color:#000; font-weight:800; }
 .bm-submit-btn:hover, .bm-discount-apply-btn:hover:not(:disabled) { background:#d4ff33; }
@@ -3234,6 +3293,81 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
       <!-- ── STEP 1: BUILD YOUR SHOOT ── -->
       <div id="bm-step-1" style="display:none;">
+
+        <!-- Mode toggle: studio vs package -->
+        <div class="bm-seg" id="bm-mode-toggle">
+          <button id="bm-mode-studio-btn" class="on" onclick="setBookingMode('studio')">Book a studio<span>Pick a space, choose your hours</span></button>
+          <button id="bm-mode-package-btn" onclick="setBookingMode('package')">Book a package<span>Fixed price, set inclusions</span></button>
+        </div>
+
+        <!-- ═══ PACKAGE MODE ═══ -->
+        <div id="bm-package-mode" style="display:none;">
+
+          <!-- A: Group tiles -->
+          <div id="pkg-groups-view">
+            <div class="bm-ask">What are you shooting?</div>
+            <div class="bm-groups">
+              <div class="bm-g" onclick="showPkgGroup('creators')">
+                <div class="gnum">01</div>
+                <div class="gt">Creators &amp;<br>portraits</div>
+                <div class="gd">Portraits, headshots, reels and personal branding. One or two people, in and out.</div>
+                <div class="gf"><span>6 packages · from R450</span><span>→</span></div>
+              </div>
+              <div class="bm-g" onclick="showPkgGroup('agencies')">
+                <div class="gnum">03</div>
+                <div class="gt">Agencies<br>&amp; film</div>
+                <div class="gd">Full days, outdoor pool space. Video, music videos and productions.</div>
+                <div class="gf"><span>1 package · R5,300</span><span>→</span></div>
+              </div>
+            </div>
+            <div class="bm-prepaid" onclick="showPkgGroup('prepaid')">
+              <div class="pnum">04</div>
+              <div class="ptx">
+                <div class="pt">Prepaid hours</div>
+                <div class="pd">Buy hours now, book them whenever you like. The Block — 10 at R2,950 (R295/hr) or The Block — 20 at R5,400 (R270/hr), our lowest rate. Studio One or The Curve.</div>
+              </div>
+              <div class="pf">Buy hours →</div>
+            </div>
+          </div>
+
+          <!-- B: Inside a group -->
+          <div id="pkg-group-view" style="display:none;">
+            <div class="bm-back" onclick="showPkgGroups()">← All packages</div>
+            <div class="bm-ghead" id="pkg-group-title"></div>
+            <div class="bm-gsub" id="pkg-group-sub"></div>
+            <div class="bm-pkg-cards" id="pkg-cards-container"></div>
+            <div class="bm-pkg-note" id="pkg-prepaid-note" style="display:none;"></div>
+          </div>
+
+          <!-- C: Package chosen — date/time -->
+          <div id="pkg-chosen-view" style="display:none;">
+            <div class="bm-back" id="pkg-chosen-back" onclick="backToGroupFromChosen()">← Back</div>
+            <div class="bm-pkg-mini" id="pkg-mini-cards"></div>
+            <div class="bm-row2">
+              <div class="bm-f2"><label>Studio</label><div class="bm-locked" id="pkg-locked-studio">—<em>Set by package</em></div></div>
+              <div class="bm-f2"><label>Duration</label><div class="bm-locked" id="pkg-locked-duration">—<em>Set by package</em></div></div>
+            </div>
+            <div class="bm-f2">
+              <label id="pkg-date-label">Date *</label>
+              <input type="date" id="pkg-date" onchange="onPkgDateChange()" style="background:#171717;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:12px 13px;font-size:13px;color:#fff;width:100%;color-scheme:dark;" />
+            </div>
+            <div class="bm-f2" id="pkg-time-section">
+              <label id="pkg-time-label">Start time *</label>
+              <div class="bm-times" id="pkg-time-slots"></div>
+            </div>
+            <div class="bm-pkg-note" id="pkg-escape-note" style="display:none;"></div>
+          </div>
+
+          <!-- Next button for package mode -->
+          <div id="pkg-next-wrap" style="display:flex;justify-content:flex-end;margin-top:8px;">
+            <button id="pkg-next-btn" onclick="goToStep(2)" style="background:#c6ff00;color:#000;border:none;border-radius:6px;padding:14px 36px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='#d4ff33'" onmouseout="this.style.background='#c6ff00'">
+              Continue to Your Details →
+            </button>
+          </div>
+        </div>
+
+        <!-- ═══ STUDIO MODE (existing) ═══ -->
+        <div id="bm-studio-mode">
 
         <!-- 1. Studio Space -->
         <div class="bm-section">
@@ -3503,6 +3637,8 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
             Continue to Your Details →
           </button>
         </div>
+
+        </div><!-- /bm-studio-mode -->
       </div>
 
       <!-- ── STEP 2: YOUR DETAILS ── -->
@@ -3714,7 +3850,16 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     <!-- SIDEBAR -->
     <div class="bm-sidebar">
       <div class="bm-sidebar-title">Price Summary</div>
-      <div class="bm-price-row">
+      <div class="bm-pkgtag" id="sb-pkgtag" style="display:none;">
+        <div class="k" id="sb-pkgtag-k">Package</div>
+        <div class="v" id="sb-pkgtag-v"></div>
+        <div class="ch" id="sb-pkgtag-ch"></div>
+      </div>
+      <div class="bm-price-row" id="sb-pkg-price-row" style="display:none;">
+        <span class="bm-price-label">Package price:</span>
+        <span class="bm-price-val" id="sb-pkg-price">R0</span>
+      </div>
+      <div class="bm-price-row" id="sb-studio-row">
         <span class="bm-price-label">Studio Space(s):</span>
         <span class="bm-price-val" id="sb-studio">R0</span>
       </div>
@@ -3885,7 +4030,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   }
 
   // Hours for each duration key (used for surcharge calculations)
-  const DURATION_HOURS = { '90min': 1.5, '2hrs': 2, '3hrs': 3, halfday: 5, fullday: 10 };
+  const DURATION_HOURS = { '1hr': 1, '90min': 1.5, '2hrs': 2, '3hrs': 3, '4hrs': 4, halfday: 5, fullday: 10 };
   const SURCHARGE_RATE  = 200; // R200 per hour
   const START_HOURS     = 8;   // 08:00 — before this is early-hours surcharge
   const AFTER_HOURS     = 17;  // 17:00 — after this is after-hours surcharge
@@ -3980,14 +4125,293 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     addonPrices: { sunset: 100, snoot: 80, mic: 100 },
     cameraPrices: { rp: { halfday: 400, fullday: 800 }, r6: { halfday: 600, fullday: 1200 } },
     lensPrices:   { '2470': { halfday: 350, fullday: 700 }, '50': { halfday: 250, fullday: 500 } },
+
+    // Package booking state
+    bookingMode: 'studio',   // 'studio' | 'package'
+    packageId: null,
+    pkgGroup: null,          // current group being viewed
   };
 
-  function openBookingModal(preStudio) {
+  // ── Package definitions (must match api/_packages.js) ──
+  const PACKAGES = {
+    'headshot-hour':    { name: 'Headshot Hour',    group: 'creators',  price: 450,  studio: 'studio1', duration: '1hr',    dayRule: 'mon-thu', startWindow: null,          included: 'lighting' },
+    'power-90':         { name: 'The Power 90',     group: 'creators',  price: 550,  studio: 'studio1', duration: '90min',  dayRule: 'any',     startWindow: null,          included: 'two-light setup' },
+    'early-call':       { name: 'The Early Call',    group: 'creators',  price: 595,  studio: 'studio1', duration: '2hrs',   dayRule: 'mon-thu', startWindow: [8, 13],       included: 'lighting' },
+    'student-rate':     { name: 'Student Rate',      group: 'creators',  price: 495,  studio: 'studio1', duration: '2hrs',   dayRule: 'mon-thu', startWindow: [8, 13],       included: 'lighting; max 2 people; card checked on arrival' },
+    'creator-session':  { name: 'Creator Session',   group: 'creators',  price: 1150, studio: 'studio1', duration: '3hrs',   dayRule: 'any',     startWindow: null,          included: 'mic, sunset lamp, snoot' },
+    'reel-run':         { name: 'The Reel Run',      group: 'creators',  price: 1450, studio: 'studio1', duration: '4hrs',   dayRule: 'any',     startWindow: null,          included: 'mic, RGB, sunset lamp' },
+    'pool-party':       { name: 'The Pool Party',    group: 'agencies',  price: 5300, studio: 'pool',    duration: 'fullday', dayRule: 'any',    startWindow: null,          included: 'full day outdoor' },
+    'block-10':         { name: 'The Block — 10',    group: 'prepaid',   price: 2950, hours: 10, rate: 295, validMonths: 6, studios: ['studio1', 'curve'] },
+    'block-20':         { name: 'The Block — 20',    group: 'prepaid',   price: 5400, hours: 20, rate: 270, validMonths: 9, studios: ['studio1', 'curve'] },
+  };
+
+  const PKG_GROUPS = {
+    creators: {
+      title: 'Creators & portraits',
+      sub: 'Studio One, lighting set up and ready. Pick the length that suits the shoot.',
+      packages: ['headshot-hour','power-90','early-call','student-rate','creator-session','reel-run'],
+    },
+    agencies: {
+      title: 'Agencies & film',
+      sub: 'Full days, outdoor pool space. Video, music videos and productions.',
+      packages: ['pool-party'],
+    },
+    prepaid: {
+      title: 'Prepaid hours',
+      sub: "You're buying hours, not booking a date. They land in your account the moment you pay, and you book them whenever you like.",
+      packages: ['block-10','block-20'],
+    },
+  };
+
+  const DUR_LABELS = { '1hr': '1 hour', '90min': '90 minutes', '2hrs': '2 hours', '3hrs': '3 hours', '4hrs': '4 hours', halfday: 'Half day (5hrs)', fullday: 'Full day (10hrs)' };
+  const STUDIO_NAMES = { curve: 'The Curve', studio1: 'Studio One', pool: 'The Pool' };
+
+  // ── Package mode functions ──
+
+  function setBookingMode(mode) {
+    BM.bookingMode = mode;
+    BM.packageId = null;
+    document.getElementById('bm-mode-studio-btn').classList.toggle('on', mode === 'studio');
+    document.getElementById('bm-mode-package-btn').classList.toggle('on', mode === 'package');
+    document.getElementById('bm-studio-mode').style.display = mode === 'studio' ? '' : 'none';
+    document.getElementById('bm-package-mode').style.display = mode === 'package' ? '' : 'none';
+    if (mode === 'package') showPkgGroups();
+    updateSidebar();
+  }
+
+  function showPkgGroups() {
+    BM.packageId = null;
+    BM.pkgGroup = null;
+    document.getElementById('pkg-groups-view').style.display = '';
+    document.getElementById('pkg-group-view').style.display = 'none';
+    document.getElementById('pkg-chosen-view').style.display = 'none';
+    document.getElementById('pkg-next-wrap').style.display = 'none';
+    updateSidebar();
+  }
+
+  function showPkgGroup(groupId) {
+    BM.pkgGroup = groupId;
+    BM.packageId = null;
+    const group = PKG_GROUPS[groupId];
+    document.getElementById('pkg-groups-view').style.display = 'none';
+    document.getElementById('pkg-group-view').style.display = '';
+    document.getElementById('pkg-chosen-view').style.display = 'none';
+    document.getElementById('pkg-next-wrap').style.display = 'none';
+    document.getElementById('pkg-group-title').textContent = group.title;
+    document.getElementById('pkg-group-sub').textContent = group.sub;
+
+    const container = document.getElementById('pkg-cards-container');
+    container.innerHTML = '';
+    const isPrepaid = groupId === 'prepaid';
+
+    group.packages.forEach(id => {
+      const p = PACKAGES[id];
+      const card = document.createElement('div');
+      card.className = 'bm-pkg-c';
+      card.onclick = () => selectPackage(id);
+
+      let desc = '';
+      let chips = '';
+      if (isPrepaid) {
+        desc = `${p.hours} hours · R${p.rate}/hour · valid ${p.validMonths} months`;
+        chips = '<span class="pkg-chip">Studio One or The Curve</span><span class="pkg-chip">Any split</span>';
+        if (id === 'block-20') chips = '<span class="pkg-chip rule">Lowest hourly rate</span>' + chips;
+      } else {
+        desc = (DUR_LABELS[p.duration] || p.duration) + ' · ' + p.included;
+        if (p.dayRule === 'mon-thu') chips += '<span class="pkg-chip rule">Mon–Thu</span>';
+        else chips += '<span class="pkg-chip">Any day</span>';
+        if (p.startWindow) chips += `<span class="pkg-chip rule">${String(p.startWindow[0]).padStart(2,'0')}:00–${String(p.startWindow[1]).padStart(2,'0')}:00</span>`;
+        if (id === 'student-rate') chips += '<span class="pkg-chip rule">Max 2 people</span>';
+      }
+
+      card.innerHTML = `<div class="nm">${p.name}</div><div class="pr">R${p.price.toLocaleString('en-ZA')}</div><div class="ds">${desc}</div><div class="pkg-chips">${chips}</div>`;
+      container.appendChild(card);
+    });
+
+    // Prepaid note
+    const note = document.getElementById('pkg-prepaid-note');
+    if (isPrepaid) {
+      note.style.display = '';
+      note.innerHTML = 'No date needed now. After payment the hours show in your dashboard. Off-hours surcharge still applies to bookings made outside 08:00–17:00 on weekdays.';
+    } else {
+      note.style.display = 'none';
+    }
+    updateSidebar();
+  }
+
+  function selectPackage(id) {
+    const p = PACKAGES[id];
+    BM.packageId = id;
+
+    // Prepaid: skip to step 2 (details → payment)
+    if (p.group === 'prepaid') {
+      // Set state for prepaid
+      BM.date = '';
+      BM.time = '';
+      BM.duration = '';
+      updateSidebar();
+      goToStep(2);
+      return;
+    }
+
+    // Bookable package: show chosen view with locked fields + date/time
+    document.getElementById('pkg-groups-view').style.display = 'none';
+    document.getElementById('pkg-group-view').style.display = 'none';
+    document.getElementById('pkg-chosen-view').style.display = '';
+    document.getElementById('pkg-next-wrap').style.display = 'flex';
+
+    // Back button
+    const group = PKG_GROUPS[BM.pkgGroup];
+    document.getElementById('pkg-chosen-back').textContent = '← ' + group.title;
+
+    // Mini cards for sibling packages
+    const mini = document.getElementById('pkg-mini-cards');
+    mini.innerHTML = '';
+    group.packages.forEach(pid => {
+      const pp = PACKAGES[pid];
+      const c = document.createElement('div');
+      c.className = 'bm-pkg-c' + (pid === id ? ' on' : '');
+      c.onclick = () => selectPackage(pid);
+      c.innerHTML = `<div class="nm">${pp.name}</div><div class="pr">R${pp.price.toLocaleString('en-ZA')}</div><div class="ds">${DUR_LABELS[pp.duration] || pp.duration}</div>`;
+      mini.appendChild(c);
+    });
+
+    // Locked fields
+    document.getElementById('pkg-locked-studio').innerHTML = `${STUDIO_NAMES[p.studio] || p.studio} <em>Set by package</em>`;
+    document.getElementById('pkg-locked-duration').innerHTML = `${DUR_LABELS[p.duration] || p.duration} <em>Set by package</em>`;
+
+    // Date label with day rule
+    const dateLabel = document.getElementById('pkg-date-label');
+    if (p.dayRule === 'mon-thu') dateLabel.textContent = 'Date * — Mon to Thu only';
+    else dateLabel.textContent = 'Date *';
+
+    // Time label with start window
+    const timeLabel = document.getElementById('pkg-time-label');
+    if (p.startWindow) timeLabel.textContent = `Start time * — between ${String(p.startWindow[0]).padStart(2,'0')}:00 and ${String(p.startWindow[1]).padStart(2,'0')}:00`;
+    else timeLabel.textContent = 'Start time *';
+
+    // Set min date
+    document.getElementById('pkg-date').min = new Date().toISOString().split('T')[0];
+    document.getElementById('pkg-date').value = '';
+    BM.date = '';
+    BM.time = '';
+    BM.duration = p.duration;
+
+    // Clear time slots (will render on date change)
+    document.getElementById('pkg-time-slots').innerHTML = '';
+
+    // Escape note
+    const note = document.getElementById('pkg-escape-note');
+    if (p.startWindow) {
+      const afterLabel = p.startWindow[1] < 17 ? 'afternoons' : 'other times';
+      const stdPrice = BM.studioPrices[p.studio]?.[p.duration] || '?';
+      note.style.display = '';
+      note.innerHTML = `${afterLabel === 'afternoons' ? 'Afternoons are' : 'Times outside the window are'} greyed out because ${p.name} is a morning rate. Need a different time? Go back to <b>Book a studio</b> — ${DUR_LABELS[p.duration]} in ${STUDIO_NAMES[p.studio]} is R${typeof stdPrice === 'number' ? stdPrice.toLocaleString('en-ZA') : stdPrice}.`;
+    } else {
+      note.style.display = 'none';
+    }
+
+    updateSidebar();
+  }
+
+  function backToGroupFromChosen() {
+    if (BM.pkgGroup) showPkgGroup(BM.pkgGroup);
+    else showPkgGroups();
+  }
+
+  function onPkgDateChange() {
+    const dateVal = document.getElementById('pkg-date').value;
+    const pkg = PACKAGES[BM.packageId];
+    if (!pkg || !dateVal) return;
+
+    // Day rule enforcement
+    if (pkg.dayRule === 'mon-thu') {
+      const d = new Date(dateVal + 'T00:00:00');
+      const dow = d.getDay();
+      if (dow === 0 || dow === 5 || dow === 6) {
+        alert('This package is only available Monday to Thursday. Please pick another date.');
+        document.getElementById('pkg-date').value = '';
+        BM.date = '';
+        return;
+      }
+    }
+
+    // Weekend cutoff
+    if (isWeekendCutoff(dateVal)) {
+      alert('Weekend bookings close on Friday at 4:00 PM. Please contact us directly.');
+      document.getElementById('pkg-date').value = '';
+      BM.date = '';
+      return;
+    }
+
+    BM.date = dateVal;
+    BM.time = '';
+    renderPkgTimeSlots();
+    updateSidebar();
+  }
+
+  function renderPkgTimeSlots() {
+    const pkg = PACKAGES[BM.packageId];
+    if (!pkg) return;
+    const container = document.getElementById('pkg-time-slots');
+    container.innerHTML = '';
+
+    const times = ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
+    times.forEach(t => {
+      const hh = parseInt(t.split(':')[0], 10);
+      const el = document.createElement('div');
+      el.className = 'bm-t2';
+      el.textContent = t;
+
+      // Check if time is blocked by startWindow
+      let blocked = false;
+      if (pkg.startWindow && (hh < pkg.startWindow[0] || hh > pkg.startWindow[1])) {
+        blocked = true;
+      }
+
+      if (blocked) {
+        el.classList.add('off');
+      } else {
+        el.onclick = () => selectPkgTime(t);
+        // Show surcharge label for off-hours
+        if (hh < 8 || hh >= 17) {
+          el.textContent = t + ' (+R200/hr)';
+        }
+      }
+      container.appendChild(el);
+    });
+  }
+
+  function selectPkgTime(t) {
+    BM.time = t;
+    document.querySelectorAll('#pkg-time-slots .bm-t2').forEach(el => {
+      el.classList.toggle('on', el.textContent.startsWith(t));
+    });
+    updateSidebar();
+  }
+
+  function openBookingModal(preStudio, opts) {
     document.getElementById('bookingModal').style.display = 'block';
     document.body.style.overflow = 'hidden';
     // Set min date
     document.getElementById('bm-date').min = new Date().toISOString().split('T')[0];
     window._preStudio = preStudio || null;
+
+    // Package deep link: open straight into package mode
+    if (opts && opts.pkg && PACKAGES[opts.pkg]) {
+      goToStep(1);
+      setBookingMode('package');
+      const pkg = PACKAGES[opts.pkg];
+      if (pkg.group === 'prepaid') {
+        showPkgGroup('prepaid');
+        selectPackage(opts.pkg);
+      } else {
+        showPkgGroup(pkg.group);
+        selectPackage(opts.pkg);
+      }
+      return;
+    }
+
     goToStep(0);
   }
 
@@ -4131,6 +4555,20 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
   // ── Pricing calculation ──
   function calcTotal() {
+    // Package pricing branch
+    if (BM.bookingMode === 'package' && BM.packageId) {
+      const pkg = PACKAGES[BM.packageId];
+      if (!pkg) return { total: 0, studioTotal: 0, studioOriginal: 0, promoDiscount: 0, promoApplied: false, photoTotal: 0, addonTotal: 0, extraTotal: 0, cameraTotal: 0, surchargeTotal: 0, surchargeLabel: '', discountPct: 0, discountAmt: 0, freeAddonAmt: 0, memberSaving: 0 };
+
+      if (pkg.group === 'prepaid') {
+        return { total: pkg.price, studioTotal: 0, studioOriginal: 0, promoDiscount: 0, promoApplied: false, photoTotal: 0, addonTotal: 0, extraTotal: 0, cameraTotal: 0, surchargeTotal: 0, surchargeLabel: '', discountPct: 0, discountAmt: 0, freeAddonAmt: 0, memberSaving: 0, packagePrice: pkg.price };
+      }
+
+      const { surchargeHours, surchargeLabel } = getBookingConditions(BM.date, BM.time, pkg.duration, 0);
+      const surchargeTotal = Math.round(surchargeHours * SURCHARGE_RATE);
+      return { total: pkg.price + surchargeTotal, studioTotal: 0, studioOriginal: 0, promoDiscount: 0, promoApplied: false, photoTotal: 0, addonTotal: 0, extraTotal: 0, cameraTotal: 0, surchargeTotal, surchargeLabel, discountPct: 0, discountAmt: 0, freeAddonAmt: 0, memberSaving: 0, packagePrice: pkg.price };
+    }
+
     const promo = applyPromotion({ duration: BM.duration, date: BM.date });
 
     let studioOriginal = 0;
@@ -4225,8 +4663,11 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
   // ── Update sidebar ──
   function updateSidebar() {
-    BM.date = document.getElementById('bm-date').value;
-    BM.time = document.getElementById('bm-time').value;
+    // In package mode, date/time come from the package inputs
+    if (BM.bookingMode !== 'package') {
+      BM.date = document.getElementById('bm-date').value;
+      BM.time = document.getElementById('bm-time').value;
+    }
 
     // Determine surcharge conditions based on current date/time/duration
     const { minDurationRequired, surchargeHours, surchargeTotal: _st, surchargeLabel } =
@@ -4275,9 +4716,36 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       }
     }
 
+    const calcResult = calcTotal();
     const { studioTotal, studioOriginal, promoDiscount, promoApplied,
             photoTotal, addonTotal, extraTotal, cameraTotal, surchargeTotal,
-            discountPct, discountAmt, freeAddonAmt, memberSaving, total } = calcTotal();
+            discountPct, discountAmt, freeAddonAmt, memberSaving, total } = calcResult;
+
+    // Package mode: show/hide package-specific sidebar elements
+    const inPkgMode = BM.bookingMode === 'package' && BM.packageId;
+    const pkg = inPkgMode ? PACKAGES[BM.packageId] : null;
+    const pkgTag = document.getElementById('sb-pkgtag');
+    const pkgPriceRow = document.getElementById('sb-pkg-price-row');
+    const studioRow = document.getElementById('sb-studio-row');
+    if (inPkgMode && pkg) {
+      pkgTag.style.display = '';
+      if (pkg.group === 'prepaid') {
+        document.getElementById('sb-pkgtag-k').textContent = 'Buying';
+        document.getElementById('sb-pkgtag-v').textContent = pkg.name;
+        document.getElementById('sb-pkgtag-ch').textContent = `${pkg.hours} hours · valid ${pkg.validMonths} months`;
+      } else {
+        document.getElementById('sb-pkgtag-k').textContent = 'Package';
+        document.getElementById('sb-pkgtag-v').textContent = pkg.name;
+        document.getElementById('sb-pkgtag-ch').textContent = `${STUDIO_NAMES[pkg.studio] || pkg.studio} · ${DUR_LABELS[pkg.duration] || pkg.duration} · ${pkg.included}`;
+      }
+      pkgPriceRow.style.display = '';
+      document.getElementById('sb-pkg-price').textContent = fmt(calcResult.packagePrice || pkg.price);
+      studioRow.style.display = 'none';
+    } else {
+      pkgTag.style.display = 'none';
+      pkgPriceRow.style.display = 'none';
+      studioRow.style.display = '';
+    }
 
     // Studio price row: show strikethrough original when promo active
     const sbStudio = document.getElementById('sb-studio');
@@ -4357,10 +4825,10 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     document.getElementById('sb-total').textContent = fmt(total);
 
     // Checklist
-    const hasStudio   = Object.values(BM.studios).some(v => v);
-    const hasDuration = !!BM.duration;
-    const hasDate     = !!BM.date;
-    const hasTime     = !!BM.time;
+    const hasStudio   = inPkgMode ? !!BM.packageId : Object.values(BM.studios).some(v => v);
+    const hasDuration = inPkgMode ? !!BM.packageId : !!BM.duration;
+    const hasDate     = (inPkgMode && pkg && pkg.group === 'prepaid') ? true : !!BM.date;
+    const hasTime     = (inPkgMode && pkg && pkg.group === 'prepaid') ? true : !!BM.time;
 
     function setChk(id, done) {
       document.getElementById(id).classList.toggle('done', done);
@@ -4380,11 +4848,20 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   // validated on the way through, and re-running the check would alert
   // and strand the user on the offer screen.
   function goToStep(n, force) {
-    // Validate camera rental before leaving step 1
-    if (n === 2 && BM.cameraRental) {
+    // Validate camera rental before leaving step 1 (studio mode only)
+    if (n === 2 && BM.bookingMode === 'studio' && BM.cameraRental) {
       if (!BM.cameraBody) { alert('Please select a camera body or choose "No camera rental".'); return; }
       if (!BM.rentalDuration) { alert('Please select a rental duration (Half Day or Full Day).'); return; }
       if (BM.lensRental && !BM.lensChoice) { alert('Please select a lens or choose "No lens rental".'); return; }
+    }
+    // Package mode: validate package is selected + date/time (unless prepaid)
+    if (n === 2 && BM.bookingMode === 'package') {
+      if (!BM.packageId) { alert('Please select a package.'); return; }
+      const pkg = PACKAGES[BM.packageId];
+      if (pkg && pkg.group !== 'prepaid') {
+        if (!BM.date) { alert('Please select a date.'); return; }
+        if (!BM.time) { alert('Please select a start time.'); return; }
+      }
     }
     // Validate step 2 before going to 3
     if (n === 3 && !force) {
@@ -4403,6 +4880,13 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     // Any interstitial screen (club offer, perks summary) is cleared
     // whenever we land on a real step.
     if (window.hideInterstitials) window.hideInterstitials();
+
+    // Reset booking mode when going back to step 0
+    if (n === 0) {
+      setBookingMode('studio');
+      BM.packageId = null;
+      BM.pkgGroup = null;
+    }
 
     // Hide step 0 whenever we go to a real step
     const step0 = document.getElementById('bm-step-0');
@@ -4462,7 +4946,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   function buildReview() {
     const selected = Object.keys(BM.studios).filter(id => BM.studios[id]);
     const studioNames = { curve: 'The Curve', studio1: 'Studio One', pool: 'The Pool Area' };
-    const durLabels = { '90min': '90 minutes', '2hrs': '2 hours', '3hrs': '3 hours', halfday: 'Half day (5hrs)', fullday: 'Full day (10hrs)' };
+    const durLabels = { '1hr': '1 hour', '90min': '90 minutes', '2hrs': '2 hours', '3hrs': '3 hours', '4hrs': '4 hours', halfday: 'Half day (5hrs)', fullday: 'Full day (10hrs)' };
     const photoLabels = { basic: 'Basic (R1,400)', standard: 'Standard (R2,500)', premium: 'Premium (R10,000)', none: 'None' };
     const cameraNames = { rp: 'Canon EOS RP', r6: 'Canon EOS R6 MK II' };
     const lensNames = { '2470': 'Canon 24–70mm f/2.8', '50': 'Canon 50mm f/1.8' };
@@ -4474,6 +4958,53 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     }[id])).join(', ') || 'None';
 
     const dateStr = BM.date ? new Date(BM.date + 'T12:00').toLocaleDateString('en-ZA', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) : '';
+
+    // Package review
+    const inPkg = BM.bookingMode === 'package' && BM.packageId;
+    const pkg = inPkg ? PACKAGES[BM.packageId] : null;
+    const isPrepaid = pkg && pkg.group === 'prepaid';
+
+    if (inPkg && isPrepaid) {
+      document.getElementById('bm-review-content').innerHTML = `
+        <div class="bm-review-item" style="grid-column:1/-1;background:rgba(198,255,0,.08);border:1px solid rgba(198,255,0,.4);border-radius:8px;padding:14px;">
+          <label style="color:#c6ff00;">Package</label>
+          <span style="font-weight:800;">${pkg.name}</span>
+        </div>
+        <div class="bm-review-item"><label>Hours</label><span>${pkg.hours} hours · R${pkg.rate}/hr</span></div>
+        <div class="bm-review-item"><label>Valid for</label><span>${pkg.validMonths} months</span></div>
+        <div class="bm-review-item"><label>Name</label><span>${document.getElementById('bm-first').value} ${document.getElementById('bm-last').value}</span></div>
+        <div class="bm-review-item"><label>Email</label><span>${document.getElementById('bm-email').value}</span></div>
+        <div class="bm-review-item"><label>Phone</label><span>${document.getElementById('bm-phone').value}</span></div>
+        <div class="bm-review-item bm-panel" style="grid-column:1/-1;">
+          <label>Total</label>
+          <span style="font-size:24px;font-weight:900;color:#c6ff00;">${fmt(total)}</span>
+        </div>
+      `;
+      return;
+    }
+
+    if (inPkg && pkg) {
+      document.getElementById('bm-review-content').innerHTML = `
+        <div class="bm-review-item" style="grid-column:1/-1;background:rgba(198,255,0,.08);border:1px solid rgba(198,255,0,.4);border-radius:8px;padding:14px;">
+          <label style="color:#c6ff00;">Package</label>
+          <span style="font-weight:800;">${pkg.name} — ${fmt(pkg.price)}</span>
+        </div>
+        <div class="bm-review-item"><label>Studio</label><span>${STUDIO_NAMES[pkg.studio] || pkg.studio}</span></div>
+        <div class="bm-review-item"><label>Duration</label><span>${DUR_LABELS[pkg.duration] || pkg.duration}</span></div>
+        <div class="bm-review-item"><label>Date</label><span>${dateStr}</span></div>
+        <div class="bm-review-item"><label>Start Time</label><span>${BM.time || '—'}</span></div>
+        <div class="bm-review-item"><label>Included</label><span>${pkg.included}</span></div>
+        ${pkg.included.includes('card checked') ? '<div class="bm-review-item" style="grid-column:1/-1;background:#1a1a1a;border-radius:8px;padding:12px;border:1px solid #555;"><label style="color:#e07b00;">Note</label><span style="color:#e07b00;">Student card will be checked on arrival. Max 2 people.</span></div>' : ''}
+        <div class="bm-review-item"><label>Name</label><span>${document.getElementById('bm-first').value} ${document.getElementById('bm-last').value}</span></div>
+        <div class="bm-review-item"><label>Email</label><span>${document.getElementById('bm-email').value}</span></div>
+        <div class="bm-review-item"><label>Phone</label><span>${document.getElementById('bm-phone').value}</span></div>
+        <div class="bm-review-item bm-panel" style="grid-column:1/-1;">
+          <label>Estimated Total</label>
+          <span style="font-size:24px;font-weight:900;color:#c6ff00;">${fmt(total)}</span>
+        </div>
+      `;
+      return;
+    }
 
     document.getElementById('bm-review-content').innerHTML = `
       <div class="bm-review-item"><label>Studio Space(s)</label><span>${selected.map(id => studioNames[id]).join(', ') || '—'}</span></div>
@@ -4519,7 +5050,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   let _availCache = {};
 
   // Duration in minutes — must match server-side DURATION_MINS
-  const FRONTEND_DUR_MINS = { '90min': 90, '2hrs': 120, '3hrs': 180, halfday: 300, fullday: 600 };
+  const FRONTEND_DUR_MINS = { '1hr': 60, '90min': 90, '2hrs': 120, '3hrs': 180, '4hrs': 240, halfday: 300, fullday: 600 };
 
   function timeToMins(t) {
     const [h, m] = t.split(':').map(Number);
@@ -4590,19 +5121,31 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     function buildPaymentSummary() {
     const { total, promoApplied, promoDiscount, discountAmt, freeAddonAmt, memberSaving } = calcTotal();
     const studioNames = { curve: 'The Curve', studio1: 'Studio One', pool: 'The Pool Area' };
-    const durLabels   = { '90min': '90 min', '2hrs': '2 hrs', '3hrs': '3 hrs', halfday: 'Half day', fullday: 'Full day' };
+    const durLabels   = { '1hr': '1 hr', '90min': '90 min', '2hrs': '2 hrs', '3hrs': '3 hrs', '4hrs': '4 hrs', halfday: 'Half day', fullday: 'Full day' };
     const selected    = Object.keys(BM.studios).filter(id => BM.studios[id]);
     const dateStr     = BM.date
       ? new Date(BM.date + 'T12:00').toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
       : '';
+    const inPkg = BM.bookingMode === 'package' && BM.packageId;
+    const pkgDef = inPkg ? PACKAGES[BM.packageId] : null;
+    const summaryRows = inPkg && pkgDef
+      ? (pkgDef.group === 'prepaid'
+        ? `<span style="color:#888;">Package</span><span style="font-weight:700;">${pkgDef.name}</span>
+           <span style="color:#888;">Hours</span><span style="font-weight:700;">${pkgDef.hours} hours</span>`
+        : `<span style="color:#888;">Package</span><span style="font-weight:700;">${pkgDef.name}</span>
+           <span style="color:#888;">Studio</span><span style="font-weight:700;">${STUDIO_NAMES[pkgDef.studio] || pkgDef.studio}</span>
+           <span style="color:#888;">Duration</span><span style="font-weight:700;">${DUR_LABELS[pkgDef.duration] || pkgDef.duration}</span>
+           <span style="color:#888;">Date</span><span style="font-weight:700;">${dateStr}</span>
+           <span style="color:#888;">Time</span><span style="font-weight:700;">${BM.time}</span>`)
+      : `<span style="color:#888;">Studio</span><span style="font-weight:700;">${selected.map(id => studioNames[id]).join(' + ')}</span>
+         <span style="color:#888;">Duration</span><span style="font-weight:700;">${durLabels[BM.duration] || BM.duration}${BM.extraHours > 0 ? ' + ' + BM.extraHours + ' extra hr' : ''}</span>
+         <span style="color:#888;">Date</span><span style="font-weight:700;">${dateStr}</span>
+         <span style="color:#888;">Time</span><span style="font-weight:700;">${BM.time}</span>`;
     document.getElementById('bm-pay-summary').innerHTML = `
       <div class="bm-panel" style="margin-bottom:16px;">
         <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#999;margin-bottom:14px;">Booking Summary</div>
         <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 20px;font-size:13px;">
-          <span style="color:#888;">Studio</span><span style="font-weight:700;">${selected.map(id => studioNames[id]).join(' + ')}</span>
-          <span style="color:#888;">Duration</span><span style="font-weight:700;">${durLabels[BM.duration] || BM.duration}${BM.extraHours > 0 ? ' + ' + BM.extraHours + ' extra hr' : ''}</span>
-          <span style="color:#888;">Date</span><span style="font-weight:700;">${dateStr}</span>
-          <span style="color:#888;">Time</span><span style="font-weight:700;">${BM.time}</span>
+          ${summaryRows}
         </div>
       </div>
       <div style="background:rgba(198,255,0,.08);border:1px solid rgba(198,255,0,.4);color:#fff;border-radius:8px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -4627,24 +5170,27 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
     const selected = Object.keys(BM.studios).filter(id => BM.studios[id]);
     const { total } = calcTotal();
+    const inPkg = BM.bookingMode === 'package' && BM.packageId;
+    const pkgDef = inPkg ? PACKAGES[BM.packageId] : null;
 
     const payload = {
-      studios:        selected,
-      duration:       BM.duration,
+      packageId:      BM.packageId || null,
+      studios:        inPkg && pkgDef && pkgDef.group !== 'prepaid' ? [pkgDef.studio] : selected,
+      duration:       inPkg && pkgDef && pkgDef.group !== 'prepaid' ? pkgDef.duration : BM.duration,
       extraHours:     BM.extraHours,
-      date:           BM.date,
-      time:           BM.time,
+      date:           BM.date || null,
+      time:           BM.time || null,
       firstName:      document.getElementById('bm-first').value.trim(),
       lastName:       document.getElementById('bm-last').value.trim(),
       email:          document.getElementById('bm-email').value.trim(),
       phone:          document.getElementById('bm-phone').value.trim(),
-      photo:          BM.photo,
-      addons:         Object.keys(BM.addons).filter(k => BM.addons[k]),
-      cameraBody:     BM.cameraBody,
-      rentalDuration: BM.rentalDuration,
-      lensChoice:     BM.lensChoice,
-      discountCode:   (DC.applied && !DC.isMember) ? DC.code : null,
-      memberCode:     (DC.applied && DC.isMember) ? DC.memberCode : null,
+      photo:          inPkg ? 'none' : BM.photo,
+      addons:         inPkg ? [] : Object.keys(BM.addons).filter(k => BM.addons[k]),
+      cameraBody:     inPkg ? null : BM.cameraBody,
+      rentalDuration: inPkg ? null : BM.rentalDuration,
+      lensChoice:     inPkg ? null : BM.lensChoice,
+      discountCode:   (DC.applied && !DC.isMember && !inPkg) ? DC.code : null,
+      memberCode:     (DC.applied && DC.isMember && !inPkg) ? DC.memberCode : null,
     };
 
     try {
@@ -4805,7 +5351,9 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     // Open modal pre-selected when arriving from a space page (e.g. /?space=curve)
     const qs = new URLSearchParams(window.location.search);
     const spaceParam = qs.get('space');
-    if (spaceParam) setTimeout(() => openBookingModal(spaceParam), 400);
+    const pkgParam = qs.get('pkg');
+    if (pkgParam) setTimeout(() => openBookingModal(null, { pkg: pkgParam }), 400);
+    else if (spaceParam) setTimeout(() => openBookingModal(spaceParam), 400);
     // /?book=1 from another page (packages, a campaign link) opens the modal
     else if (qs.get('book')) setTimeout(() => openBookingModal(), 400);
     // Set today as min date

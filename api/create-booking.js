@@ -17,6 +17,7 @@ import { icsAttachment } from './_ics.js';
 import { isWeekendCutoff } from './_weekend-cutoff.js';
 import { getMemberByCode, getRemainingCap } from './_member.js';
 import { calcMemberDiscount } from './_member-discount.js';
+import { getPackage, isBookable, isPrepaid } from './_packages.js';
 
 const OWNER_EMAILS = ['hello@shootstudios.co.za', 'elad@asapsolutions.co.za'];
 
@@ -24,7 +25,7 @@ const OWNER_EMAILS = ['hello@shootstudios.co.za', 'elad@asapsolutions.co.za'];
 const YOCO_CHARGE_URL = 'https://online.yoco.com/v1/charges/';
 
 const VALID_STUDIOS  = new Set(['curve', 'studio1', 'pool']);
-const VALID_DURATIONS = new Set(['90min', '2hrs', '3hrs', 'halfday', 'fullday']);
+const VALID_DURATIONS = new Set(['1hr', '90min', '2hrs', '3hrs', '4hrs', 'halfday', 'fullday']);
 const DATE_RE         = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE         = /^\d{2}:\d{2}$/;
 const EMAIL_RE        = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -45,7 +46,7 @@ const START_HOURS   = 8;     // 08:00 — before this triggers early-hours surch
 const AFTER_HOURS   = 17;    // 17:00 — after this triggers after-hours surcharge
 
 // Duration → decimal hours
-const DURATION_HOURS = { '90min': 1.5, '2hrs': 2, '3hrs': 3, halfday: 5, fullday: 10 };
+const DURATION_HOURS = { '1hr': 1, '90min': 1.5, '2hrs': 2, '3hrs': 3, '4hrs': 4, halfday: 5, fullday: 10 };
 
 // SA public holidays (extend yearly)
 const SA_PUBLIC_HOLIDAYS = new Set([
@@ -98,6 +99,33 @@ async function calcServerAmount(body) {
   const { studios, duration, extraHours = 0, date, time,
           photo, addons = [], cameraBody, rentalDuration, lensChoice,
           discountCode, memberCode } = body;
+
+  // --- Package booking: fixed price, surcharge still applies ---
+  if (body.packageId) {
+    const pkg = getPackage(body.packageId);
+    if (!pkg) return null;
+
+    if (isPrepaid(body.packageId)) {
+      return pkg.price; // credit purchase, no date/time/surcharge
+    }
+
+    // Surcharge on top of package price
+    const surchargeHours = time ? getSurchargeHours(date, time, pkg.duration, extraHours) : 0;
+    const surchargeTotal = Math.round(surchargeHours * SURCHARGE_RATE);
+
+    // Equipment add-ons (optional on packages)
+    let addonTotal = 0;
+    for (const a of (addons || [])) addonTotal += ADDON_PRICES[a] || 0;
+    let cameraTotal = 0;
+    if (cameraBody && rentalDuration && CAMERA_PRICES[cameraBody])
+      cameraTotal += CAMERA_PRICES[cameraBody][rentalDuration] || 0;
+    if (lensChoice && rentalDuration && LENS_PRICES[lensChoice])
+      cameraTotal += LENS_PRICES[lensChoice][rentalDuration] || 0;
+
+    const extraTotal = (extraHours || 0) * EXTRA_RATE;
+    // Packages and SHOOT. Club do not stack — no member/coupon discounts
+    return pkg.price + extraTotal + addonTotal + cameraTotal + surchargeTotal;
+  }
 
   // --- Studio prices
   let studioTotal = 0;
@@ -202,7 +230,7 @@ function setCors(res) {
 
 // ── Email helpers ─────────────────────────────────────────────────────────────
 
-const DUR_LABELS    = { '90min': '90 minutes', '2hrs': '2 hours', '3hrs': '3 hours', halfday: 'Half day (5hrs)', fullday: 'Full day (10hrs)' };
+const DUR_LABELS    = { '1hr': '1 hour', '90min': '90 minutes', '2hrs': '2 hours', '3hrs': '3 hours', '4hrs': '4 hours', halfday: 'Half day (5hrs)', fullday: 'Full day (10hrs)' };
 const STUDIO_NAMES  = { curve: 'The Curve', studio1: 'Studio One', pool: 'The Pool' };
 
 async function sendEmails(booking) {
@@ -315,29 +343,27 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const body = req.body || {};
-  const {
+  let {
     token, studios, duration, date, time,
     firstName, lastName, email, phone,
   } = body;
 
+  // ── Package resolution ─────────────────────────────────────────────────
+  let pkg = null;
+  let prepaid = false;
+  if (body.packageId) {
+    pkg = getPackage(body.packageId);
+    if (!pkg) return res.status(400).json({ error: 'Unknown package.' });
+    prepaid = isPrepaid(body.packageId);
+    if (!prepaid) {
+      studios  = [pkg.studio];
+      duration = pkg.duration;
+    }
+  }
+
   // ── 1. Input validation ──────────────────────────────────────────────────
   if (!token || typeof token !== 'string') {
     return res.status(400).json({ error: 'Payment token is required.' });
-  }
-  if (!Array.isArray(studios) || studios.length === 0) {
-    return res.status(400).json({ error: 'Select at least one studio.' });
-  }
-  if (studios.some(s => !VALID_STUDIOS.has(s))) {
-    return res.status(400).json({ error: 'Invalid studio selection.' });
-  }
-  if (!duration || !VALID_DURATIONS.has(duration)) {
-    return res.status(400).json({ error: 'Invalid duration.' });
-  }
-  if (!date || !DATE_RE.test(date)) {
-    return res.status(400).json({ error: 'Invalid date format.' });
-  }
-  if (!time || !TIME_RE.test(time)) {
-    return res.status(400).json({ error: 'Invalid time format.' });
   }
   if (!firstName?.trim() || !lastName?.trim()) {
     return res.status(400).json({ error: 'First and last name are required.' });
@@ -349,13 +375,29 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Phone number is required.' });
   }
 
-  // Reject past dates
-  const today = new Date().toISOString().split('T')[0];
-  if (date < today) {
-    return res.status(400).json({ error: 'Cannot book a past date.' });
-  }
-  if (isWeekendCutoff(date)) {
-    return res.status(403).json({ error: 'Weekend bookings close on Friday at 4:00 PM. Please contact us directly to arrange a weekend session.', weekendCutoff: true });
+  if (!prepaid) {
+    if (!Array.isArray(studios) || studios.length === 0) {
+      return res.status(400).json({ error: 'Select at least one studio.' });
+    }
+    if (studios.some(s => !VALID_STUDIOS.has(s))) {
+      return res.status(400).json({ error: 'Invalid studio selection.' });
+    }
+    if (!duration || !VALID_DURATIONS.has(duration)) {
+      return res.status(400).json({ error: 'Invalid duration.' });
+    }
+    if (!date || !DATE_RE.test(date)) {
+      return res.status(400).json({ error: 'Invalid date format.' });
+    }
+    if (!time || !TIME_RE.test(time)) {
+      return res.status(400).json({ error: 'Invalid time format.' });
+    }
+    const today = new Date().toISOString().split('T')[0];
+    if (date < today) {
+      return res.status(400).json({ error: 'Cannot book a past date.' });
+    }
+    if (isWeekendCutoff(date)) {
+      return res.status(403).json({ error: 'Weekend bookings close on Friday at 4:00 PM. Please contact us directly to arrange a weekend session.', weekendCutoff: true });
+    }
   }
 
   // Extra hours bounds check
