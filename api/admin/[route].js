@@ -4,6 +4,7 @@
  * this consolidates all 14 admin handlers into one entry point.
  *
  * Routes:
+ *   /api/admin/analytics-sync
  *   /api/admin/audit
  *   /api/admin/booking
  *   /api/admin/bookings
@@ -21,6 +22,7 @@
  *   /api/admin/util  (legacy admin utility: list, flush, test-email)
  */
 
+import analyticsSync  from './_analytics-sync.js';
 import audit          from './_audit.js';
 import booking        from './_booking.js';
 import bookings       from './_bookings.js';
@@ -43,6 +45,7 @@ import staffSlots     from './_staff-slots.js';
 import { authConfig, authStaffList, authChallenge, authVerify, authRegisterBegin, authRegisterFinish, authPinLogin } from './_auth.js';
 
 const ROUTES = {
+  'analytics-sync':   analyticsSync,
   audit,
   booking,
   bookings,
