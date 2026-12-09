@@ -98,17 +98,15 @@
 
     /* ── HERO ── */
     #hero {
-      min-height: 100svh;          /* svh = viewport minus browser chrome, reliable cross-browser */
+      min-height: 70svh;           /* shorter so studios peek above the fold */
       display: flex;
       align-items: center;
       justify-content: center;
       background: var(--black);
       position: relative;
       overflow: hidden;
-      /* Equal top/bottom padding so flex center = visual center.
-         Top accounts for fixed nav height. */
       padding-top: 72px;
-      padding-bottom: 72px;
+      padding-bottom: 48px;
       box-sizing: border-box;
     }
     .hero-inner {
@@ -1495,7 +1493,7 @@
 
     @media (max-width: 768px) {
       /* Hero: ensure CTA visible on standard phones without scrolling */
-      #hero { min-height: 100svh; padding: 76px 24px 76px; }
+      #hero { min-height: 70svh; padding: 76px 24px 48px; }
       .hero-logo-img { margin-bottom: -100px; }
       .hero-cta { padding: 14px 44px; font-size: 11px; }
 
