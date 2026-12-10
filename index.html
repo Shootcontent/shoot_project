@@ -1402,12 +1402,14 @@
     }
     .wa-btn:hover { transform: scale(1.08); box-shadow: 0 6px 24px rgba(37,211,102,0.5); }
 
-    /* Floating BOOK NOW — fixed top-right at every width.
+    /* Floating BOOK NOW — fixed top-right at every width, sitting just
+       under the nav bar. --nav-h is the nav's measured height (set by the
+       script at the foot of the page); 72px is the fallback.
        WhatsApp sits bottom-right. */
     .book-fab {
       position: fixed;
-      top: 28px;
-      right: 20px;
+      top: calc(var(--nav-h, 72px) + 14px);
+      right: 48px;
       z-index: 101;
       display: inline-flex;
       align-items: center;
@@ -1433,7 +1435,7 @@
     .book-fab:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
     .book-fab svg { width: 15px; height: 15px; flex: none; }
     @media (max-width: 768px) {
-      .book-fab { top: 22px; right: 16px; padding: 13px 18px; font-size: 11px; letter-spacing: 1.5px; }
+      .book-fab { top: calc(var(--nav-h, 60px) + 12px); right: 24px; padding: 13px 18px; font-size: 11px; letter-spacing: 1.5px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .book-fab { transition: none; }
@@ -3354,7 +3356,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
             </div>
             <div class="bm-f2">
               <label id="pkg-date-label">Date *</label>
-              <input type="date" id="pkg-date" onchange="onPkgDateChange()" style="background:#171717;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:12px 13px;font-size:13px;color:#fff;width:100%;color-scheme:dark;" />
+              <input type="date" id="pkg-date" onfocus="this._committed=null" oninput="commitDate(this, onPkgDateChange)" onchange="commitDate(this, onPkgDateChange)" style="background:#171717;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:12px 13px;font-size:13px;color:#fff;width:100%;color-scheme:dark;" />
             </div>
             <div class="bm-f2" id="pkg-time-section">
               <label id="pkg-time-label">Start time *</label>
@@ -3437,7 +3439,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
             </div>
             <div class="bm-field">
               <label>Date *</label>
-              <input type="date" id="bm-date" onchange="onDateChange()" />
+              <input type="date" id="bm-date" onfocus="this._committed=null" oninput="commitDate(this, onDateChange)" onchange="commitDate(this, onDateChange)" />
               <div id="bm-weekend-cutoff-warning" style="display:none;margin-top:6px;font-size:12px;color:#dc2626;font-weight:600;">
                 Weekend bookings close on Friday at 4:00 PM. Please contact us directly to arrange a weekend session.
               </div>
@@ -3963,6 +3965,18 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   </div>
 </footer>
 
+<script>
+  // Keep the floating BOOK NOW just under the nav bar at every width.
+  (function () {
+    var nav = document.getElementById('mainNav');
+    if (!nav) return;
+    function setNavH() { document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px'); }
+    setNavH();
+    window.addEventListener('resize', setNavH);
+    window.addEventListener('load', setNavH);
+  })();
+</script>
+
 <!-- WHATSAPP BUTTON -->
 <a href="#book" class="book-fab" onclick="openBookingModal();return false;" aria-label="Book a session">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
@@ -4322,6 +4336,17 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   function backToGroupFromChosen() {
     if (BM.pkgGroup) showPkgGroup(BM.pkgGroup);
     else showPkgGroups();
+  }
+
+  // Safari's date picker fires 'input' when a day is clicked but only fires
+  // 'change' once the field loses focus, so the pick never registered and
+  // the little calendar stayed open. Handle whichever event comes first,
+  // once per value, then blur the field so the picker closes.
+  function commitDate(el, handler) {
+    if (el._committed === el.value) return;
+    handler();
+    el._committed = el.value;          // '' if the handler rejected the date
+    if (el.value) el.blur();
   }
 
   function onPkgDateChange() {
