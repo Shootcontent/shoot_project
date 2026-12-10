@@ -109,23 +109,28 @@
     }
     .rail::-webkit-scrollbar { display: none; }
     .rail > .card { scroll-snap-align: start; }
-    /* Fixed, not minmax(0,…): with a zero minimum the tracks shrank so
-       all eight cards squeezed into one screen and the rail never
-       scrolled. Four per view, the rest off to the right. */
     @media (min-width: 769px) { .rail { grid-auto-columns: calc((100% - 42px) / 4); } }
 
-    .rail-nav { display: flex; gap: 8px; }
+    /* Carousel arrows — centred on the card rail, one each side */
+    .rail-nav { display: none; }
     .rail-btn {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: none; border: 1px solid rgba(255,255,255,.22);
-      color: #fff; font-size: 15px; cursor: pointer;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px; height: 42px; border-radius: 50%;
+      background: var(--lime); border: none;
+      color: #000; font-size: 17px; font-weight: 900; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
-      transition: border-color .2s, color .2s, background .2s, opacity .2s;
+      z-index: 2;
+      box-shadow: 0 4px 14px rgba(198,255,0,.35);
+      transition: transform .2s, box-shadow .2s;
     }
-    .rail-btn:hover:not(:disabled) { border-color: var(--lime); color: var(--lime); }
+    .rail-btn[data-rail-prev] { left: 8px; }
+    .rail-btn[data-rail-next] { right: 8px; }
+    .rail-btn:hover:not(:disabled) { transform: translateY(-50%) scale(1.1); box-shadow: 0 6px 20px rgba(198,255,0,.5); }
     .rail-btn:disabled { opacity: .3; cursor: default; }
-    .rail-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
-    @media (max-width: 768px) { .rail-nav { display: none; } }  /* swipe instead */
+    .rail-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    @media (max-width: 768px) { .rail-btn { display: none; } }  /* swipe instead */
     .card {
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 14px; padding: 26px 24px 24px;
@@ -197,14 +202,14 @@
 
     /* ── Floating actions, same as the main site ── */
     .wa-btn {
-      position: fixed; bottom: 28px; left: 20px; width: 52px; height: 52px;
+      position: fixed; bottom: 28px; right: 20px; width: 52px; height: 52px;
       background: #25D366; border-radius: 50%;
       display: flex; align-items: center; justify-content: center; z-index: 99;
       box-shadow: 0 4px 16px rgba(37,211,102,.4); transition: transform .2s;
     }
     .wa-btn:hover { transform: scale(1.08); }
     .book-fab {
-      position: fixed; bottom: 28px; right: 20px; z-index: 99;
+      position: fixed; top: 28px; right: 20px; z-index: 101;
       display: inline-flex; align-items: center; gap: 9px;
       padding: 15px 24px; background: var(--lime); color: #000;
       border-radius: 999px; font-size: 12px; font-weight: 800;
@@ -214,11 +219,18 @@
     }
     .book-fab:hover { background: #d4ff33; transform: translateY(-2px); }
     @media (max-width: 768px) {
-      .book-fab { bottom: 22px; right: 16px; padding: 13px 18px; font-size: 11px; }
+      .book-fab { top: 22px; right: 16px; padding: 13px 18px; font-size: 11px; }
       header { padding: 120px 20px 44px; }
       .claim { margin-bottom: 46px; padding: 22px 24px; }
       .group { margin-bottom: 46px; }
       .rules { padding: 24px 22px; }
+    }
+    /* Narrow phones: prevent horizontal overflow */
+    @media (max-width: 380px) {
+      .wrap { padding: 0 16px 90px; }
+      .cards { grid-template-columns: 1fr; }
+      .rail { grid-auto-columns: calc(100vw - 56px); }
+      h1 { font-size: clamp(40px, 12vw, 96px); }
     }
   </style>
 </head>
@@ -237,26 +249,19 @@
 <header>
   <div class="kicker">The Menu</div>
   <h1>Packages</h1>
-  <p class="sub">Studio, photography and kit in one price. No enquiry form.</p>
+  <p class="sub">Studio, photography and kit in one price. Lighting included on every booking — nothing here is "from". No enquiry form.</p>
 </header>
 
 <div class="wrap">
-
-  <div class="claim">
-    <strong>The cheapest fully-equipped studio in central Cape Town.</strong>
-    <span>Lighting is included in every price on this page — 2× Godox MS200 soft boxes and 2× Godox LED 500. Nothing here is "from".</span>
-  </div>
 
   <!-- ── CREATORS & PORTRAITS ── -->
   <section class="group">
     <div class="group-head">
       <h2>Creators &amp; Portraits</h2><i></i>
-      <div class="rail-nav">
-        <button class="rail-btn" data-rail-prev aria-label="Previous packages">&#8592;</button>
-        <button class="rail-btn" data-rail-next aria-label="More packages">&#8594;</button>
-      </div>
     </div>
     <div class="rail-wrap">
+      <button class="rail-btn" data-rail-prev aria-label="Previous packages">&#8592;</button>
+      <button class="rail-btn" data-rail-next aria-label="More packages">&#8594;</button>
     <div class="rail" id="creatorRail">
 
       <div class="card card--feature">

@@ -98,7 +98,7 @@
 
     /* ── HERO ── */
     #hero {
-      min-height: 70svh;           /* shorter so studios peek above the fold */
+      min-height: 100svh;          /* hero fills the entire viewport */
       display: flex;
       align-items: center;
       justify-content: center;
@@ -900,6 +900,12 @@
       transition: transform .45s cubic-bezier(.2,.7,.3,1);
     }
     .space-summary-card:hover .space-index-tag { transform: scale(1.07); }
+    /* Dim the numeral when the pricing panel is open so it doesn't
+       compete with the readable text. */
+    .space-summary-card:has(.space-panel-outer.is-open) .space-index-tag {
+      opacity: .18;
+      transition: opacity .32s;
+    }
     /* Hint that the picture itself opens the detail — it is the biggest
        target on the card, so it should not look inert. */
     .space-card-hint {
@@ -1069,26 +1075,26 @@
     .sp-section { margin-bottom: 16px; }
     .sp-section:last-of-type { margin-bottom: 0; }
     .sp-label {
-      font-size: 9px; font-weight: 800; letter-spacing: 2.5px;
+      font-size: 10px; font-weight: 800; letter-spacing: 2.5px;
       text-transform: uppercase; color: #c6ff00;
       margin-bottom: 10px;
     }
     .sp-pricing-row {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 0;
+      padding: 10px 0;
       border-bottom: 1px solid rgba(255,255,255,0.06);
-      font-size: 13px;
+      font-size: 15px;
     }
     .sp-pricing-row:first-of-type { padding-top: 0; }
     .sp-pricing-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .sp-pricing-row span:first-child { color: rgba(255,255,255,0.55); }
-    .sp-pricing-row span:last-child { font-weight: 600; color: rgba(255,255,255,0.9); }
+    .sp-pricing-row span:first-child { color: rgba(255,255,255,0.65); }
+    .sp-pricing-row span:last-child { font-weight: 700; color: rgba(255,255,255,0.95); }
     .sp-features {
       list-style: none;
       display: flex; flex-direction: column; gap: 7px;
     }
     .sp-features li {
-      font-size: 12px; color: rgba(255,255,255,0.5);
+      font-size: 13px; color: rgba(255,255,255,0.6);
       display: flex; align-items: center; gap: 8px;
     }
     .sp-features li::before {
@@ -1096,7 +1102,7 @@
       background: rgba(255,255,255,0.35); border-radius: 50%; flex-shrink: 0;
     }
     .sp-note {
-      font-size: 10.5px; color: rgba(255,255,255,0.3);
+      font-size: 12px; color: rgba(255,255,255,0.35);
       margin-top: 10px; line-height: 1.6;
     }
     .sp-book-btn {
@@ -1382,7 +1388,7 @@
     .wa-btn {
       position: fixed;
       bottom: 28px;
-      left: 20px;
+      right: 20px;
       width: 52px;
       height: 52px;
       background: #25D366;
@@ -1396,14 +1402,13 @@
     }
     .wa-btn:hover { transform: scale(1.08); box-shadow: 0 6px 24px rgba(37,211,102,0.5); }
 
-    /* Floating BOOK NOW — fixed at every width, opposite WhatsApp.
-       The nav button vanished under 768px, so on a phone the only way
-       to book was to scroll to a CTA. */
+    /* Floating BOOK NOW — fixed top-right at every width.
+       WhatsApp sits bottom-right. */
     .book-fab {
       position: fixed;
-      bottom: 28px;
+      top: 28px;
       right: 20px;
-      z-index: 99;
+      z-index: 101;
       display: inline-flex;
       align-items: center;
       gap: 9px;
@@ -1428,7 +1433,7 @@
     .book-fab:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
     .book-fab svg { width: 15px; height: 15px; flex: none; }
     @media (max-width: 768px) {
-      .book-fab { bottom: 22px; right: 16px; padding: 13px 18px; font-size: 11px; letter-spacing: 1.5px; }
+      .book-fab { top: 22px; right: 16px; padding: 13px 18px; font-size: 11px; letter-spacing: 1.5px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .book-fab { transition: none; }
@@ -1493,7 +1498,7 @@
 
     @media (max-width: 768px) {
       /* Hero: ensure CTA visible on standard phones without scrolling */
-      #hero { min-height: 70svh; padding: 76px 24px 48px; }
+      #hero { min-height: 100svh; padding: 76px 24px 48px; }
       .hero-logo-img { margin-bottom: -100px; }
       .hero-cta { padding: 14px 44px; font-size: 11px; }
 
@@ -4412,6 +4417,21 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       return;
     }
 
+    // "Book this space" shortcut: skip step 0, land on step 1 with studio pre-selected
+    if (preStudio) {
+      goToStep(1);
+      setBookingMode('studio');
+      // Pre-select the studio
+      BM.studios = { studio1: false, curve: false, pool: false };
+      BM.studios[preStudio] = true;
+      document.querySelectorAll('.bm-studio-card').forEach(c => {
+        c.classList.toggle('selected', c.id === 'sc-' + preStudio);
+      });
+      updateSidebar();
+      fetchAvailability();
+      return;
+    }
+
     goToStep(0);
   }
 
@@ -6006,7 +6026,7 @@ window.closePerksPopup = function () {
 
 // Reset discount when modal reopens
 const _origOpen = window.openBookingModal;
-window.openBookingModal = function (preStudio) {
+window.openBookingModal = function (preStudio, opts) {
   DC.code = null; DC.discount = 0; DC.discountType = 'percent'; DC.discountFixed = 0; DC.applied = false;
   DC.isMember = false; DC.memberCode = null; DC.memberId = null; DC.memberRate = 0;
   DC.memberRateLabel = ''; DC.memberTier = ''; DC.remainingCapCents = 0;
@@ -6037,7 +6057,7 @@ window.openBookingModal = function (preStudio) {
   });
   const tc = document.getElementById('bm-terms');
   if (tc) tc.checked = false;
-  _origOpen(preStudio);
+  _origOpen(preStudio, opts);
 };
 </script>
 </body>
