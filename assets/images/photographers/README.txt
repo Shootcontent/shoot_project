@@ -2,7 +2,7 @@ Photographer portraits for the website.
 
 Drop three files in here, named exactly:
 
-    jorden-lee.jpg
+    jordan-lee.jpg
     divine.jpg
     wilsy.jpg
 

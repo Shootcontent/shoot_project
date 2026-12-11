@@ -113,7 +113,7 @@ create table if not exists analytics.pipeline_weekly (
   leads_dormant   integer not null default 0,
   activities_this_week integer not null default 0,
   divine_leads    integer not null default 0,
-  jorden_leads    integer not null default 0,
+  jordan_leads    integer not null default 0,
   unassigned_leads integer not null default 0,
   created_at      timestamptz default now(),
   unique(week_start)

@@ -178,7 +178,7 @@ export default async function handler(req, res) {
 
     const newLeads = p.filter(pr => pr.created_at >= weekStart + 'T00:00:00' && pr.created_at <= weekEnd + 'T23:59:59');
     const divineLeads = p.filter(pr => (pr.assigned_to || '').toLowerCase().includes('divine'));
-    const jordenLeads = p.filter(pr => (pr.assigned_to || '').toLowerCase().includes('jorden'));
+    const jordanLeads = p.filter(pr => (pr.assigned_to || '').toLowerCase().includes('jordan'));
     const unassigned = p.filter(pr => !pr.assigned_to);
 
     const { error: pwErr } = await supabase.schema('analytics').from('pipeline_weekly').upsert({
@@ -193,7 +193,7 @@ export default async function handler(req, res) {
       leads_dormant: stageCounts['dormant'] || 0,
       activities_this_week: (activities || []).length,
       divine_leads: divineLeads.length,
-      jorden_leads: jordenLeads.length,
+      jordan_leads: jordanLeads.length,
       unassigned_leads: unassigned.length,
     }, { onConflict: 'week_start' });
 

@@ -218,9 +218,9 @@ export async function renderAccess(host) {
   async function addPerson() {
     sheet.open(`
       <div class="h1" style="font-size:25px;margin:0 0 4px">Add someone.</div>
-      <label>Full name</label><input id="a-name" placeholder="Jorden-Lee Daid">
-      <label>What they're called</label><input id="a-pref" placeholder="Jorden">
-      <label>Sign-in code</label><input id="a-code" placeholder="JORDEN">
+      <label>Full name</label><input id="a-name" placeholder="Jordan-Lee Daid">
+      <label>What they're called</label><input id="a-pref" placeholder="Jordan">
+      <label>Sign-in code</label><input id="a-code" placeholder="JORDAN">
       <label>Job title</label><input id="a-job" placeholder="Studio assistant">
       <label>Role</label>
       <select id="a-role">

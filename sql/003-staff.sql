@@ -22,7 +22,7 @@ values
   ('Elad Kirshenbaum', 'Elad',   'owner',   'Owner',            '', 'permanent', 5, 'ELAD',   true),
   ('Aiden Williams',   'Aiden',  'owner',   'Admin / developer','', 'freelance', 5, 'AIDEN',  true),
   ('Divine Buya',      'Divine', 'manager', 'Sales',            '', 'permanent', 5, 'DIVINE', true),
-  ('Jorden-Lee Daid',  'Jorden', 'staff',   'Studio assistant', '', 'permanent', 5, 'JORDEN', true),
+  ('Jordan-Lee Daid',  'Jordan', 'staff',   'Studio assistant', '', 'permanent', 5, 'JORDEN', true),
   ('Wilsy Kituka',     'Wilsy',  'staff',   'Studio assistant', '', 'permanent', 5, 'WILSY',  true)
 on conflict (login_code) do nothing;
 
@@ -67,7 +67,7 @@ on conflict (code) do nothing;
 -- anyone's access. If you want her on Directory and Team alone, change
 -- 'manager' to 'staff' above and she loses the Pipeline with it.
 --
--- To override one person, for example giving Jorden the calendar:
+-- To override one person, for example giving Jordan the calendar:
 --   update ops.staff set modules = array['directory','team','calendar']
 --    where login_code = 'JORDEN';
 -- To put someone back on their role default:
