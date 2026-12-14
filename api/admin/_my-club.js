@@ -4,19 +4,10 @@
  * Member-facing portal endpoint. Returns all data the member screen needs.
  * Auth: member code + email (no staff JWT required).
  */
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '../_supabase.js';
 
-const sb = () => createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY,
-  { db: { schema: 'public' } }
-);
-
-const ops = () => createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY,
-  { db: { schema: 'ops' } }
-);
+const pub = () => supabase.schema('public');
+const ops = () => supabase.schema('ops');
 
 function cors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -38,7 +29,7 @@ export default async function handler(req, res) {
 
   try {
     // Look up member
-    const { data: member, error } = await sb()
+    const { data: member, error } = await pub()
       .from('members').select('*')
       .eq('member_code', code).eq('email', email)
       .maybeSingle();
@@ -53,13 +44,12 @@ export default async function handler(req, res) {
       member.expires_at && new Date(member.expires_at) > now;
 
     // Savings history
-    const { data: savings } = await sb()
+    const { data: savings } = await pub()
       .from('member_savings').select('*')
       .eq('member_id', member.id)
       .order('created_at', { ascending: false }).limit(10);
 
     // Current month's special
-    const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
     const { data: specials } = await ops()
       .from('member_specials').select('*')
       .lte('starts_at', now.toISOString())
@@ -113,8 +103,8 @@ export default async function handler(req, res) {
         joiningCreditExpires: member.joining_credit_expires,
       },
       rates: {
-        offPeak:    isFounding ? 30 : 25,  // Mon–Thu 08:00–13:00
-        weekday:    isFounding ? 15 : 10,  // other weekday hours
+        offPeak:    isFounding ? 30 : 25,
+        weekday:    isFounding ? 15 : 10,
         weekend:    0,
         isFounding,
       },
