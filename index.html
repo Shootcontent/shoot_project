@@ -2052,7 +2052,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
                   <li>Professional lighting setup</li>
                   <li>2× Godox MS200 soft boxes + 2× Godox LED 500</li>
                 </ul>
-                <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.</p>
+                <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.<br>People: 90 minutes or less includes 4, extra people R250 each (max 8). Two hours to half day, up to 8. Full day, up to 12.</p>
               </div>
               <a href="#book" class="sp-book-btn" onclick="openBookingModal('curve');return false;">Book This Space</a>
             </div>
@@ -2097,7 +2097,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
                   <li>Unique architectural backdrop</li>
                   <li>2× Godox MS200 soft boxes + 2× Godox LED 500</li>
                 </ul>
-                <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.</p>
+                <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.<br>People: 90 minutes or less includes 4, extra people R250 each (max 6). Two hours to half day, up to 6. Full day, up to 10.</p>
               </div>
               <a href="#book" class="sp-book-btn" onclick="openBookingModal('studio1');return false;">Book This Space</a>
             </div>
@@ -2142,7 +2142,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
                   <li>Murals &amp; open-sky backdrop</li>
                   <li>Event and production ready</li>
                 </ul>
-                <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.</p>
+                <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.<br>People: 90 minutes or less includes 4, extra people R250 each (max 6). Two hours to half day, up to 6. Full day, up to 10.</p>
               </div>
               <a href="#book" class="sp-book-btn" onclick="openBookingModal('pool');return false;">Book This Space</a>
             </div>
@@ -3443,9 +3443,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
             <div class="bm-field">
               <label>Date *</label>
               <input type="date" id="bm-date" onfocus="this._committed=null" oninput="commitDate(this, onDateChange)" onchange="commitDate(this, onDateChange)" />
-              <div id="bm-weekend-cutoff-warning" style="display:none;margin-top:6px;font-size:12px;color:#dc2626;font-weight:600;">
-                Weekend bookings close on Friday at 4:00 PM. Please contact us directly to arrange a weekend session.
-              </div>
+              <div id="bm-weekend-cutoff-warning" style="display:none;margin-top:6px;font-size:12px;color:#dc2626;font-weight:600;"></div>
             </div>
             <div class="bm-field bm-field-full">
               <label>Start Time *</label>
@@ -3699,7 +3697,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
             </div>
             <div class="bm-check-row">
               <input type="checkbox" id="bm-terms" />
-              <label for="bm-terms">I have read and agree to the <a href="#terms" onclick="closeBookingModal()">Terms &amp; Conditions</a>. I understand full payment is required to confirm my booking.</label>
+              <label for="bm-terms">I have read and agree to the <a href="#terms" onclick="closeBookingModal()">Terms &amp; Conditions</a>. I understand full payment is required to confirm my booking, and that the number of people allowed in my space applies &mdash; heads are counted on arrival and anyone over the included number is R250 each, payable on the day.</label>
             </div>
           </div>
         </div>
@@ -3897,6 +3895,10 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
         <span class="bm-price-label" id="sb-surcharge-label">After-hours surcharge:</span>
         <span class="bm-price-val" id="sb-surcharge">R0</span>
       </div>
+      <div class="bm-price-row" id="sb-people-row" style="display:none;">
+        <span class="bm-price-label">People allowed:</span>
+        <span class="bm-price-val" id="sb-people" style="font-size:11px;font-weight:600;">—</span>
+      </div>
       <div class="bm-price-row" id="sb-discount-row" style="display:none;">
         <span class="bm-price-label" id="sb-discount-label">Discount:</span>
         <span class="bm-price-val" id="sb-discount" style="color:#4ade80;">−R0</span>
@@ -4028,6 +4030,31 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   // ══════════════════════════════════════════
   //  BOOKING MODAL STATE
   // ══════════════════════════════════════════
+  // Studio closed — no bookings taken on these dates, whatever the package.
+  // Festive closure 2026/27, set by Elad on 14 December. Ranges are inclusive.
+  // The server holds the same list in api/create-booking.js; change both together.
+  const STUDIO_CLOSED = [
+    { from: '2026-12-23', to: '2026-12-27', label: 'Christmas' },
+    { from: '2026-12-31', to: '2027-01-04', label: 'New Year' },
+  ];
+
+  const WEEKEND_CUTOFF_MSG = 'Weekend bookings close on Friday at 4:00 PM. ' +
+    'Please contact us directly to arrange a weekend session.';
+
+  function closedPeriod(dateStr) {
+    if (!dateStr) return null;
+    return STUDIO_CLOSED.find(p => dateStr >= p.from && dateStr <= p.to) || null;
+  }
+
+  function closedMessage(c) {
+    const pretty = iso => {
+      const d = new Date(iso + 'T00:00:00');
+      return d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'long' });
+    };
+    return `We are closed for ${c.label}, ${pretty(c.from)} to ${pretty(c.to)}. ` +
+           'Please pick a date outside that period.';
+  }
+
   // South African public holidays (extend each year as needed)
   const SA_PUBLIC_HOLIDAYS = new Set([
     '2025-01-01','2025-03-21','2025-04-18','2025-04-21','2025-04-28',
@@ -4154,10 +4181,52 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     pkgGroup: null,          // current group being viewed
   };
 
+  // ── Headcount ──────────────────────────────────────────────────────────
+  const ROOM_CAP = {
+    studio1: { short: 6, standard: 6, fullday: 10 },
+    curve:   { short: 8, standard: 8, fullday: 12 },
+    pool:    { short: 6, standard: 6, fullday: 10 },
+  };
+  const INCLUDED_SHORT = 4;
+  const EXTRA_PERSON   = 250;
+  const CAP_EXEMPT     = ['agency-day', 'pool-party'];
+
+  function durationTier(d) {
+    if (d === '1hr' || d === '90min') return 'short';
+    if (d === 'fullday') return 'fullday';
+    return 'standard';
+  }
+
+  function summaryPeopleRule() {
+    try {
+      if (typeof BM === 'undefined' || !BM) return null;
+      if (BM.bookingMode === 'package' && BM.packageId) {
+        return peopleRule(BM.packageId, PACKAGES[BM.packageId]);
+      }
+      const studios = Object.keys(BM.studios || {}).filter(k => BM.studios[k]);
+      if (!studios.length || !BM.duration) return null;
+      let best = null;
+      for (const st of studios) {
+        const r = peopleRule(null, { studio: st, duration: BM.duration });
+        if (r && (!best || r.cap < best.cap)) best = r;
+      }
+      return best;
+    } catch (e) { return null; }
+  }
+
+  function peopleRule(id, p) {
+    if (!p || (id && CAP_EXEMPT.includes(id))) return null;
+    const room = ROOM_CAP[p.studio];
+    if (!room) return null;
+    const tier = durationTier(p.duration);
+    const cap  = room[tier];
+    return { included: tier === 'short' ? INCLUDED_SHORT : cap, cap, extra: EXTRA_PERSON };
+  }
+
   // ── Package definitions (must match api/_packages.js) ──
   const PACKAGES = {
     'headshot-hour':    { name: 'Headshot Hour',    group: 'creators',  price: 450,  studio: 'studio1', duration: '1hr',    dayRule: 'mon-thu', startWindow: null,          included: 'lighting' },
-    'power-90':         { name: 'The Power 90',     group: 'creators',  price: 550,  studio: 'studio1', duration: '90min',  dayRule: 'any',     startWindow: null,          included: 'two-light setup' },
+    'power-90':         { name: 'The Power 90',     group: 'creators',  price: 550,  studio: 'studio1', duration: '90min',  dayRule: 'any',     startWindow: null,          included: 'two-light setup; 4 people included, max 6' },
     'early-call':       { name: 'The Early Call',    group: 'creators',  price: 595,  studio: 'studio1', duration: '2hrs',   dayRule: 'mon-thu', startWindow: [8, 13],       included: 'lighting' },
     'student-rate':     { name: 'Student Rate',      group: 'creators',  price: 495,  studio: 'studio1', duration: '2hrs',   dayRule: 'mon-thu', startWindow: [8, 13],       included: 'lighting; max 2 people; card checked on arrival' },
     'creator-session':  { name: 'Creator Session',   group: 'creators',  price: 1150, studio: 'studio1', duration: '3hrs',   dayRule: 'any',     startWindow: null,          included: 'mic, sunset lamp, snoot' },
@@ -4244,6 +4313,12 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
         else chips += '<span class="pkg-chip">Any day</span>';
         if (p.startWindow) chips += `<span class="pkg-chip rule">${String(p.startWindow[0]).padStart(2,'0')}:00–${String(p.startWindow[1]).padStart(2,'0')}:00</span>`;
         if (id === 'student-rate') chips += '<span class="pkg-chip rule">Max 2 people</span>';
+        else {
+          const r = peopleRule(id, p);
+          if (r) chips += `<span class="pkg-chip rule">${r.included === r.cap
+            ? 'Max ' + r.cap + ' people'
+            : r.included + ' people, max ' + r.cap}</span>`;
+        }
       }
 
       card.innerHTML = `<div class="nm">${p.name}</div><div class="pr">R${p.price.toLocaleString('en-ZA')}</div><div class="ds">${desc}</div><div class="pkg-chips">${chips}</div>`;
@@ -4369,6 +4444,15 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       }
     }
 
+    // Festive closure
+    const closedPkg = closedPeriod(dateVal);
+    if (closedPkg) {
+      alert(closedMessage(closedPkg));
+      document.getElementById('pkg-date').value = '';
+      BM.date = '';
+      return;
+    }
+
     // Weekend cutoff
     if (isWeekendCutoff(dateVal)) {
       alert('Weekend bookings close on Friday at 4:00 PM. Please contact us directly.');
@@ -4483,6 +4567,16 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   function onDateChange() {
     const dateVal = document.getElementById('bm-date').value;
     const warn = document.getElementById('bm-weekend-cutoff-warning');
+    const closed = closedPeriod(dateVal);
+    if (closed) {
+      warn.textContent = closedMessage(closed);
+      warn.style.display = 'block';
+      document.getElementById('bm-date').value = '';
+      BM.date = '';
+      updateSidebar();
+      return;
+    }
+    warn.textContent = WEEKEND_CUTOFF_MSG;
     if (isWeekendCutoff(dateVal)) {
       warn.style.display = 'block';
       document.getElementById('bm-date').value = '';
@@ -4840,6 +4934,18 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       surchargeRow.style.display = '';
     } else {
       surchargeRow.style.display = 'none';
+    }
+
+    // People allowed
+    const peopleRow = document.getElementById('sb-people-row');
+    const pr = summaryPeopleRule();
+    if (pr) {
+      document.getElementById('sb-people').textContent = pr.included === pr.cap
+        ? 'Up to ' + pr.cap
+        : pr.included + ' included, max ' + pr.cap;
+      peopleRow.style.display = '';
+    } else {
+      peopleRow.style.display = 'none';
     }
 
     // Discount code row

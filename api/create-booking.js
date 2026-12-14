@@ -48,6 +48,19 @@ const AFTER_HOURS   = 17;    // 17:00 — after this triggers after-hours surcha
 // Duration → decimal hours
 const DURATION_HOURS = { '1hr': 1, '90min': 1.5, '2hrs': 2, '3hrs': 3, '4hrs': 4, halfday: 5, fullday: 10 };
 
+// Studio closed — no bookings taken on these dates, whatever the package.
+// Festive closure 2026/27, set by Elad on 14 December. Ranges are inclusive.
+// The same list is in index.html; change both together.
+const STUDIO_CLOSED = [
+  { from: '2026-12-23', to: '2026-12-27', label: 'Christmas' },
+  { from: '2026-12-31', to: '2027-01-04', label: 'New Year' },
+];
+
+function closedPeriod(date) {
+  if (!date) return null;
+  return STUDIO_CLOSED.find(p => date >= p.from && date <= p.to) || null;
+}
+
 // SA public holidays (extend yearly)
 const SA_PUBLIC_HOLIDAYS = new Set([
   '2025-01-01','2025-03-21','2025-04-18','2025-04-21','2025-04-28',
@@ -394,6 +407,13 @@ export default async function handler(req, res) {
     const today = new Date().toISOString().split('T')[0];
     if (date < today) {
       return res.status(400).json({ error: 'Cannot book a past date.' });
+    }
+    const closed = closedPeriod(date);
+    if (closed) {
+      return res.status(403).json({
+        error: `The studio is closed for ${closed.label}, from ${closed.from} to ${closed.to}. Please pick a date outside that period.`,
+        studioClosed: true,
+      });
     }
     if (isWeekendCutoff(date)) {
       return res.status(403).json({ error: 'Weekend bookings close on Friday at 4:00 PM. Please contact us directly to arrange a weekend session.', weekendCutoff: true });
