@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex, nofollow">
+<title>SHOOT. Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,500;0,700;0,900;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--lime:#c6ff00;--black:#000;--g900:#0a0a0a;--g850:#101010;--g800:#161616;--g700:#1f1f1f;
+  --mid:#8a8a8a;--dim:#555;--border:rgba(255,255,255,.13);--font:'Montserrat',sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--black);color:#fff;font-family:var(--font);
+  font-weight:500;-webkit-font-smoothing:antialiased}
+a{color:var(--lime);text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}
+
+/* Nav */
+.nav{position:sticky;top:0;z-index:40;background:rgba(6,6,6,.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);padding:0 24px}
+.nav-in{display:flex;align-items:center;gap:20px;height:56px;max-width:1100px;margin:0 auto}
+.brand{font-size:19px;font-weight:900;font-style:italic;letter-spacing:-.6px}
+.brand span{color:var(--lime)}
+.nav-sp{flex:1}
+.nav-link{font-size:10px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--mid)}
+.nav-link:hover{color:#fff}
+.nav-cta{font-size:10px;font-weight:900;letter-spacing:2px;text-transform:uppercase;
+  background:var(--lime);color:#000;padding:10px 18px;border-radius:10px}
+.nav-user{font-size:10px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--mid);display:none}
+@media(max-width:680px){.nav-link,.nav-user{display:none}}
+
+/* Layout */
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 60px}
+.cols{display:grid;gap:20px}
+@media(min-width:800px){.cols{grid-template-columns:360px 1fr}}
+
+/* Gate */
+#gate{max-width:380px;margin:80px auto;text-align:center}
+#gate .logo{font-size:50px;font-weight:900;font-style:italic;letter-spacing:-2.4px;margin-bottom:6px}
+#gate .logo span{color:var(--lime)}
+#gate .sub{font-size:12.5px;color:var(--mid);margin-bottom:28px;line-height:1.55}
+#gate label{display:block;text-align:left;font-size:11px;font-weight:900;letter-spacing:1.6px;
+  text-transform:uppercase;color:var(--mid);margin:16px 0 7px}
+#gate input{width:100%;background:var(--g800);border:1px solid var(--border);border-radius:10px;
+  padding:13px 14px;color:#fff;font-size:16px;font-weight:500;font-family:inherit}
+#gate input:focus{outline:none;border-color:var(--lime)}
+.btn{display:block;width:100%;background:var(--lime);color:#000;border-radius:12px;
+  padding:15px;font-size:11.5px;font-weight:900;letter-spacing:2px;text-transform:uppercase;
+  text-align:center;margin-top:18px}
+.btn--ghost{background:none;border:1.5px solid var(--border);color:#fff}
+#gate .msg{font-size:12px;color:var(--mid);margin-top:16px;min-height:20px}
+#gate .msg.err{color:#ff4d4d}
+
+/* App hidden until auth */
+#app{display:none}
+
+/* Card */
+.member-card{background:var(--g850);border:1px solid var(--border);border-radius:16px;
+  padding:24px;position:relative;overflow:hidden}
+.member-card .tier{font-size:9px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;
+  padding:5px 10px;border-radius:99px;background:var(--lime);color:#000;float:right}
+.member-card .tier--std{background:var(--g700);color:var(--mid)}
+.member-card .lab{font-size:8px;font-weight:900;letter-spacing:2.4px;text-transform:uppercase;
+  color:rgba(255,255,255,.35);margin-bottom:12px}
+.member-card .num{font-size:11px;font-weight:700;color:rgba(255,255,255,.45);margin-top:3px}
+.member-card .name{font-size:28px;font-weight:900;font-style:italic;letter-spacing:-1.2px;
+  line-height:1.1;margin:14px 0 6px}
+.member-card .since{font-size:9px;font-weight:900;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(255,255,255,.35)}
+.member-card .since b{color:rgba(255,255,255,.65);font-weight:900}
+.member-card .shoot-logo{font-size:60px;font-weight:900;font-style:italic;letter-spacing:-3px;
+  color:var(--lime);opacity:.18;margin-top:14px;line-height:.9}
+.card-btns{display:flex;gap:10px;margin-top:16px}
+.card-btns button{flex:1;background:var(--g800);border:1.5px solid var(--border);color:#fff;
+  border-radius:10px;padding:11px;font-size:10px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase}
+
+/* Blocks */
+.block{background:var(--g850);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px}
+.block-h{font-size:10px;font-weight:900;letter-spacing:2px;text-transform:uppercase;
+  color:var(--mid);margin-bottom:14px}
+.credit-big{font-size:52px;font-weight:900;font-style:italic;letter-spacing:-2.5px;line-height:1}
+.credit-label{font-size:13px;color:var(--mid);margin-top:4px}
+.bar{height:8px;border-radius:99px;background:var(--g700);overflow:hidden;margin-top:14px}
+.bar-fill{height:100%;border-radius:99px;background:var(--lime)}
+.credit-note{font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.5}
+
+/* Special */
+.special{background:var(--g850);border:1px solid var(--border);border-radius:14px;padding:22px;
+  margin-bottom:14px;position:relative;overflow:hidden}
+.special .month{font-size:9px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;
+  padding:4px 9px;border-radius:99px;background:var(--lime);color:#000;display:inline-block;margin-bottom:12px}
+.special .title{font-size:28px;font-weight:900;font-style:italic;letter-spacing:-1.2px;line-height:1.15}
+.special .desc{font-size:13px;color:rgba(255,255,255,.55);margin-top:10px;line-height:1.6}
+.special .use-btn{display:inline-block;background:#fff;color:#000;border-radius:10px;padding:12px 24px;
+  font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase;margin-top:16px;cursor:pointer}
+.special .use-btn:disabled{opacity:.4}
+.special .meta{font-size:11px;color:var(--dim);margin-top:10px}
+
+/* Rates */
+.rate-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;
+  border-bottom:1px solid var(--border);font-size:13.5px}
+.rate-row:last-child{border-bottom:none}
+.rate-val{font-weight:900;font-size:15px;color:var(--lime)}
+.rate-val--same{font-size:10px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:var(--lime)}
+.rate-val--none{color:var(--dim)}
+.rate-note{font-size:11.5px;color:var(--dim);margin-top:12px;line-height:1.6}
+
+/* Savings */
+.saved-big{font-size:48px;font-weight:900;font-style:italic;letter-spacing:-2px;color:var(--lime);line-height:1}
+.saved-of{font-size:13px;color:var(--mid);margin-top:4px}
+.saved-reset{font-size:11.5px;color:var(--dim);margin-top:10px}
+
+/* CTA */
+.cta{display:block;background:var(--lime);color:#000;border-radius:14px;padding:18px;
+  font-size:18px;font-weight:900;font-style:italic;letter-spacing:-.4px;text-align:center;
+  margin:20px 0;text-decoration:none}
+
+/* News */
+.news-item{background:var(--g850);border:1px solid var(--border);border-radius:14px;
+  padding:20px;margin-bottom:12px}
+.news-date{font-size:9px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;
+  color:var(--lime);margin-bottom:8px}
+.news-title{font-size:20px;font-weight:900;font-style:italic;letter-spacing:-.6px;line-height:1.2;margin-bottom:8px}
+.news-body{font-size:13px;color:rgba(255,255,255,.55);line-height:1.65}
+@media(min-width:800px){.news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .news-grid .news-item{margin-bottom:0}}
+
+/* Bookings */
+.book-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;
+  border-bottom:1px solid var(--border)}
+.book-row:last-child{border-bottom:none}
+.book-main{min-width:0}
+.book-title{font-size:14px;font-weight:700}
+.book-sub{font-size:11px;color:var(--mid);margin-top:3px}
+.book-right{text-align:right;flex-shrink:0;padding-left:16px}
+.book-paid{font-size:14px;font-weight:900}
+.book-saved{font-size:11px;font-weight:700;color:var(--lime);margin-top:2px}
+
+/* Sign out link */
+.sign-out{display:block;text-align:center;font-size:11px;color:var(--dim);margin-top:40px;
+  letter-spacing:1px;text-transform:uppercase}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="nav-in">
+  <a href="/" class="brand">SHOOT<span>.</span></a>
+  <a href="#" class="nav-link" id="navClub" style="color:var(--lime)">My Club</a>
+  <div class="nav-sp"></div>
+  <span class="nav-user" id="navUser"></span>
+  <a href="/" class="nav-cta">Book a studio</a>
+</div></nav>
+
+<!-- Gate: sign in with member code + email -->
+<div id="gate">
+  <div class="logo">SHOOT<span>.</span></div>
+  <p class="sub">Sign in to your SHOOT. Club account</p>
+  <label for="g-code">Member code</label>
+  <input id="g-code" type="text" placeholder="e.g. AB3XYZ" autocomplete="off" maxlength="6"
+    style="text-align:center;letter-spacing:3px;text-transform:uppercase;font-weight:900">
+  <label for="g-email">Email address</label>
+  <input id="g-email" type="email" placeholder="you@example.com" autocomplete="email">
+  <button class="btn" id="g-go">Sign in</button>
+  <div class="msg" id="g-msg"></div>
+  <a href="/membership.html" class="btn btn--ghost" style="margin-top:14px">Not a member yet? Join now</a>
+</div>
+
+<!-- App: member portal -->
+<div id="app">
+  <div class="wrap">
+
+    <!-- Desktop: 2-column top (card + special) -->
+    <div class="cols" style="margin-bottom:20px">
+      <div>
+        <!-- Card -->
+        <div class="member-card" id="card"></div>
+        <div class="card-btns">
+          <button id="saveBtn">Save image</button>
+        </div>
+      </div>
+
+      <!-- This month's special -->
+      <div class="special" id="specialBlock" style="display:none"></div>
+    </div>
+
+    <!-- Desktop: 3-column mid (credit, rates, savings) -->
+    <div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-bottom:20px">
+      <div class="block" id="creditBlock" style="display:none"></div>
+      <div class="block" id="ratesBlock"></div>
+      <div class="block" id="savingsBlock"></div>
+    </div>
+
+    <!-- Book CTA -->
+    <a href="/" class="cta">Book a studio &rarr;</a>
+
+    <!-- News -->
+    <div style="margin-top:28px">
+      <div class="block-h">From the studio</div>
+      <div class="news-grid" id="newsBlock"></div>
+    </div>
+
+    <!-- Recent bookings -->
+    <div style="margin-top:28px" id="recentWrap" style="display:none">
+      <div class="block-h">Recent</div>
+      <div class="block" id="recentBlock"></div>
+    </div>
+
+    <a href="#" class="sign-out" id="signOutLink">Sign out</a>
+  </div>
+</div>
+
+<script>
+(function() {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const rands = v => 'R' + Number(v || 0).toLocaleString('en-ZA', { maximumFractionDigits: 0 });
+  const fmtDate = d => {
+    if (!d) return '\u2014';
+    return new Date(d).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+  const fmtShort = d => {
+    if (!d) return '';
+    return new Date(d).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' }).toUpperCase();
+  };
+  const pct = (a, b) => b ? Math.min(100, Math.round((a / b) * 100)) : 0;
+
+  // Restore session
+  let session = null;
+  try { session = JSON.parse(sessionStorage.getItem('shoot_club')); } catch {}
+
+  if (session?.code && session?.email) {
+    loadPortal(session.code, session.email);
+  }
+
+  // Gate
+  $('#g-go').addEventListener('click', () => {
+    const code = ($('#g-code').value || '').trim().toUpperCase();
+    const email = ($('#g-email').value || '').trim().toLowerCase();
+    if (!code || code.length < 4) return showMsg('Enter your 6-character member code.', true);
+    if (!email || !email.includes('@')) return showMsg('Enter your email address.', true);
+    showMsg('Checking\u2026');
+    loadPortal(code, email);
+  });
+
+  // Enter key
+  $('#g-email').addEventListener('keydown', e => { if (e.key === 'Enter') $('#g-go').click(); });
+  $('#g-code').addEventListener('keydown', e => { if (e.key === 'Enter') $('#g-email').focus(); });
+
+  function showMsg(text, err) {
+    const el = $('#g-msg');
+    el.textContent = text;
+    el.classList.toggle('err', !!err);
+  }
+
+  async function loadPortal(code, email) {
+    try {
+      const r = await fetch(`/api/admin/my-club?code=${encodeURIComponent(code)}&email=${encodeURIComponent(email)}`);
+      const data = await r.json();
+      if (!r.ok || data.error) {
+        showMsg(data.error || 'Could not sign in.', true);
+        return;
+      }
+      sessionStorage.setItem('shoot_club', JSON.stringify({ code, email }));
+      render(data);
+    } catch (e) {
+      showMsg('Could not connect. Try again.', true);
+    }
+  }
+
+  function render(data) {
+    const m = data.member;
+    const rates = data.rates;
+
+    // Hide gate, show app
+    $('#gate').style.display = 'none';
+    $('#app').style.display = 'block';
+
+    // Nav user
+    const navUser = $('#navUser');
+    navUser.style.display = '';
+    navUser.textContent = `${m.firstName} ${m.lastName} \u00b7 N\u00b0 ${m.id.replace('SC-', '')} / 25`;
+
+    // Card
+    const isFounding = m.tier === 'founding';
+    const memberNum = m.id.replace('SC-', '');
+    const sinceDate = m.purchaseDate
+      ? new Date(m.purchaseDate).toLocaleDateString('en-ZA', { month: '2-digit', year: '2-digit' })
+      : '\u2014';
+
+    $('#card').innerHTML = `
+      <span class="tier ${isFounding ? '' : 'tier--std'}">${isFounding ? 'Founding member' : 'Club member'}</span>
+      <div class="lab">Photographic studios</div>
+      ${isFounding ? `<div class="num">N\u00b0 ${memberNum} / 25</div>` : ''}
+      <div class="name">${esc(m.firstName)} ${esc(m.lastName)}</div>
+      <div class="since">Member since<br><b>${sinceDate}</b></div>
+      <div class="shoot-logo">SHOOT.</div>
+    `;
+
+    // Save image button
+    $('#saveBtn').addEventListener('click', () => {
+      window.open('/api/admin/generate-card?memberId=' + encodeURIComponent(m.id), '_blank');
+    });
+
+    // Joining credit
+    const creditTotal = m.joiningCreditTotal || 0;
+    const creditUsed = m.joiningCreditUsed || 0;
+    const creditLeft = Math.max(0, creditTotal - creditUsed);
+    if (creditTotal > 0 && creditLeft > 0) {
+      const creditPct = pct(creditUsed, creditTotal);
+      const expDate = m.joiningCreditExpires ? fmtDate(m.joiningCreditExpires) : '\u2014';
+      $('#creditBlock').style.display = '';
+      $('#creditBlock').innerHTML = `
+        <div class="block-h">Your joining credit</div>
+        <div class="credit-big">${creditLeft} of ${creditTotal}</div>
+        <div class="credit-label">90-minute sessions</div>
+        <div class="bar"><div class="bar-fill" style="width:${creditPct}%"></div></div>
+        <div class="credit-note">The Curve \u00b7 Mon\u2013Thu, 08:00\u201313:00 \u00b7 expires ${expDate}</div>
+      `;
+    }
+
+    // Rates
+    $('#ratesBlock').innerHTML = `
+      <div class="block-h">Your rates</div>
+      <div class="rate-row"><span>Mon\u2013Thu, 08:00\u201313:00</span><span class="rate-val">${rates.offPeak}%</span></div>
+      <div class="rate-row"><span>Any other time, weekends included</span><span class="rate-val">${rates.weekday}%</span></div>
+      <div class="rate-row"><span>Studio assistance \u2014 R250/hr</span><span class="rate-val--same">Same rate</span></div>
+      <div class="rate-row"><span>Off-hours surcharge</span><span class="rate-val--none">\u2014</span></div>
+      ${isFounding ? '<div class="rate-note">Founding member \u2014 5% above the standard club rate, permanently.</div>' : ''}
+    `;
+
+    // Savings
+    const saved = m.totalSavedCents || 0;
+    const capVal = m.savingsCapCents || 250000;
+    const savedPct = pct(saved, capVal);
+    $('#savingsBlock').innerHTML = `
+      <div class="block-h">Saved this year</div>
+      <div class="saved-big">${rands(saved / 100)}</div>
+      <div class="saved-of">of ${rands(capVal / 100)}</div>
+      <div class="bar" style="margin-top:14px"><div class="bar-fill" style="width:${savedPct}%;${saved >= capVal ? 'background:#ffb020' : ''}"></div></div>
+      <div class="saved-reset">Resets 1 January</div>
+    `;
+
+    // Special
+    if (data.special) {
+      const sp = data.special;
+      const monthName = new Date().toLocaleDateString('en-ZA', { month: 'long' }).toUpperCase();
+      const left = sp.maxUses ? Math.max(0, sp.maxUses - sp.used) : null;
+      const ends = sp.endsAt ? fmtDate(sp.endsAt) : null;
+      $('#specialBlock').style.display = '';
+      $('#specialBlock').innerHTML = `
+        <span class="month">${monthName}</span>
+        <div class="title">${esc(sp.title)}</div>
+        <div class="desc">${esc(sp.description)}</div>
+        <button class="use-btn" id="useSpecial" ${sp.memberUsed ? 'disabled' : ''}>${sp.memberUsed ? 'Already used' : 'Use this special'}</button>
+        <div class="meta">${left !== null ? left + ' of ' + sp.maxUses + ' left' : ''}${ends ? ' \u00b7 ends ' + ends : ''}</div>
+      `;
+    }
+
+    // News
+    if (data.news && data.news.length) {
+      $('#newsBlock').innerHTML = data.news.map(n => `
+        <div class="news-item">
+          <div class="news-date">${fmtShort(n.publishedAt)}</div>
+          <div class="news-title">${esc(n.title)}</div>
+          <div class="news-body">${esc(n.body).replace(/\n/g, '<br>')}</div>
+        </div>
+      `).join('');
+    } else {
+      $('#newsBlock').innerHTML = '<div style="color:var(--mid);font-size:13px">No news yet.</div>';
+    }
+
+    // Recent savings (from savings history)
+    if (data.savings && data.savings.length) {
+      $('#recentWrap').style.display = '';
+      $('#recentBlock').innerHTML = data.savings.map(s => `
+        <div class="book-row">
+          <div class="book-main">
+            <div class="book-sub">${fmtDate(s.createdAt)}</div>
+          </div>
+          <div class="book-right">
+            <div class="book-saved">${rands(s.savedCents / 100)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Sign out
+    $('#signOutLink').addEventListener('click', e => {
+      e.preventDefault();
+      sessionStorage.removeItem('shoot_club');
+      location.reload();
+    });
+  }
+})();
+</script>
+</body>
+</html>

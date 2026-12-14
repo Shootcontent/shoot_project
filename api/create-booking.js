@@ -15,7 +15,7 @@ import { kv } from './_kv.js';
 import { getCoupon } from './_coupon.js';
 import { icsAttachment } from './_ics.js';
 import { isWeekendCutoff } from './_weekend-cutoff.js';
-import { getMemberByCode, getRemainingCap } from './_member.js';
+import { getMemberByCode, getRemainingCap, isCreditEligible, hasJoiningCredit, useJoiningCredit } from './_member.js';
 import { calcMemberDiscount } from './_member-discount.js';
 import { getPackage, isBookable, isPrepaid } from './_packages.js';
 
@@ -190,17 +190,23 @@ async function calcServerAmount(body) {
     cameraTotal += LENS_PRICES[lensChoice][rentalDuration] || 0;
   }
 
-  // --- Member perk: free add-on
+  // --- Member perk: free add-on + joining credit
   const bookingEmail = (body.email || '').toLowerCase().trim();
   const normalMemberCode = (memberCode || '').toUpperCase().trim();
   let validMember = null;
   let freeAddonAmt = 0;
+  let joiningCreditUsed = false;
 
   if (normalMemberCode) {
     const member = await getMemberByCode(normalMemberCode);
     if (member && member.email === bookingEmail && member.status === 'active' &&
         (!member.expiresAt || new Date(member.expiresAt) > new Date())) {
       validMember = member;
+
+      // Joining credit: free 90min session on The Curve / Studio One, Mon–Thu 08:00–13:00
+      if (isCreditEligible({ studios, date, time, duration }) && hasJoiningCredit(member)) {
+        joiningCreditUsed = true;
+      }
       if (addons && addons.length > 0) {
         const addonPrices = addons.map(a => {
           if (a === 'studio-assist') return 250 * (DURATION_HOURS[duration] || 0);
@@ -217,6 +223,11 @@ async function calcServerAmount(body) {
   // --- Surcharge
   const surchargeHours = time ? getSurchargeHours(date, time, duration, extraHours) : 0;
   const surchargeTotal = Math.round(surchargeHours * SURCHARGE_RATE);
+
+  // Joining credit → entire studio booking is free (addons/equipment still charged)
+  if (joiningCreditUsed) {
+    return addonTotal + cameraTotal + photoTotal;
+  }
 
   const discountable = studioTotal + extraTotal + addonTotal + cameraTotal;
   const subtotal = discountable + photoTotal + surchargeTotal;
@@ -390,9 +401,6 @@ export default async function handler(req, res) {
   }
 
   // ── 1. Input validation ──────────────────────────────────────────────────
-  if (!token || typeof token !== 'string') {
-    return res.status(400).json({ error: 'Payment token is required.' });
-  }
   if (!firstName?.trim() || !lastName?.trim()) {
     return res.status(400).json({ error: 'First and last name are required.' });
   }
@@ -445,19 +453,31 @@ export default async function handler(req, res) {
   }
   const amountInCents = serverAmountRands * 100;
 
+  // Detect joining credit (need member lookup for the main handler too)
+  let creditMember = null;
+  let isJoiningCredit = false;
+  const normalMemberCode = (body.memberCode || '').toUpperCase().trim();
+  if (normalMemberCode && amountInCents === 0) {
+    // calcServerAmount returned 0, check if that was due to joining credit
+    creditMember = await getMemberByCode(normalMemberCode);
+    if (creditMember && creditMember.email === email.toLowerCase().trim() &&
+        creditMember.status === 'active' &&
+        isCreditEligible({ studios, date, time, duration }) &&
+        hasJoiningCredit(creditMember)) {
+      isJoiningCredit = true;
+    }
+  }
+
   const bookingId    = genBookingId();
   const reservedKeys = [];
 
   try {
     // ── 3. Atomically reserve all time slots ────────────────────────────────
-    // Key format: booking:slot:{studio}:{date}:{HH}:{MM}
-    // SET ... NX EX 900 → succeeds only if key doesn't exist (atomic)
     for (const studio of studios) {
       const slotKey = `booking:slot:${studio}:${date}:${time}`;
       const result  = await kv('SET', slotKey, `pending:${bookingId}`, 'NX', 'EX', '900');
 
       if (result !== 'OK') {
-        // Slot already taken — release any keys we already reserved
         for (const k of reservedKeys) {
           await kv('DEL', k).catch(() => {});
         }
@@ -470,32 +490,39 @@ export default async function handler(req, res) {
       reservedKeys.push(slotKey);
     }
 
-    // ── 4. Charge via Yoco ───────────────────────────────────────────────────
-    const chargeRes = await fetch(YOCO_CHARGE_URL, {
-      method:  'POST',
-      headers: {
-        'X-Auth-Secret-Key': process.env.YOCO_SECRET_KEY,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ token, amountInCents, currency: 'ZAR' }),
-    });
-
-    const charge = await chargeRes.json();
-
-    if (charge.status !== 'successful') {
-      // Payment failed — release slot reservations
-      for (const k of reservedKeys) {
-        await kv('DEL', k).catch(() => {});
+    // ── 4. Charge via Yoco (skip if amount is zero — joining credit or full discount) ──
+    let charge = null;
+    if (amountInCents > 0) {
+      if (!token || typeof token !== 'string') {
+        for (const k of reservedKeys) await kv('DEL', k).catch(() => {});
+        return res.status(400).json({ error: 'Payment token is required.' });
       }
-      const msg = charge.displayMessage
-        || charge.errorMessage
-        || 'Payment was declined. Please check your card details and try again.';
-      console.error('[create-booking] Yoco charge failed:', charge.errorCode, charge.errorType);
-      return res.status(402).json({
-        error:         msg,
-        paymentFailed: true,
-        errorCode:     charge.errorCode,
+
+      const chargeRes = await fetch(YOCO_CHARGE_URL, {
+        method:  'POST',
+        headers: {
+          'X-Auth-Secret-Key': process.env.YOCO_SECRET_KEY,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ token, amountInCents, currency: 'ZAR' }),
       });
+
+      charge = await chargeRes.json();
+
+      if (charge.status !== 'successful') {
+        for (const k of reservedKeys) {
+          await kv('DEL', k).catch(() => {});
+        }
+        const msg = charge.displayMessage
+          || charge.errorMessage
+          || 'Payment was declined. Please check your card details and try again.';
+        console.error('[create-booking] Yoco charge failed:', charge.errorCode, charge.errorType);
+        return res.status(402).json({
+          error:         msg,
+          paymentFailed: true,
+          errorCode:     charge.errorCode,
+        });
+      }
     }
 
     // ── 5. Confirm booking ───────────────────────────────────────────────────
@@ -516,10 +543,12 @@ export default async function handler(req, res) {
       rentalDuration: body.rentalDuration || null,
       lensChoice:     body.lensChoice  || null,
       discountCode:   (body.discountCode || '').toUpperCase().trim() || null,
+      memberCode:     normalMemberCode || null,
       amountPaid:     amountInCents,
-      transactionId:  charge.id,
-      paymentStatus:  'paid',
+      transactionId:  charge?.id || null,
+      paymentStatus:  amountInCents === 0 ? 'paid_full_discount' : 'paid',
       bookingStatus:  'confirmed',
+      joiningCredit:  isJoiningCredit,
       createdAt:      new Date().toISOString(),
     };
 
@@ -531,7 +560,13 @@ export default async function handler(req, res) {
       await kv('SET', k, bookingId);
     }
 
-    // ── 6. Send confirmation emails (non-blocking) ───────────────────────────
+    // ── 6. Use joining credit if applicable ───────────────────────────────────
+    if (isJoiningCredit && creditMember) {
+      useJoiningCredit(creditMember.memberId).catch(e =>
+        console.error('[create-booking] useJoiningCredit:', e));
+    }
+
+    // ── 7. Send confirmation emails (non-blocking) ───────────────────────────
     sendEmails(booking).catch(e => console.error('[create-booking] sendEmails:', e));
 
     // Redeem discount code if applied
@@ -546,14 +581,16 @@ export default async function handler(req, res) {
     return res.status(200).json({
       success:       true,
       bookingId,
-      transactionId: charge.id,
+      transactionId: charge?.id || null,
       amountPaid:    amountInCents,
-      message:       'Booking confirmed and payment received.',
+      joiningCredit: isJoiningCredit,
+      message:       isJoiningCredit
+        ? 'Booking confirmed — joining credit used.'
+        : (amountInCents === 0 ? 'Booking confirmed.' : 'Booking confirmed and payment received.'),
     });
 
   } catch (err) {
     console.error('[create-booking] unexpected error:', err);
-    // Release any reserved slots on unexpected error
     for (const k of reservedKeys) {
       await kv('DEL', k).catch(() => {});
     }

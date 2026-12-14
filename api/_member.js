@@ -35,13 +35,16 @@ function mapRow(row) {
     memberCode:      row.member_code || '',
     purchaseDate:    row.purchase_date || '',
     expiresAt:       row.expires_at || '',
-    renewedAt:       row.renewed_at || '',
-    totalSavedCents: row.total_saved_cents || 0,
-    savingsCapCents: row.savings_cap_cents || SAVINGS_CAP_CENTS,
-    pricePaidCents:  row.price_paid_cents || 0,
-    yocoCheckoutId:  row.yoco_checkout_id || '',
-    createdAt:       row.created_at || '',
-    note:            row.note || '',
+    renewedAt:              row.renewed_at || '',
+    totalSavedCents:        row.total_saved_cents || 0,
+    savingsCapCents:        row.savings_cap_cents || SAVINGS_CAP_CENTS,
+    pricePaidCents:         row.price_paid_cents || 0,
+    yocoCheckoutId:         row.yoco_checkout_id || '',
+    createdAt:              row.created_at || '',
+    note:                   row.note || '',
+    joiningCreditTotal:     row.joining_credit_total ?? 2,
+    joiningCreditUsed:      row.joining_credit_used ?? 0,
+    joiningCreditExpires:   row.joining_credit_expires || '',
   };
 }
 
@@ -84,24 +87,28 @@ export async function createMember({ email, firstName, lastName, phone, pricePai
 
   const now = new Date().toISOString();
   const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+  const creditExpires = expiresAt; // joining credit expires with membership
 
   const { data: row, error } = await supabase.from('members').insert({
-    id:                memberId,
-    email:             normEmail,
-    first_name:        firstName.trim(),
-    last_name:         lastName.trim(),
-    phone:             (phone || '').trim(),
-    status:            'active',
+    id:                       memberId,
+    email:                    normEmail,
+    first_name:               firstName.trim(),
+    last_name:                lastName.trim(),
+    phone:                    (phone || '').trim(),
+    status:                   'active',
     tier,
-    member_code:       memberCode,
-    purchase_date:     now,
-    expires_at:        expiresAt,
-    total_saved_cents: 0,
-    savings_cap_cents: SAVINGS_CAP_CENTS,
-    price_paid_cents:  pricePaidCents || MEMBERSHIP_PRICE,
-    yoco_checkout_id:  yocoCheckoutId,
+    member_code:              memberCode,
+    purchase_date:            now,
+    expires_at:               expiresAt,
+    total_saved_cents:        0,
+    savings_cap_cents:        SAVINGS_CAP_CENTS,
+    price_paid_cents:         pricePaidCents || MEMBERSHIP_PRICE,
+    yoco_checkout_id:         yocoCheckoutId,
+    joining_credit_total:     2,
+    joining_credit_used:      0,
+    joining_credit_expires:   creditExpires,
     note,
-    created_at:        now,
+    created_at:               now,
   }).select().single();
 
   if (error) throw new Error(`Failed to create member: ${error.message}`);
@@ -200,6 +207,45 @@ export async function recordSaving(memberId, bookingId, savedCents) {
       .update({ total_saved_cents: m.totalSavedCents + savedCents })
       .eq('id', memberId);
   }
+}
+
+/**
+ * Check if a booking qualifies for joining credit.
+ * Requirements: The Curve or Studio One, Mon–Thu 08:00–13:00, 90 min.
+ */
+export function isCreditEligible({ studios, date, time, duration }) {
+  if (duration !== '90min') return false;
+  const validStudios = studios.filter(s => s === 'curve' || s === 'studio1');
+  if (validStudios.length === 0) return false;
+  if (!date || !time) return false;
+  const d = new Date(date + 'T00:00:00');
+  const dow = d.getDay();
+  if (dow < 1 || dow > 4) return false; // Mon–Thu only
+  const [hh, mm] = time.split(':').map(Number);
+  const startHour = hh + mm / 60;
+  return startHour >= 8 && startHour < 13;
+}
+
+/**
+ * Check if a member has remaining joining credit (not expired, not fully used).
+ */
+export function hasJoiningCredit(member) {
+  if (!member) return false;
+  const total = member.joiningCreditTotal ?? 2;
+  const used = member.joiningCreditUsed ?? 0;
+  if (used >= total) return false;
+  if (member.joiningCreditExpires && new Date(member.joiningCreditExpires) < new Date()) return false;
+  return true;
+}
+
+/** Use one joining credit. Increments joining_credit_used. */
+export async function useJoiningCredit(memberId) {
+  const m = await getMember(memberId);
+  if (!m) throw new Error('Member not found');
+  const { error } = await supabase.from('members')
+    .update({ joining_credit_used: (m.joiningCreditUsed || 0) + 1 })
+    .eq('id', memberId);
+  if (error) throw new Error(`Failed to use joining credit: ${error.message}`);
 }
 
 /** Get remaining savings cap in cents */

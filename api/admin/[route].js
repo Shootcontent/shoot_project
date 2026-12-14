@@ -46,6 +46,7 @@ import staffSlots     from './_staff-slots.js';
 import todayBookings  from './_today-bookings.js';
 import generateCard   from './_generate-card.js';
 import { authConfig, authStaffList, authChallenge, authVerify, authRegisterBegin, authRegisterFinish, authPinLogin } from './_auth.js';
+import myClub         from './_my-club.js';
 
 const ROUTES = {
   'analytics-sync':   analyticsSync,
@@ -77,6 +78,7 @@ const ROUTES = {
   'staff-slots':          staffSlots,
   'today-bookings':       todayBookings,
   'generate-card':        generateCard,
+  'my-club':              myClub,
 };
 
 export default function handler(req, res) {
