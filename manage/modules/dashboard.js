@@ -20,6 +20,8 @@
 import { app, can } from '../app.js';
 import { $, $$, esc, toast, rands } from '../ui.js';
 
+const pub = () => app.sb.schema('public');
+
 /* Each period carries the comparison it should be read against. */
 const PERIODS = [
   { key:'today',     label:'Today',      vs:'yesterday',  vsLabel:'yesterday' },
@@ -210,5 +212,51 @@ export async function renderDashboard(host) {
   }
 
   await paint();
+
+  // ── SHOOT. Club panel ───────────────────────────────────────────────
+  try {
+    const { data: members } = await pub().from('members').select('*');
+    const all = members || [];
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const active   = all.filter(m => m.status === 'active' && m.expires_at && new Date(m.expires_at) > now);
+    const founding = all.filter(m => m.tier === 'founding');
+    const thisMonth = all.filter(m => m.created_at && new Date(m.created_at) >= monthStart);
+    const totalSaved = all.reduce((s, m) => s + (m.total_saved_cents || 0), 0);
+    const feeRevenue = all.length * 850;
+
+    const clubEl = document.createElement('div');
+    clubEl.innerHTML = `
+      <div class="sect" style="margin-top:28px">SHOOT. Club</div>
+      <div class="dg">
+        <div class="dc">
+          <div class="dc-k">Active members</div>
+          <div class="dc-v">${active.length}</div>
+          <div class="dc-d">${all.length} total issued</div>
+        </div>
+        <div class="dc">
+          <div class="dc-k">Founding taken</div>
+          <div class="dc-v">${founding.length} <span style="font-size:14px;color:var(--mid);font-weight:500">/ 25</span></div>
+          <div class="dc-d">${Math.max(0, 25 - founding.length)} slot${25 - founding.length === 1 ? '' : 's'} left</div>
+        </div>
+        <div class="dc">
+          <div class="dc-k">Joined this month</div>
+          <div class="dc-v">${thisMonth.length}</div>
+          <div class="dc-d">${thisMonth.length ? 'New blood' : 'Nobody yet'}</div>
+        </div>
+        <div class="dc">
+          <div class="dc-k">Savings dispensed</div>
+          <div class="dc-v">${rands(totalSaved / 100)}</div>
+          <div class="dc-d">Total member discounts</div>
+        </div>
+        <div class="dc">
+          <div class="dc-k">Membership revenue</div>
+          <div class="dc-v">${rands(feeRevenue)}</div>
+          <div class="dc-d">${all.length} &times; R850</div>
+        </div>
+      </div>`;
+    host.appendChild(clubEl);
+  } catch (_) { /* silent — club panel is non-critical */ }
+
   return null;
 }

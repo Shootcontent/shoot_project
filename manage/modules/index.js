@@ -26,6 +26,9 @@ import { renderReports } from './reports.js';
 import { renderAccess } from './access.js';
 import { renderStudio } from './studio.js';
 import { renderSettings } from './settings.js';
+import { renderNews } from './news.js';
+import { renderEnquiries } from './enquiries.js';
+import { renderSpecials } from './specials.js';
 
 export const MODULES = [
   // ── RUNNING THE DAY ──────────────────────────────────────────────────
@@ -101,6 +104,28 @@ export const MODULES = [
     blurb:'Who exists, what they can open, and their sign-in', icon:ICON.people,
     minRole:'owner', pinned:false, built:true,
     render: renderAccess,
+  },
+
+  // ── RUNNING THE DAY (continued) ─────────────────────────────────────
+  {
+    id:'enquiries', title:'Enquiries', short:'Enquiries', group:'Running the day',
+    blurb:'Who wrote, who replied, how fast', icon:ICON.funnel,
+    minRole:'manager', pinned:false, built:true,
+    render: renderEnquiries,
+  },
+
+  // ── THE CLUB ───────────────────────────────────────────────────────
+  {
+    id:'news', title:'Studio News', short:'News', group:'The club',
+    blurb:'From the studio \u2014 what members read', icon:ICON.file,
+    minRole:'manager', pinned:false, built:true,
+    render: renderNews,
+  },
+  {
+    id:'specials', title:'Specials', short:'Specials', group:'The club',
+    blurb:'Monthly member offers and redemptions', icon:ICON.tag,
+    minRole:'manager', pinned:false, built:true,
+    render: renderSpecials,
   },
 
   // ── SETTINGS ──────────────────────────────────────────────────────────

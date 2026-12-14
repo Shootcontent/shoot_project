@@ -2052,7 +2052,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
                   <li>Professional lighting setup</li>
                   <li>2× Godox MS200 soft boxes + 2× Godox LED 500</li>
                 </ul>
-                <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.<br>People: 90 minutes or less includes 4, extra people R250 each (max 8). Two hours to half day, up to 8. Full day, up to 12.</p>
+                <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.<br>People: 90 minutes or less includes 4, extra people R250 each (max 8). Two hours to half day, up to 8. Full day, up to 12.<br>Studio assistance available — R250/hr, discounted at your member rate.</p>
               </div>
               <a href="#book" class="sp-book-btn" onclick="openBookingModal('curve');return false;">Book This Space</a>
             </div>
@@ -2097,7 +2097,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
                   <li>Unique architectural backdrop</li>
                   <li>2× Godox MS200 soft boxes + 2× Godox LED 500</li>
                 </ul>
-                <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.<br>People: 90 minutes or less includes 4, extra people R250 each (max 6). Two hours to half day, up to 6. Full day, up to 10.</p>
+                <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.<br>People: 90 minutes or less includes 4, extra people R250 each (max 6). Two hours to half day, up to 6. Full day, up to 10.<br>Studio assistance available — R250/hr, discounted at your member rate.</p>
               </div>
               <a href="#book" class="sp-book-btn" onclick="openBookingModal('studio1');return false;">Book This Space</a>
             </div>
@@ -2142,7 +2142,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
                   <li>Murals &amp; open-sky backdrop</li>
                   <li>Event and production ready</li>
                 </ul>
-                <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.<br>People: 90 minutes or less includes 4, extra people R250 each (max 6). Two hours to half day, up to 6. Full day, up to 10.</p>
+                <p class="sp-note">+R200/hr surcharge on weekends, public holidays &amp; after 17:00.<br>People: 90 minutes or less includes 4, extra people R250 each (max 6). Two hours to half day, up to 6. Full day, up to 10.<br>Studio assistance available — R250/hr, discounted at your member rate.</p>
               </div>
               <a href="#book" class="sp-book-btn" onclick="openBookingModal('pool');return false;">Book This Space</a>
             </div>
@@ -3541,6 +3541,14 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
             </div>
           </div>
 
+          <div style="font-size:13px;font-weight:700;color:#fff;margin:16px 0 12px;">Services</div>
+          <div class="bm-addons-grid">
+            <div class="bm-addon-chip" id="addon-studio-assist" onclick="toggleAddon('studio-assist',250)">
+              <div class="bm-addon-name">Studio Assistant</div>
+              <div class="bm-addon-price" id="assist-price">R250/hr</div>
+            </div>
+          </div>
+
         </div>
 
         <!-- 5. Camera Rental -->
@@ -3883,6 +3891,10 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
         <span class="bm-price-label">Equipment:</span>
         <span class="bm-price-val" id="sb-equipment">R0</span>
       </div>
+      <div class="bm-price-row" id="sb-assist-row" style="display:none;">
+        <span class="bm-price-label">Studio Assistant:</span>
+        <span class="bm-price-val" id="sb-assist">R0</span>
+      </div>
       <div class="bm-price-row" id="sb-camera-row" style="display:none;">
         <span class="bm-price-label">Camera Rental:</span>
         <span class="bm-price-val" id="sb-camera">R0</span>
@@ -4171,7 +4183,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       pool:    { '90min': 850, '2hrs': 1100, '3hrs': 1650, halfday: 2650, fullday: 5300 },
     },
     photoPrices: { basic: 1400, standard: 2500, premium: 10000 },
-    addonPrices: { sunset: 100, snoot: 80, mic: 100 },
+    addonPrices: { sunset: 100, snoot: 80, mic: 100, 'studio-assist': 250 },
     cameraPrices: { rp: { halfday: 400, fullday: 800 }, r6: { halfday: 600, fullday: 1200 } },
     lensPrices:   { '2470': { halfday: 350, fullday: 700 }, '50': { halfday: 250, fullday: 500 } },
 
@@ -4602,6 +4614,13 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       extraRow.classList.remove('visible');
     }
 
+    // Update studio assist price label for selected duration
+    const assistPriceEl = document.getElementById('assist-price');
+    if (assistPriceEl) {
+      const durHours = {'90min':1.5,'2hrs':2,'3hrs':3,'halfday':5,'fullday':10}[BM.duration] || 0;
+      assistPriceEl.textContent = durHours ? 'R' + (250 * durHours) + ' (' + durHours + 'h)' : 'R250/hr';
+    }
+
     // RGB only available for halfday/fullday
     const rgbChip = document.getElementById('addon-rgb');
     if (BM.duration === 'halfday' || BM.duration === 'fullday') {
@@ -4740,8 +4759,17 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
     const photoTotal = BM.photo !== 'none' ? (BM.photoPrices[BM.photo] || 0) : 0;
     let addonTotal = 0;
+    let assistTotal = 0;
     Object.keys(BM.addons).forEach(id => {
-      if (BM.addons[id]) addonTotal += BM.addonPrices[id] || (id === 'rgb' ? 150 : 0);
+      if (BM.addons[id]) {
+        if (id === 'studio-assist') {
+          const durHours = {'90min':1.5,'2hrs':2,'3hrs':3,'halfday':5,'fullday':10}[BM.duration] || 0;
+          assistTotal = 250 * durHours;
+          addonTotal += assistTotal;
+        } else {
+          addonTotal += BM.addonPrices[id] || (id === 'rgb' ? 150 : 0);
+        }
+      }
     });
 
     let cameraTotal = 0;
@@ -4763,7 +4791,10 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     if (typeof DC !== 'undefined' && DC.applied && DC.isMember) {
       const addonKeys = Object.keys(BM.addons).filter(id => BM.addons[id]);
       if (addonKeys.length > 0) {
-        const prices = addonKeys.map(id => BM.addonPrices[id] || (id === 'rgb' ? 150 : 0)).filter(p => p > 0);
+        const prices = addonKeys.map(id => {
+          if (id === 'studio-assist') return 250 * ({'90min':1.5,'2hrs':2,'3hrs':3,'halfday':5,'fullday':10}[BM.duration] || 0);
+          return BM.addonPrices[id] || (id === 'rgb' ? 150 : 0);
+        }).filter(p => p > 0);
         if (prices.length > 0) {
           freeAddonAmt = Math.min(...prices);
           discountable -= freeAddonAmt;
@@ -4796,7 +4827,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     }
 
     return { studioTotal, studioOriginal, promoDiscount, promoApplied: promo.applied,
-             photoTotal, addonTotal, extraTotal, cameraTotal, surchargeTotal, surchargeLabel,
+             photoTotal, addonTotal, assistTotal, extraTotal, cameraTotal, surchargeTotal, surchargeLabel,
              discountPct, discountAmt, freeAddonAmt, memberSaving,
              total: subtotal - discountAmt - freeAddonAmt };
   }
@@ -4860,7 +4891,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
     const calcResult = calcTotal();
     const { studioTotal, studioOriginal, promoDiscount, promoApplied,
-            photoTotal, addonTotal, extraTotal, cameraTotal, surchargeTotal,
+            photoTotal, addonTotal, assistTotal, extraTotal, cameraTotal, surchargeTotal,
             discountPct, discountAmt, freeAddonAmt, memberSaving, total } = calcResult;
 
     // Package mode: show/hide package-specific sidebar elements
@@ -4915,8 +4946,18 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     }
 
     document.getElementById('sb-photo').textContent     = fmt(photoTotal);
-    document.getElementById('sb-equipment').textContent = fmt(addonTotal);
+    document.getElementById('sb-equipment').textContent = fmt(addonTotal - assistTotal);
     document.getElementById('sb-extra').textContent     = fmt(extraTotal);
+
+    // Studio Assistant row
+    const assistRow = document.getElementById('sb-assist-row');
+    if (assistTotal > 0) {
+      const durHours = {'90min':1.5,'2hrs':2,'3hrs':3,'halfday':5,'fullday':10}[BM.duration] || 0;
+      document.getElementById('sb-assist').textContent = fmt(assistTotal) + ' (' + durHours + 'h)';
+      assistRow.style.display = '';
+    } else {
+      assistRow.style.display = 'none';
+    }
 
     const cameraRow = document.getElementById('sb-camera-row');
     if (cameraTotal > 0) {
@@ -5105,11 +5146,15 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     const cameraNames = { rp: 'Canon EOS RP', r6: 'Canon EOS R6 MK II' };
     const lensNames = { '2470': 'Canon 24–70mm f/2.8', '50': 'Canon 50mm f/1.8' };
     const rentalDurLabels = { halfday: 'Half Day', fullday: 'Full Day' };
-    const { studioTotal, studioOriginal, promoDiscount, promoApplied, photoTotal, addonTotal, extraTotal, cameraTotal, freeAddonAmt, memberSaving, discountAmt, total } = calcTotal();
+    const { studioTotal, studioOriginal, promoDiscount, promoApplied, photoTotal, addonTotal, assistTotal, extraTotal, cameraTotal, freeAddonAmt, memberSaving, discountAmt, total } = calcTotal();
 
-    const addonList = Object.keys(BM.addons).filter(id => BM.addons[id]).map(id => ({
-      sunset: 'Sunset Lamp', snoot: 'Snoot', mic: 'DJI Mic', rgb: 'RGB Light'
-    }[id])).join(', ') || 'None';
+    const addonList = Object.keys(BM.addons).filter(id => BM.addons[id]).map(id => {
+      if (id === 'studio-assist') {
+        const durHours = {'90min':1.5,'2hrs':2,'3hrs':3,'halfday':5,'fullday':10}[BM.duration] || 0;
+        return 'Studio Assistant (' + durHours + 'h @ R250/hr)';
+      }
+      return { sunset: 'Sunset Lamp', snoot: 'Snoot', mic: 'DJI Mic', rgb: 'RGB Light' }[id];
+    }).join(', ') || 'None';
 
     const dateStr = BM.date ? new Date(BM.date + 'T12:00').toLocaleDateString('en-ZA', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) : '';
 

@@ -10,10 +10,11 @@ import { app, can } from '../app.js';
 import { $, $$, esc, toast, sheet, fmtTime, fmtDate, dur, initials, today, cap } from '../ui.js';
 
 const TABS = [
-  { id:'day',   label:'Your day' },
-  { id:'leave', label:'Leave' },
-  { id:'msg',   label:'Messages' },
-  { id:'tasks', label:'Tasks' },
+  { id:'day',     label:'Your day' },
+  { id:'studios', label:'In studio' },
+  { id:'leave',   label:'Leave' },
+  { id:'msg',     label:'Messages' },
+  { id:'tasks',   label:'Tasks' },
 ];
 
 export async function renderTeam(host) {
@@ -24,7 +25,7 @@ export async function renderTeam(host) {
     <div id="pane"></div>`;
 
   let timer = null;
-  const panes = { day: paintDay, leave: paintLeave, msg: paintMsg, tasks: paintTasks };
+  const panes = { day: paintDay, studios: paintStudios, leave: paintLeave, msg: paintMsg, tasks: paintTasks };
 
   async function show(id) {
     $$('#tabs [data-tab]').forEach(b =>
@@ -127,6 +128,61 @@ async function paintDay(el) {
     : '<div class="row-sub">Nothing due today.</div>';
 
   return tick;
+}
+
+// ══ IN STUDIO ═════════════════════════════════════════════════════════
+async function paintStudios(el) {
+  el.innerHTML = `
+    <div class="sect">In the studios today</div>
+    <div class="card" id="studioList"><div class="row-sub">Loading…</div></div>`;
+
+  try {
+    const r = await fetch('/api/admin/today-bookings');
+    if (!r.ok) throw new Error('Could not load bookings');
+    const { bookings } = await r.json();
+
+    const confirmed = (bookings || []).filter(b => b.status !== 'cancelled');
+    confirmed.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+    if (!confirmed.length) {
+      $('#studioList').innerHTML = '<div class="row-sub">No bookings today.</div>';
+      return null;
+    }
+
+    const payLabel = b => {
+      const ps = b.paymentStatus || '';
+      if (ps === 'paid' || ps === 'paid_full_discount') return 'paid';
+      if (b.amountRands === 0) return 'free';
+      if (ps === 'pending') return 'deposit outstanding';
+      return ps || 'unknown';
+    };
+
+    const chase = b => payLabel(b) === 'deposit outstanding';
+
+    $('#studioList').innerHTML = confirmed.map(b => {
+      const durLabel = b.packageName || b.duration || '';
+      const studioLine = esc(b.studiosLabel || 'Studio') + (durLabel ? ' \u00b7 ' + esc(durLabel) : '');
+      const clientLine = esc(b.name || 'Unknown') + ' \u00b7 ' + esc(payLabel(b));
+      const timeStr = b.time || '—';
+      const isChase = chase(b);
+      return `
+        <div class="row" style="align-items:flex-start;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+          <div class="row-main" style="min-width:0">
+            <div class="row-title" style="font-weight:700">${studioLine}</div>
+            <div class="row-sub">${clientLine}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;padding-left:12px">
+            <div style="font-weight:700;font-size:15px">${esc(timeStr)}</div>
+            ${isChase ? '<div style="color:var(--warn,#f59e0b);font-weight:700;font-size:12px;margin-top:2px">CHASE</div>' : ''}
+          </div>
+        </div>`;
+    }).join('');
+  } catch (e) {
+    console.error('[team/studios]', e);
+    $('#studioList').innerHTML = `<div class="row-sub">Could not load today\u2019s bookings.</div>`;
+  }
+
+  return null;
 }
 
 // ══ LEAVE ══════════════════════════════════════════════════════════════

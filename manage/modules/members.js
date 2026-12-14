@@ -91,12 +91,14 @@ export async function renderMembers(host) {
 
     <div style="font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--mid);display:flex;align-items:center;gap:13px;margin:30px 0 13px">Members<span style="flex:1;height:1px;background:var(--border)"></span>${can('manager') ? '<button class="btn btn--sm" id="issueBtn" style="background:var(--lime);color:#000;border-color:var(--lime)">+ Issue membership</button>' : ''}</div>
 
+    <input id="memberSearch" type="text" placeholder="Search by member number, code, name or email\u2026" style="width:100%;margin-bottom:12px;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--g850);color:#fff;font-size:13px;outline:none">
+
     <div class="card" style="padding:2px 18px 10px;overflow-x:auto">
       ${all.length ? `<table style="width:100%;border-collapse:collapse;min-width:800px">
         <thead><tr>${['Member','Code','Tier','Expires','Savings used','Status',''].map(h =>
           `<th style="text-align:left;font-size:10px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--mid);padding:14px 12px 12px 0">${h}</th>`).join('')}
         </tr></thead>
-        <tbody>${all.map(m => memberRow(m, now)).join('')}</tbody>
+        <tbody id="membersTbody">${all.map(m => memberRow(m, now)).join('')}</tbody>
       </table>` : '<div class="empty">No members yet. Issue the first membership above.</div>'}
     </div>
 
@@ -109,6 +111,22 @@ export async function renderMembers(host) {
 
   $$('[data-open]').forEach(b => b.addEventListener('click', () => openMember(b.dataset.open, host)));
   $('#issueBtn')?.addEventListener('click', () => issueMembership(host));
+
+  $('#memberSearch')?.addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase();
+    const tbody = $('#membersTbody');
+    if (!tbody) return;
+    const filtered = q ? all.filter(m => {
+      const name = [m.first_name, m.last_name].filter(Boolean).join(' ').toLowerCase();
+      return (m.id || '').toLowerCase().includes(q)
+        || (m.member_code || '').toLowerCase().includes(q)
+        || name.includes(q)
+        || (m.email || '').toLowerCase().includes(q);
+    }) : all;
+    tbody.innerHTML = filtered.map(m => memberRow(m, now)).join('');
+    tbody.querySelectorAll('[data-open]').forEach(b =>
+      b.addEventListener('click', () => openMember(b.dataset.open, host)));
+  });
 }
 
 // ══ TABLE ROW ═════════════════════════════════════════════════════════

@@ -19,6 +19,7 @@
  *   /api/admin/quote
  *   /api/admin/quotes
  *   /api/admin/slots
+ *   /api/admin/today-bookings
  *   /api/admin/util  (legacy admin utility: list, flush, test-email)
  */
 
@@ -42,6 +43,8 @@ import slots          from './_slots.js';
 import util           from './_util.js';
 import opsToken       from './_ops-token.js';
 import staffSlots     from './_staff-slots.js';
+import todayBookings  from './_today-bookings.js';
+import generateCard   from './_generate-card.js';
 import { authConfig, authStaffList, authChallenge, authVerify, authRegisterBegin, authRegisterFinish, authPinLogin } from './_auth.js';
 
 const ROUTES = {
@@ -72,6 +75,8 @@ const ROUTES = {
   'auth-register-finish': authRegisterFinish,
   'auth-pin-login':       authPinLogin,
   'staff-slots':          staffSlots,
+  'today-bookings':       todayBookings,
+  'generate-card':        generateCard,
 };
 
 export default function handler(req, res) {

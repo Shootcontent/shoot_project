@@ -37,7 +37,7 @@ const STUDIO_PRICES = {
   pool:    { '90min': 850, '2hrs': 1100, '3hrs': 1650, halfday: 2650, fullday: 5300 },
 };
 const PHOTO_PRICES  = { basic: 1400, standard: 2500, premium: 10000 };
-const ADDON_PRICES  = { sunset: 100, snoot: 80, mic: 100, rgb: 150 };
+const ADDON_PRICES  = { sunset: 100, snoot: 80, mic: 100, rgb: 150, 'studio-assist': 250 };
 const CAMERA_PRICES = { rp: { halfday: 400, fullday: 800 }, r6: { halfday: 600, fullday: 1200 } };
 const LENS_PRICES   = { '2470': { halfday: 350, fullday: 700 }, '50': { halfday: 250, fullday: 500 } };
 const EXTRA_RATE    = 450;   // R450/hr base studio rate (surcharge stacks on top when applicable)
@@ -128,7 +128,14 @@ async function calcServerAmount(body) {
 
     // Equipment add-ons (optional on packages)
     let addonTotal = 0;
-    for (const a of (addons || [])) addonTotal += ADDON_PRICES[a] || 0;
+    for (const a of (addons || [])) {
+      if (a === 'studio-assist') {
+        const durHours = DURATION_HOURS[pkg.duration] || 0;
+        addonTotal += 250 * durHours;
+      } else {
+        addonTotal += ADDON_PRICES[a] || 0;
+      }
+    }
     let cameraTotal = 0;
     if (cameraBody && rentalDuration && CAMERA_PRICES[cameraBody])
       cameraTotal += CAMERA_PRICES[cameraBody][rentalDuration] || 0;
@@ -166,7 +173,12 @@ async function calcServerAmount(body) {
   // --- Add-ons
   let addonTotal = 0;
   for (const a of (addons || [])) {
-    addonTotal += ADDON_PRICES[a] || 0;
+    if (a === 'studio-assist') {
+      const durHours = DURATION_HOURS[duration] || 0;
+      addonTotal += 250 * durHours;
+    } else {
+      addonTotal += ADDON_PRICES[a] || 0;
+    }
   }
 
   // --- Camera + lens rental
@@ -190,7 +202,10 @@ async function calcServerAmount(body) {
         (!member.expiresAt || new Date(member.expiresAt) > new Date())) {
       validMember = member;
       if (addons && addons.length > 0) {
-        const addonPrices = addons.map(a => ADDON_PRICES[a] || 0).filter(p => p > 0);
+        const addonPrices = addons.map(a => {
+          if (a === 'studio-assist') return 250 * (DURATION_HOURS[duration] || 0);
+          return ADDON_PRICES[a] || 0;
+        }).filter(p => p > 0);
         if (addonPrices.length > 0) {
           freeAddonAmt = Math.min(...addonPrices);
           addonTotal -= freeAddonAmt;
@@ -496,7 +511,7 @@ export default async function handler(req, res) {
       email:          email.toLowerCase().trim(),
       phone:          sanitize(phone),
       photo:          body.photo || 'none',
-      addons:         Array.isArray(body.addons) ? body.addons.filter(a => ADDON_PRICES[a]) : [],
+      addons:         Array.isArray(body.addons) ? body.addons.filter(a => ADDON_PRICES[a] !== undefined) : [],
       cameraBody:     body.cameraBody  || null,
       rentalDuration: body.rentalDuration || null,
       lensChoice:     body.lensChoice  || null,
