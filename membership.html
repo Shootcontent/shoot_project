@@ -6,698 +6,667 @@
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <title>SHOOT. Club — Membership</title>
+  <title>Membership — SHOOT. Studios</title>
+  <meta name="description" content="SHOOT. Club — R850 once. Three hours of studio time back, member rates on every booking, and a members-only special every month. Woodstock, Cape Town." />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,900;1,900&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Montserrat', sans-serif;
-      background: #080808;
-      color: #fff;
-      min-height: 100svh;
-    }
     :root {
       --lime: #c6ff00;
-      --lime-dim: rgba(198,255,0,0.12);
-      --lime-border: rgba(198,255,0,0.3);
+      --black: #000;
+      --panel: #101010;
+      --border: rgba(255,255,255,.08);
+      --mid: rgba(255,255,255,.55);
+      --dim: rgba(255,255,255,.35);
+      --font: 'Montserrat', -apple-system, sans-serif;
     }
-    a { color: inherit; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font); background: var(--black); color: #fff; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+    .lime { color: var(--lime); }
 
     /* ── Nav ── */
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 20px 28px;
-      max-width: 900px;
-      margin: 0 auto;
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 48px;
+      background: rgba(0,0,0,.85); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
-    .top-logo {
-      font-size: 18px;
-      font-weight: 900;
-      letter-spacing: -0.5px;
+    .nav-links { display: flex; gap: 38px; list-style: none; }
+    .nav-links a {
+      font-size: 12px; font-weight: 600; letter-spacing: 2.5px;
+      text-transform: uppercase; color: rgba(255,255,255,.75); transition: color .2s;
     }
-    .top-back {
-      font-size: 12px;
-      font-weight: 600;
-      color: rgba(255,255,255,0.4);
-      text-decoration: none;
+    .nav-links a:hover, .nav-links a[aria-current] { color: var(--lime); }
+    .nav-logo { font-size: 17px; font-weight: 900; font-style: italic; letter-spacing: -.5px; }
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links { gap: 18px; }
+      .nav-links a { font-size: 10px; letter-spacing: 1.5px; }
     }
-    .top-back:hover { color: #fff; }
-
-    /* ── Hero ── */
-    .hero {
-      text-align: center;
-      padding: 40px 24px 32px;
-      max-width: 700px;
-      margin: 0 auto;
-    }
-    .hero-eyebrow {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      color: var(--lime);
-      margin-bottom: 16px;
-    }
-    .hero-title {
-      font-size: clamp(38px, 7vw, 60px);
-      font-weight: 900;
-      font-style: italic;
-      letter-spacing: -2px;
-      line-height: 1.05;
-      margin-bottom: 20px;
-    }
-    .lime { color: var(--lime); }
-    .hero-sub {
-      font-size: 16px;
-      line-height: 1.75;
-      color: rgba(255,255,255,0.5);
-      max-width: 500px;
-      margin: 0 auto;
+    @media (max-width: 560px) {
+      nav { flex-wrap: wrap; justify-content: center; padding: 12px 16px 10px; }
+      .nav-logo { order: 1; width: 100%; text-align: center; margin-bottom: 8px; }
+      .nav-links { order: 2; width: 100%; justify-content: center; gap: 12px; flex-wrap: wrap; }
+      .nav-links a { font-size: 9px; letter-spacing: 1px; }
     }
 
-    /* ── Founding Banner ── */
-    .founding-section {
-      max-width: 600px;
-      margin: 40px auto 0;
-      padding: 0 24px;
+    /* ── Header ── */
+    header { padding: 150px 24px 10px; text-align: center; }
+    .kicker {
+      display: inline-block; color: var(--lime);
+      font-size: clamp(17px, 1.7vw, 22px); font-weight: 900;
+      letter-spacing: 4px; text-transform: uppercase; line-height: 1;
+      margin-bottom: 18px; text-shadow: 0 0 26px rgba(198,255,0,.3);
     }
-    .founding-card {
-      background: linear-gradient(135deg, rgba(198,255,0,0.12) 0%, rgba(198,255,0,0.04) 100%);
-      border: 1.5px solid var(--lime-border);
-      border-radius: 14px;
-      padding: 32px;
-      text-align: center;
+    h1 {
+      font-size: clamp(48px, 8vw, 96px); font-weight: 900; font-style: italic;
+      text-transform: uppercase; letter-spacing: -2px; line-height: 1;
     }
-    .founding-badge {
-      display: inline-block;
-      background: var(--lime);
-      color: #000;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      padding: 6px 16px;
-      border-radius: 20px;
-      margin-bottom: 16px;
-    }
-    .founding-headline {
-      font-size: 22px;
-      font-weight: 900;
-      font-style: italic;
-      margin-bottom: 10px;
-    }
-    .founding-desc {
-      font-size: 14px;
-      color: rgba(255,255,255,0.55);
-      line-height: 1.7;
-      max-width: 440px;
-      margin: 0 auto 20px;
-    }
+    .sub { font-size: 15px; font-weight: 300; color: var(--mid); margin-top: 14px;
+           max-width: 560px; margin-left: auto; margin-right: auto; line-height: 1.6; }
 
-    /* ── Price Section ── */
-    .price-section {
-      text-align: center;
-      padding: 48px 24px 16px;
-    }
-    .price-tag {
-      font-size: 52px;
-      font-weight: 900;
-      font-style: italic;
-      letter-spacing: -2px;
-      color: #fff;
-    }
-    .price-tag span {
-      font-size: 20px;
-      font-weight: 600;
-      font-style: normal;
-      color: rgba(255,255,255,0.35);
-    }
-    .price-note {
-      font-size: 13px;
-      color: rgba(255,255,255,0.35);
-      margin-top: 6px;
-    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
-    /* ── What You Get ── */
-    .perks-section {
-      max-width: 640px;
-      margin: 40px auto 0;
-      padding: 0 24px;
-    }
-    .perks-title {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.3);
-      text-align: center;
-      margin-bottom: 24px;
-    }
-    .perks-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .perk-card {
-      background: #111;
-      border: 1px solid rgba(255,255,255,0.07);
-      border-radius: 12px;
-      padding: 28px 22px;
-    }
-    .perk-card.highlight {
-      border-color: var(--lime-border);
-      background: linear-gradient(135deg, rgba(198,255,0,0.06) 0%, #111 100%);
-    }
-    .perk-value {
-      font-size: 36px;
-      font-weight: 900;
-      font-style: italic;
-      color: var(--lime);
-      letter-spacing: -1px;
-      line-height: 1;
-      margin-bottom: 8px;
-    }
-    .perk-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.5);
-      margin-bottom: 6px;
-    }
-    .perk-desc {
-      font-size: 13px;
-      color: rgba(255,255,255,0.4);
-      line-height: 1.5;
-    }
-    .perk-icon {
-      font-size: 28px;
-      margin-bottom: 8px;
-    }
-    .perk-card.full { grid-column: 1 / -1; }
+    /* ── Hero offer ── */
+    .offer { display: grid; grid-template-columns: 1fr 460px; gap: 54px;
+             align-items: center; padding: 64px 0 20px; }
+    .price { font-size: clamp(74px, 11vw, 132px); font-weight: 900; font-style: italic;
+             letter-spacing: -5px; line-height: .86; color: var(--lime); }
+    .price-note { font-size: 19px; font-weight: 700; margin-top: 10px; }
+    .price-sub { font-size: 14px; color: var(--mid); margin-top: 12px; line-height: 1.65; max-width: 430px; }
+    .cta { display: inline-block; margin-top: 28px; background: var(--lime); color: #000;
+           font-weight: 900; font-style: italic; font-size: 21px; letter-spacing: -.4px;
+           padding: 17px 40px; border-radius: 8px; border: none; font-family: inherit;
+           cursor: pointer; }
+    .cta-note { margin-top: 12px; font-size: 12px; color: var(--dim); }
+    .card-shot { width: 100%; border-radius: 18px; display: block;
+                 box-shadow: 0 30px 70px rgba(0,0,0,.6); }
+    .card-cap { margin-top: 14px; font-size: 12px; color: var(--dim); text-align: center;
+                letter-spacing: .3px; }
 
-    /* ── How It Works ── */
-    .steps-section {
-      max-width: 520px;
-      margin: 56px auto 0;
-      padding: 0 24px;
-    }
-    .steps-title {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.3);
-      text-align: center;
-      margin-bottom: 28px;
-    }
-    .step-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-    .step-num {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--lime);
-      color: #000;
-      font-size: 14px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .step-text {
-      padding-top: 6px;
-    }
-    .step-text strong {
-      display: block;
-      font-size: 14px;
-      font-weight: 800;
-      margin-bottom: 2px;
-    }
-    .step-text span {
-      font-size: 12px;
-      color: rgba(255,255,255,0.4);
-      line-height: 1.5;
-    }
+    /* ── The sum ── */
+    .sum { margin: 70px 0 0; border: 1px solid rgba(198,255,0,.35); border-radius: 16px;
+           background: linear-gradient(180deg, rgba(198,255,0,.05), transparent 70%);
+           padding: 34px 38px; }
+    .sum h2 { font-size: clamp(24px, 3.4vw, 40px); font-weight: 900; font-style: italic;
+              letter-spacing: -1.2px; line-height: 1.05; }
+    .sum-rows { margin-top: 24px; }
+    .sum-row { display: flex; justify-content: space-between; align-items: baseline;
+               gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .sum-row:last-of-type { border-bottom: none; }
+    .sum-row .l { font-size: 15px; font-weight: 600; color: rgba(255,255,255,.85); }
+    .sum-row .l small { display: block; font-size: 12.5px; font-weight: 500;
+                        color: var(--dim); margin-top: 4px; }
+    .sum-row .v { font-size: 20px; font-weight: 800; white-space: nowrap; }
+    .sum-row.total { border-top: 2px solid var(--lime); margin-top: 6px; padding-top: 18px; }
+    .sum-row.total .l { font-weight: 900; font-style: italic; font-size: 20px; }
+    .sum-row.total .v { color: var(--lime); font-weight: 900; font-style: italic; font-size: 28px;
+                        letter-spacing: -.8px; }
+    .sum-foot { margin-top: 18px; font-size: 13px; color: var(--mid); line-height: 1.6; }
 
-    /* ── Join Form ── */
-    .join-section {
-      max-width: 480px;
-      margin: 56px auto 0;
-      padding: 0 24px 80px;
-    }
-    .join-card {
-      background: #111;
-      border: 1.5px solid rgba(255,255,255,0.08);
-      border-radius: 14px;
-      padding: 40px 32px;
-    }
-    .join-heading {
-      font-size: 24px;
-      font-weight: 900;
-      font-style: italic;
-      letter-spacing: -0.5px;
-      margin-bottom: 8px;
-      text-align: center;
-    }
-    .join-subheading {
-      font-size: 13px;
-      color: rgba(255,255,255,0.4);
-      text-align: center;
-      margin-bottom: 28px;
-    }
+    /* ── Sections ── */
+    .sec { padding: 78px 0 0; }
+    .sec-head { display: flex; align-items: center; gap: 16px; margin-bottom: 30px; }
+    .sec-head i { flex: 1; height: 1px; background: var(--border); }
+    .sec-head h2 { font-size: clamp(22px, 3vw, 38px); font-weight: 900; font-style: italic;
+                   text-transform: uppercase; letter-spacing: -1px; line-height: 1; white-space: nowrap; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .ben { background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+           padding: 26px 26px 24px; display: flex; flex-direction: column; }
+    .ben .n { font-size: 11px; font-weight: 800; letter-spacing: 2.4px; color: var(--lime); }
+    .ben h3 { margin-top: 14px; font-size: 25px; font-weight: 900; font-style: italic;
+              letter-spacing: -1px; line-height: 1.06; }
+    .ben p { margin-top: 11px; font-size: 14px; line-height: 1.6; color: var(--mid); }
+    .ben .tag { margin-top: auto; padding-top: 16px; font-size: 12px; font-weight: 700;
+                letter-spacing: 1px; color: rgba(198,255,0,.85); }
+
+    /* ── Rates ── */
+    .rates { background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+             padding: 6px 26px 0; }
+    .rate { display: flex; justify-content: space-between; align-items: center; gap: 20px;
+            padding: 19px 0; border-bottom: 1px solid var(--border); }
+    .rate:last-of-type { border-bottom: none; }
+    .rate .w { font-size: 15px; font-weight: 600; }
+    .rate .w small { display: block; font-size: 12.5px; color: var(--dim);
+                     font-weight: 500; margin-top: 4px; }
+    .rate .p { font-size: 32px; font-weight: 900; font-style: italic; letter-spacing: -1.2px;
+               color: var(--lime); white-space: nowrap; text-align: right; }
+    .rate .p.none { color: var(--dim); font-size: 15px; font-style: normal; font-weight: 700;
+                    letter-spacing: 1px; }
+    .rate .p.same { color: rgba(198,255,0,.85); font-size: 15px; font-style: normal;
+                    font-weight: 700; letter-spacing: 1px; }
+
+    /* the founding uplift, said once, under the table it modifies */
+    .rate-foot { margin: 0 -26px; padding: 20px 26px; border-top: 1px solid rgba(198,255,0,.3);
+                 background: rgba(198,255,0,.05); border-radius: 0 0 13px 13px;
+                 display: flex; align-items: center; gap: 18px; }
+    .rate-foot .badge { flex: none; font-size: 11px; font-weight: 800; letter-spacing: 1.6px;
+                        background: var(--lime); color: #000; padding: 7px 11px; border-radius: 4px; }
+    .rate-foot p { font-size: 14px; line-height: 1.55; color: rgba(255,255,255,.8); }
+    .rate-foot p b { color: #fff; }
+    .rate-foot .left { flex: none; margin-left: auto; text-align: right; }
+    .rate-foot .left b { display: block; font-size: 26px; font-weight: 900; font-style: italic;
+                         letter-spacing: -1px; color: var(--lime); line-height: 1; }
+    .rate-foot .left span { display: block; font-size: 9.5px; font-weight: 800;
+                            letter-spacing: 1.6px; color: var(--dim); margin-top: 5px; }
+
+    /* ── Honest block ── */
+    .plain { background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+             padding: 30px 32px; }
+    .plain ul { list-style: none; }
+    .plain li { padding: 13px 0 13px 26px; border-bottom: 1px solid var(--border);
+                font-size: 14.5px; line-height: 1.6; color: rgba(255,255,255,.78); position: relative; }
+    .plain li:last-child { border-bottom: none; }
+    .plain li::before { content: ''; position: absolute; left: 2px; top: 21px;
+                        width: 9px; height: 2px; background: var(--lime); }
+
+    /* ── Founding strip ── */
+    .founding { margin-top: 78px; border: 1px solid rgba(198,255,0,.4); border-radius: 16px;
+                background: linear-gradient(135deg, rgba(198,255,0,.08), transparent 60%);
+                padding: 38px 40px; display: grid; grid-template-columns: 1fr 360px;
+                gap: 44px; align-items: center; }
+    .founding h2 { font-size: clamp(26px, 3.6vw, 42px); font-weight: 900; font-style: italic;
+                   letter-spacing: -1.4px; line-height: 1.04; }
+    .founding p { margin-top: 14px; font-size: 14.5px; line-height: 1.65; color: var(--mid); }
+    .founding .count { margin-top: 18px; font-size: 12px; font-weight: 800; letter-spacing: 2px;
+                       color: var(--lime); }
+
+    /* ── Join ── */
+    .join { margin-top: 86px; text-align: center; }
+    .join h2 { font-size: clamp(32px, 5.4vw, 62px); font-weight: 900; font-style: italic;
+               text-transform: uppercase; letter-spacing: -2px; line-height: 1; }
+    .join > p { margin-top: 16px; font-size: 15px; color: var(--mid); }
+    .join-card { max-width: 520px; margin: 34px auto 0; text-align: left;
+                 background: var(--panel); border: 1px solid var(--border);
+                 border-radius: 16px; padding: 32px 34px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .field { margin-bottom: 16px; }
-    .field label {
-      display: block;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.45);
-      margin-bottom: 6px;
-    }
-    .field input {
-      width: 100%;
-      background: #0a0a0a;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 8px;
-      color: #fff;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 500;
-      padding: 14px 16px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    .field input:focus { border-color: var(--lime); }
-    .field input::placeholder { color: rgba(255,255,255,0.2); }
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .join-btn {
-      display: block;
-      width: 100%;
-      margin-top: 24px;
-      padding: 16px;
-      background: var(--lime);
-      color: #000;
-      border: none;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: opacity 0.15s;
-    }
-    .join-btn:hover:not(:disabled) { opacity: 0.88; }
-    .join-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .join-note {
-      text-align: center;
-      font-size: 11px;
-      color: rgba(255,255,255,0.25);
-      margin-top: 14px;
-      line-height: 1.6;
-    }
-    .alert {
-      padding: 12px 16px;
-      border-radius: 8px;
-      font-size: 12px;
-      margin-bottom: 16px;
-      line-height: 1.5;
-    }
-    .alert-error { background: rgba(214,69,69,0.15); border: 1px solid rgba(214,69,69,0.3); color: #f87171; }
-    .alert-success { background: var(--lime-dim); border: 1px solid var(--lime-border); color: var(--lime); }
-    .hidden { display: none !important; }
+    .field label { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 1.8px;
+                   color: var(--dim); margin-bottom: 7px; }
+    .field input { width: 100%; background: #000; border: 1px solid var(--border);
+                   border-radius: 8px; color: #fff; font-family: inherit; font-size: 15px;
+                   font-weight: 500; padding: 13px 14px; }
+    .field input:focus { outline: none; border-color: rgba(198,255,0,.5); }
+    .join-btn { width: 100%; background: var(--lime); color: #000; border: none;
+                font-family: inherit; font-weight: 900; font-style: italic; font-size: 20px;
+                letter-spacing: -.5px; padding: 17px 0; border-radius: 9px; cursor: pointer; }
+    .join-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .join-note { margin-top: 13px; font-size: 12px; color: var(--dim); line-height: 1.55; text-align: center; }
+    .alert { border-radius: 8px; padding: 12px 14px; font-size: 13.5px; margin-bottom: 16px;
+             background: rgba(255,80,80,.12); border: 1px solid rgba(255,80,80,.4); color: #ff9b9b; }
 
-    /* ── Success ── */
-    .success-card {
-      text-align: center;
-      max-width: 500px;
-      margin: 0 auto;
-      padding: 80px 24px;
-    }
-    .success-card .hero-title { margin-bottom: 24px; }
-    .member-code-display {
-      font-size: 40px;
-      font-weight: 900;
-      letter-spacing: 8px;
-      color: var(--lime);
-      margin: 24px 0;
-      font-family: 'Courier New', monospace;
-    }
-    .success-details {
-      background: #111;
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 10px;
-      padding: 24px;
-      margin: 24px 0;
-      text-align: left;
-    }
-    .success-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      font-size: 13px;
-    }
+    /* ── Status views ── */
+    .status-card { max-width: 560px; margin: 150px auto 0; text-align: center;
+                   background: var(--panel); border: 1px solid var(--border);
+                   border-radius: 18px; padding: 48px 40px; }
+    .status-card h2 { font-size: clamp(30px, 5vw, 48px); font-weight: 900; font-style: italic;
+                      letter-spacing: -1.6px; line-height: 1.04; margin-top: 14px; }
+    .status-card .hero-sub { margin-top: 14px; font-size: 14.5px; color: var(--mid); line-height: 1.6; }
+    .code { margin: 26px 0 8px; font-size: 38px; font-weight: 900; font-style: italic;
+            letter-spacing: 1px; color: var(--lime); }
+    .success-row { display: flex; justify-content: space-between; gap: 16px;
+                   padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; text-align: left; }
     .success-row:last-child { border-bottom: none; }
-    .success-label { color: rgba(255,255,255,0.4); font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+    .success-label { color: var(--dim); font-weight: 600; }
     .success-value { font-weight: 700; }
-    .success-note {
-      font-size: 13px;
-      color: rgba(255,255,255,0.35);
-      margin-top: 24px;
-      line-height: 1.7;
-    }
-    .book-btn {
-      display: inline-block;
-      margin-top: 32px;
-      padding: 16px 36px;
-      background: var(--lime);
-      color: #000;
-      border: none;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .book-btn:hover { opacity: 0.88; }
-    .footer {
-      text-align: center;
-      padding: 32px 24px;
-      font-size: 10px;
-      color: rgba(255,255,255,0.15);
-    }
+    .success-note { margin-top: 18px; font-size: 12.5px; color: var(--dim); line-height: 1.6; }
 
-    @media (max-width: 600px) {
-      .hero { padding: 28px 20px 24px; }
-      .perks-grid { grid-template-columns: 1fr; }
-      .perk-card.full { grid-column: auto; }
+    /* ── FAQ ── */
+    .faq { margin-top: 20px; }
+    .q { border-bottom: 1px solid var(--border); padding: 20px 0; }
+    .q h4 { font-size: 16px; font-weight: 800; }
+    .q p { margin-top: 8px; font-size: 14px; line-height: 1.6; color: var(--mid); max-width: 820px; }
+
+    .footer { margin-top: 90px; border-top: 1px solid var(--border); padding: 30px 24px;
+              text-align: center; font-size: 12.5px; color: var(--dim); }
+    .footer a { color: var(--mid); }
+
+    @media (max-width: 900px) {
+      .offer { grid-template-columns: 1fr; gap: 36px; padding-top: 40px; }
+      .grid { grid-template-columns: 1fr; }
+      .founding { grid-template-columns: 1fr; gap: 28px; padding: 30px 24px; }
+      .sum { padding: 26px 22px; }
+      .rates { padding: 4px 20px 0; }
+      .plain { padding: 24px 22px; }
+      .join-card { padding: 26px 22px; }
+      .status-card { padding: 36px 24px; }
+    }
+    @media (max-width: 700px) {
+      /* the long labels squash the description beside them — stack instead */
+      .rate { flex-direction: column; align-items: flex-start; gap: 7px; padding: 17px 0; }
+      .rate .p { font-size: 26px; text-align: left; }
+      .rate .p.same, .rate .p.none { font-size: 12.5px; letter-spacing: 1px; }
+      .rate-foot { margin: 0 -20px; padding: 18px 20px; flex-wrap: wrap; gap: 12px; }
+      .rate-foot .left { margin-left: 0; text-align: left; }
       .form-row { grid-template-columns: 1fr; gap: 0; }
-      .join-card { padding: 32px 20px; }
-      .join-section { padding: 0 20px 60px; }
-      .founding-card { padding: 24px 20px; }
-      .steps-section { padding: 0 20px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- ── PURCHASE VIEW ── -->
-  <div id="purchaseView">
+<nav>
+  <ul class="nav-links">
+    <li><a href="/#spaces">Spaces</a></li>
+    <li><a href="/#photography">Photographers</a></li>
+    <li><a href="/packages.html">Packages</a></li>
+    <li><a href="/membership.html" aria-current="page">Members</a></li>
+    <li><a href="/#contact">Contact</a></li>
+  </ul>
+  <a href="/" class="nav-logo">SHOOT.</a>
+</nav>
 
-    <div class="top-bar">
-      <div class="top-logo">SHOOT.</div>
-      <a href="/" class="top-back">← Back to site</a>
+<!-- ══════════ PURCHASE VIEW ══════════ -->
+<div id="purchaseView">
+
+<header>
+  <div class="kicker">The Club</div>
+  <h1>Membership</h1>
+  <p class="sub">Pay once. Get three hours of studio time back, a member rate on
+     everything you book after that, and a members-only offer every month.</p>
+</header>
+
+<div class="wrap">
+
+  <section class="offer">
+    <div>
+      <div class="price">R850</div>
+      <div class="price-note">Once. Not a year, not a month.</div>
+      <p class="price-sub">No renewal, no subscription, nothing to cancel. You join
+         once and the rate is yours for as long as SHOOT. is open.</p>
+      <a class="cta" href="#join">Join the club &rarr;</a>
+      <div class="cta-note">Paid securely through Yoco. Your card lands in your inbox straight after.</div>
     </div>
-
-    <!-- Hero -->
-    <div class="hero">
-      <div class="hero-eyebrow">Introducing</div>
-      <div class="hero-title">SHOOT. <span class="lime">Club</span></div>
-      <div class="hero-sub">The membership for creatives who shoot regularly. Save on every weekday booking with discounted studio and equipment hire.</div>
+    <div>
+      <img class="card-shot" src="/assets/images/card-member.png" alt="SHOOT. Club member card">
+      <div class="card-cap">Your card, in your wallet. Numbered, in your name.</div>
     </div>
+  </section>
 
-    <!-- Limited spots banner -->
-    <div class="founding-section">
-      <div class="founding-card" id="foundingCard">
-        <div class="founding-badge">Limited Spots</div>
-        <div class="founding-headline">Become a <span class="lime">Member.</span></div>
-        <div class="founding-desc">We're capping membership at <strong style="color:#fff;">25 members</strong> to keep the experience exclusive. Once spots are filled, membership closes until a spot opens up.</div>
+  <section class="sum">
+    <h2>You are ahead before you<br>book anything</h2>
+    <div class="sum-rows">
+      <div class="sum-row">
+        <div class="l">What you pay<small>Once, on joining</small></div>
+        <div class="v">&minus; R850</div>
+      </div>
+      <div class="sum-row">
+        <div class="l">Three hours in The Curve<small>Two 90-minute sessions, Mon&ndash;Thu mornings, yours for 12 months</small></div>
+        <div class="v">+ R1,100</div>
+      </div>
+      <div class="sum-row total">
+        <div class="l">Before your first paid booking</div>
+        <div class="v">+ R250</div>
       </div>
     </div>
+    <p class="sum-foot">Everything below this line &mdash; the member rate, the monthly
+       special, the assistance discount &mdash; is on top of being R250 up on day one.
+       That is the whole argument. There isn't a catch underneath it.</p>
+  </section>
 
-    <!-- Price -->
-    <div class="price-section">
-      <div class="price-tag">R850 <span>/ year</span></div>
-      <div class="price-note">12-month membership, paid upfront. Cancel anytime.</div>
-    </div>
-
-    <!-- What You Get -->
-    <div class="perks-section">
-      <div class="perks-title">What you get</div>
-      <div class="perks-grid">
-        <div class="perk-card highlight">
-          <div class="perk-value">25%</div>
-          <div class="perk-label">Off-Peak Discount</div>
-          <div class="perk-desc">Mon — Thu, 08:00 to 13:00. The biggest savings for early shooters.</div>
-        </div>
-        <div class="perk-card highlight">
-          <div class="perk-value">10%</div>
-          <div class="perk-label">Weekday Discount</div>
-          <div class="perk-desc">All other weekday hours. Every weekday booking saves you money.</div>
-        </div>
-        <div class="perk-card">
-          <div class="perk-icon">+</div>
-          <div class="perk-label">Free Add-on Every Session</div>
-          <div class="perk-desc">One free lighting add-on (sunset lamp, snoot, RGB, or mic) included with every booking.</div>
-        </div>
-        <div class="perk-card">
-          <div class="perk-icon">&#9734;</div>
-          <div class="perk-label">Weekend Booking Access</div>
-          <div class="perk-desc">Members can book weekend sessions even after the Friday 4pm cutoff.</div>
-        </div>
-        <div class="perk-card full">
-          <div class="perk-label">What's Discounted</div>
-          <div class="perk-desc">Studio hire (all spaces + extra hours) and equipment rental. Photography packages and after-hours surcharges are excluded. Annual savings capped at R2,500 per member.</div>
-        </div>
+  <section class="sec">
+    <div class="sec-head"><h2>What you get</h2><i></i></div>
+    <div class="grid">
+      <div class="ben">
+        <div class="n">01</div>
+        <h3>Three hours,<br>on us</h3>
+        <p>Two 90-minute sessions in The Curve, Monday to Thursday mornings. Booked
+           through the portal like any other session, with the credit taken off
+           automatically. Twelve months to use them.</p>
+        <div class="tag">WORTH R1,100</div>
+      </div>
+      <div class="ben">
+        <div class="n">02</div>
+        <h3>A member rate<br>on every booking</h3>
+        <p>15% off Monday to Thursday, 08:00&ndash;13:00. 10% off every other hour of
+           the week, weekends and public holidays included. It comes off studio hire,
+           extra hours, equipment and add-ons. The first 25 members get 5% more
+           than that, permanently.</p>
+        <div class="tag">FOR AS LONG AS YOU'RE A MEMBER</div>
+      </div>
+      <div class="ben">
+        <div class="n">03</div>
+        <h3>Studio assistance,<br>discounted too</h3>
+        <p>An assistant on set is R250 an hour, and your member rate comes off that
+           at the same percentage as the booking it sits on. One rate across the
+           whole invoice, nothing to work out at the counter.</p>
+        <div class="tag">R250/HR, LESS YOUR RATE</div>
+      </div>
+      <div class="ben">
+        <div class="n">04</div>
+        <h3>A members-only<br>offer every month</h3>
+        <p>One offer a month, visible only when you're signed in. A second session
+           free, an assistant thrown in, The Pool at the Studio One rate &mdash; it
+           changes, and it is always in the quiet hours.</p>
+        <div class="tag">NEW ONE EVERY MONTH</div>
+      </div>
+      <div class="ben">
+        <div class="n">05</div>
+        <h3>Your own<br>member page</h3>
+        <p>Your card, your credit, what you've saved this year, what's on this month,
+           and every booking you've made with the saving next to it. No calling to
+           ask where you stand.</p>
+        <div class="tag">SIGNED IN, ANY DEVICE</div>
+      </div>
+      <div class="ben">
+        <div class="n">06</div>
+        <h3>First to know,<br>first to book</h3>
+        <p>Members get the studio news before it goes out &mdash; closures, new kit,
+           new spaces, the dates worth taking. Emailed the first Monday of the month
+           and sitting on your member page.</p>
+        <div class="tag">MONTHLY, NOT CONSTANT</div>
       </div>
     </div>
+  </section>
 
-    <!-- How It Works -->
-    <div class="steps-section">
-      <div class="steps-title">How it works</div>
-      <div class="step-row">
-        <div class="step-num">1</div>
-        <div class="step-text">
-          <strong>Sign up below</strong>
-          <span>Fill in your details and pay R850 securely via Yoco.</span>
-        </div>
+  <section class="sec">
+    <div class="sec-head"><h2>Your rate, exactly</h2><i></i></div>
+    <div class="rates">
+      <div class="rate">
+        <div class="w">Monday to Thursday, 08:00&ndash;13:00<small>The quiet hours. The best rate we give anyone.</small></div>
+        <div class="p">15%</div>
       </div>
-      <div class="step-row">
-        <div class="step-num">2</div>
-        <div class="step-text">
-          <strong>Get your member code</strong>
-          <span>You'll receive a unique code (e.g. SC-001) instantly via email.</span>
-        </div>
+      <div class="rate">
+        <div class="w">Every other hour<small>Afternoons, evenings, weekends, public holidays</small></div>
+        <div class="p">10%</div>
       </div>
-      <div class="step-row">
-        <div class="step-num">3</div>
-        <div class="step-text">
-          <strong>Book and save</strong>
-          <span>Sign in with your code when booking — your discounts apply automatically.</span>
-        </div>
+      <div class="rate">
+        <div class="w">Studio assistance &mdash; R250 an hour<small>Discounted at the same rate as the booking</small></div>
+        <div class="p same">SAME AS THE BOOKING</div>
+      </div>
+      <div class="rate">
+        <div class="w">The out-of-hours surcharge<small>It covers somebody being here outside opening hours</small></div>
+        <div class="p none">NOT DISCOUNTED</div>
+      </div>
+      <div class="rate-foot">
+        <div class="badge">+5%</div>
+        <p><b>Founding members take 5% more on both</b> &mdash; 20% in the quiet
+           mornings, 15% every other hour, permanently.</p>
+        <div class="left"><b id="foundingLeft">25</b><span id="foundingLeftLabel">PLACES ONLY</span></div>
       </div>
     </div>
+  </section>
 
-    <!-- Join Form -->
-    <div class="join-section">
-      <div class="join-card">
-        <div class="join-heading">Sign Up Now</div>
-        <div class="join-subheading">Fill in your details to become a SHOOT. Club member.</div>
-        <div id="joinAlert" class="alert alert-error hidden"></div>
-        <div class="form-row">
-          <div class="field">
-            <label>First Name</label>
-            <input id="fFirstName" type="text" placeholder="Jane" required />
-          </div>
-          <div class="field">
-            <label>Last Name</label>
-            <input id="fLastName" type="text" placeholder="Doe" required />
-          </div>
+  <section class="sec">
+    <div class="sec-head"><h2>What it does not do</h2><i></i></div>
+    <div class="plain">
+      <ul>
+        <li><strong>It does not discount the packages.</strong> The fixed-price
+            packages are already cut to the bone. Member rates apply to studio hire
+            and everything around it, not to those.</li>
+        <li><strong>It does not discount photography.</strong> When a SHOOT.
+            photographer shoots your session, that fee is theirs and stands.</li>
+        <li><strong>It does not discount the out-of-hours surcharge.</strong> That
+            is somebody's evening, not studio time.</li>
+        <li><strong>It is one person, one card.</strong> Personal and
+            non-transferable. You cannot book at member rates on behalf of someone
+            who isn't a member.</li>
+        <li><strong>There is a ceiling of R2,500 of savings a year</strong>, resetting
+            1 January, across the member rate and the monthly specials together.
+            A member would need to book more than R16,000 in a year to reach it,
+            a founding member R12,500.</li>
+        <li><strong>The house rules still apply.</strong> Headcount caps, the
+            booking window and the studio rules are the same for members as for
+            everyone else.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="founding" id="foundingCard">
+    <div>
+      <h2 class="founding-headline">The first 25 get<br>5% more, for good</h2>
+      <p class="founding-desc">Founding members take <strong>an extra 5% off every booking,
+         permanently</strong> &mdash; 20% in the quiet mornings, 15% every other hour of the
+         week. Same R850, same once. The rate does not step back down after a year.</p>
+      <p>They also get a different card, numbered out of twenty-five
+         &mdash; <strong>N&deg; 07 / 25</strong> &mdash; and that number stays yours.</p>
+      <div class="count" id="foundingCount">25 FOUNDING PLACES &middot; NUMBERED IN ORDER OF JOINING</div>
+    </div>
+    <img class="card-shot" src="/assets/images/card-founding.png" alt="SHOOT. founding member card">
+  </section>
+
+  <!-- ══ JOIN ══ -->
+  <section class="join" id="join">
+    <h2>R850. Once.</h2>
+    <p>Three hours back, a member rate on everything after, and a card with your
+       name on it.</p>
+
+    <div class="join-card">
+      <div id="joinAlert" class="alert hidden"></div>
+      <div class="form-row">
+        <div class="field">
+          <label>First name</label>
+          <input id="fFirstName" type="text" placeholder="Jane" required />
         </div>
         <div class="field">
-          <label>Email</label>
-          <input id="fEmail" type="email" placeholder="jane@example.com" required />
+          <label>Last name</label>
+          <input id="fLastName" type="text" placeholder="Doe" required />
         </div>
-        <div class="field">
-          <label>Phone</label>
-          <input id="fPhone" type="tel" placeholder="082 123 4567" required />
-        </div>
-        <button class="join-btn" id="joinBtn">Sign Up — R850</button>
-        <div class="join-note">Secure payment via Yoco. Your membership activates immediately after payment.</div>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input id="fEmail" type="email" placeholder="jane@example.com" required />
+      </div>
+      <div class="field">
+        <label>Phone</label>
+        <input id="fPhone" type="tel" placeholder="082 123 4567" required />
+      </div>
+      <button class="join-btn" id="joinBtn">Join the club &mdash; R850</button>
+      <div class="join-note">Secure payment through Yoco. Your membership is live the
+        moment it clears, and your card and member number are emailed straight after.</div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Before you ask</h2><i></i></div>
+    <div class="faq">
+      <div class="q">
+        <h4>Does it expire?</h4>
+        <p>No. R850 is once. The savings ceiling resets every January; the membership
+           itself does not run out.</p>
+      </div>
+      <div class="q">
+        <h4>What if I join and change my mind?</h4>
+        <p>Fourteen days, full refund, as long as you haven't used a credit session
+           yet. Once you've shot one of them, the fee stands.</p>
+      </div>
+      <div class="q">
+        <h4>Can I use the free hours in another studio?</h4>
+        <p>They are for The Curve. If The Curve isn't free on the day you want,
+           we will give you Studio One at the same credit.</p>
+      </div>
+      <div class="q">
+        <h4>Can the monthly special stack with my member rate?</h4>
+        <p>No &mdash; you get whichever is better for you, and the portal works it out.
+           It never charges you the worse of the two.</p>
+      </div>
+      <div class="q">
+        <h4>I already pay R850 a year. What happens to me?</h4>
+        <p>You move onto this, with nothing further to pay, and we add the three
+           hours of credit to your account. You paid the same money; you get the
+           better deal.</p>
       </div>
     </div>
+  </section>
+
+</div>
+</div><!-- /purchaseView -->
+
+<!-- ══════════ SUCCESS ══════════ -->
+<div id="successView" class="hidden">
+  <div class="status-card">
+    <div class="kicker">SHOOT. Club</div>
+    <h2>Welcome to the <span class="lime">Club.</span></h2>
+    <div class="hero-sub">Your membership is active. Your card and member number are on their way to your inbox.</div>
+    <div class="code" id="memberCodeDisplay">&mdash;</div>
+    <div id="successDetails"></div>
+    <div class="success-note">Keep this number &mdash; enter it when booking and your member
+      rate comes off automatically.</div>
+    <a href="/?book=1" class="cta" style="margin-top:24px">Book your first session &rarr;</a>
   </div>
+</div>
 
-  <!-- ── SUCCESS VIEW ── -->
-  <div id="successView" class="hidden">
-    <div class="success-card">
-      <div class="hero-eyebrow">SHOOT. CLUB</div>
-      <div class="hero-title">Welcome to the <span class="lime">Club.</span></div>
-      <div class="hero-sub">Your membership is active. Check your email for your member code and benefits.</div>
-      <div class="member-code-display" id="memberCodeDisplay">—</div>
-      <div class="success-details" id="successDetails"></div>
-      <div class="success-note">Save this code — enter it when booking to unlock your member rates. We've also emailed it to you.</div>
-      <a href="/" class="book-btn">Book Your First Session</a>
-    </div>
+<!-- ══════════ CANCEL / FAIL ══════════ -->
+<div id="failView" class="hidden">
+  <div class="status-card">
+    <div class="kicker">SHOOT. Club</div>
+    <h2 id="failTitle">Payment cancelled.</h2>
+    <div class="hero-sub" id="failSub">Your membership was not created. No charge was made.</div>
+    <a href="/membership.html" class="cta" style="margin-top:24px">Try again</a>
   </div>
+</div>
 
-  <!-- ── CANCEL / FAIL VIEW ── -->
-  <div id="failView" class="hidden">
-    <div class="success-card">
-      <div class="hero-eyebrow">SHOOT. CLUB</div>
-      <div class="hero-title" id="failTitle">Payment Cancelled.</div>
-      <div class="hero-sub" id="failSub">Your membership was not created. No charge was made.</div>
-      <a href="/membership.html" class="book-btn" style="background:#fff;color:#000;">Try Again</a>
-    </div>
+<!-- ══════════ LOADING ══════════ -->
+<div id="loadingView" class="hidden">
+  <div class="status-card">
+    <div class="kicker">SHOOT. Club</div>
+    <h2>Confirming<span class="lime">&hellip;</span></h2>
+    <div class="hero-sub">Verifying your payment. Please wait.</div>
   </div>
+</div>
 
-  <!-- ── LOADING VIEW ── -->
-  <div id="loadingView" class="hidden">
-    <div class="success-card">
-      <div class="hero-eyebrow">SHOOT. CLUB</div>
-      <div class="hero-title">Confirming<span class="lime">...</span></div>
-      <div class="hero-sub">Verifying your payment. Please wait.</div>
-    </div>
-  </div>
+<footer class="footer">
+  SHOOT. Studios &middot; 135 Albert Rd, Woodstock, Cape Town &middot;
+  <a href="tel:+27609948107">060 994 8107</a> &middot;
+  <a href="mailto:hello@shootstudios.co.za">hello@shootstudios.co.za</a>
+</footer>
 
-  <div class="footer">SHOOT. Photographic Studios · 135 Albert Rd, Woodstock, Cape Town</div>
+<script>
+  const params    = new URLSearchParams(window.location.search);
+  const status    = params.get('status');
+  const pendingId = params.get('id');
 
-  <script>
-    const params = new URLSearchParams(window.location.search);
-    const status = params.get('status');
-    const pendingId = params.get('id');
+  async function init() {
+    // The founding edition is capped at 25. Show what is actually left, and
+    // close the page down once it is gone.
+    try {
+      const r = await fetch('/api/get-config');
+      if (r.ok) {
+        const { founding } = await r.json();
+        const left = founding && typeof founding.foundingRemaining === 'number'
+          ? founding.foundingRemaining : null;
 
-    async function init() {
-      // Check if membership is full (capped at 25)
-      try {
-        const r = await fetch('/api/get-config');
-        if (r.ok) {
-          const { founding } = await r.json();
-          if (founding && founding.foundingRemaining <= 0) {
-            document.getElementById('foundingCard').querySelector('.founding-headline').innerHTML = 'Membership <span class="lime">Full.</span>';
-            document.getElementById('foundingCard').querySelector('.founding-desc').textContent = 'All 25 spots are taken. Join the waitlist and we\'ll let you know when a spot opens up.';
-            document.getElementById('joinBtn').textContent = 'Join Waitlist';
-            document.getElementById('joinBtn').disabled = true;
-          }
+        if (left !== null && left > 0) {
+          document.getElementById('foundingLeft').textContent = left;
+          document.getElementById('foundingLeftLabel').textContent =
+            left === 1 ? 'PLACE LEFT' : 'PLACES LEFT';
+          document.getElementById('foundingCount').innerHTML =
+            left + (left === 1 ? ' FOUNDING PLACE LEFT' : ' FOUNDING PLACES LEFT') +
+            ' &middot; NUMBERED IN ORDER OF JOINING';
+        } else if (left === 0) {
+          const card = document.getElementById('foundingCard');
+          card.querySelector('.founding-headline').innerHTML = 'All 25 founding<br>places are gone';
+          card.querySelector('.founding-desc').textContent =
+            'The founding edition is closed. Membership is still open at R850 — the ' +
+            'three hours, the member rate and the monthly special are all unchanged.';
+          document.getElementById('foundingLeft').textContent = '0';
+          document.getElementById('foundingLeftLabel').textContent = 'PLACES LEFT';
+          document.getElementById('foundingCount').textContent = 'FOUNDING EDITION CLOSED';
         }
-      } catch {}
-
-      if (status === 'success' && pendingId) {
-        showView('loadingView');
-        await verifyMembership(pendingId);
-      } else if (status === 'cancel') {
-        showView('failView');
-      } else if (status === 'fail') {
-        document.getElementById('failTitle').textContent = 'Payment Failed.';
-        document.getElementById('failSub').textContent = 'Something went wrong with your payment. Please try again or contact us.';
-        showView('failView');
-      } else {
-        showView('purchaseView');
       }
+    } catch {}
+
+    if (status === 'success' && pendingId) {
+      showView('loadingView');
+      await verifyMembership(pendingId);
+    } else if (status === 'cancel') {
+      showView('failView');
+    } else if (status === 'fail') {
+      document.getElementById('failTitle').textContent = 'Payment failed.';
+      document.getElementById('failSub').textContent =
+        'Something went wrong with your payment. Please try again, or call us on 060 994 8107.';
+      showView('failView');
+    } else {
+      showView('purchaseView');
     }
+  }
 
-    function showView(id) {
-      ['purchaseView', 'successView', 'failView', 'loadingView'].forEach(v => {
-        document.getElementById(v).classList.toggle('hidden', v !== id);
-      });
-    }
-
-    async function verifyMembership(pendingId) {
-      try {
-        const r = await fetch(`/api/verify-payment?membershipId=${encodeURIComponent(pendingId)}`);
-        const data = await r.json();
-
-        if (data.success && data.membership) {
-          document.getElementById('memberCodeDisplay').textContent = data.memberCode || '—';
-          document.getElementById('successDetails').innerHTML = `
-            <div class="success-row"><span class="success-label">Member ID</span><span class="success-value">${esc(data.memberId || '—')}</span></div>
-            <div class="success-row"><span class="success-label">Tier</span><span class="success-value" style="color:var(--lime);">${esc(data.tier === 'founding' ? 'Founding Member' : 'Member')}</span></div>
-            <div class="success-row"><span class="success-label">Valid Until</span><span class="success-value">${data.expiresAt ? fmtDate(data.expiresAt.slice(0,10)) : '—'}</span></div>
-          `;
-          showView('successView');
-        } else if (data.alreadyMember) {
-          document.getElementById('memberCodeDisplay').textContent = 'Already Active';
-          document.getElementById('successDetails').innerHTML = '<div class="success-row"><span class="success-label">Status</span><span class="success-value" style="color:var(--lime);">Your membership is already active</span></div>';
-          showView('successView');
-        } else {
-          throw new Error(data.error || 'Verification failed');
-        }
-      } catch (err) {
-        document.getElementById('failTitle').textContent = 'Verification Issue.';
-        document.getElementById('failSub').textContent = err.message + ' — please contact us if you were charged.';
-        showView('failView');
-      }
-    }
-
-    // Join form
-    document.getElementById('joinBtn').addEventListener('click', async () => {
-      const btn = document.getElementById('joinBtn');
-      const alertEl = document.getElementById('joinAlert');
-      alertEl.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = 'Processing...';
-
-      const body = {
-        purchaseType: 'membership',
-        firstName: document.getElementById('fFirstName').value.trim(),
-        lastName:  document.getElementById('fLastName').value.trim(),
-        email:     document.getElementById('fEmail').value.trim(),
-        phone:     document.getElementById('fPhone').value.trim(),
-      };
-
-      if (!body.firstName || !body.lastName) {
-        showError('Please enter your full name.');
-        return;
-      }
-      if (!body.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) {
-        showError('Please enter a valid email address.');
-        return;
-      }
-      if (!body.phone) {
-        showError('Please enter your phone number.');
-        return;
-      }
-
-      try {
-        const r = await fetch('/api/create-checkout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-        const data = await r.json();
-
-        if (data.redirectUrl) {
-          window.location.href = data.redirectUrl;
-          return;
-        }
-        throw new Error(data.error || 'Failed to create checkout.');
-      } catch (err) {
-        showError(err.message);
-      }
-
-      function showError(msg) {
-        alertEl.textContent = msg;
-        alertEl.classList.remove('hidden');
-        btn.disabled = false;
-        btn.textContent = 'Sign Up — R850';
-      }
+  function showView(id) {
+    ['purchaseView', 'successView', 'failView', 'loadingView'].forEach(v => {
+      document.getElementById(v).classList.toggle('hidden', v !== id);
     });
+  }
 
-    function fmtDate(s) {
-      if (!s) return '—';
-      const [y, m, d] = s.split('-');
-      return `${d}/${m}/${y}`;
+  async function verifyMembership(pendingId) {
+    try {
+      const r = await fetch(`/api/verify-payment?membershipId=${encodeURIComponent(pendingId)}`);
+      const data = await r.json();
+
+      if (data.success && data.membership) {
+        document.getElementById('memberCodeDisplay').textContent = data.memberCode || '—';
+        document.getElementById('successDetails').innerHTML = `
+          <div class="success-row"><span class="success-label">Member ID</span><span class="success-value">${esc(data.memberId || '—')}</span></div>
+          <div class="success-row"><span class="success-label">Tier</span><span class="success-value lime">${esc(data.tier === 'founding' ? 'Founding Member' : 'Member')}</span></div>
+          <div class="success-row"><span class="success-label">Joining credit</span><span class="success-value">3 hours, The Curve</span></div>
+        `;
+        showView('successView');
+      } else if (data.alreadyMember) {
+        document.getElementById('memberCodeDisplay').textContent = 'Already active';
+        document.getElementById('successDetails').innerHTML =
+          '<div class="success-row"><span class="success-label">Status</span><span class="success-value lime">Your membership is already active</span></div>';
+        showView('successView');
+      } else {
+        throw new Error(data.error || 'Verification failed');
+      }
+    } catch (err) {
+      document.getElementById('failTitle').textContent = 'Verification issue.';
+      document.getElementById('failSub').textContent =
+        err.message + ' — please call us on 060 994 8107 if you were charged.';
+      showView('failView');
     }
-    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  }
 
-    init();
-  </script>
+  document.getElementById('joinBtn').addEventListener('click', async () => {
+    const btn     = document.getElementById('joinBtn');
+    const alertEl = document.getElementById('joinAlert');
+    alertEl.classList.add('hidden');
+
+    const body = {
+      purchaseType: 'membership',
+      firstName: document.getElementById('fFirstName').value.trim(),
+      lastName:  document.getElementById('fLastName').value.trim(),
+      email:     document.getElementById('fEmail').value.trim(),
+      phone:     document.getElementById('fPhone').value.trim(),
+    };
+
+    function showError(msg) {
+      alertEl.textContent = msg;
+      alertEl.classList.remove('hidden');
+      btn.disabled = false;
+      btn.innerHTML = 'Join the club &mdash; R850';
+    }
+
+    if (!body.firstName || !body.lastName) return showError('Please enter your full name.');
+    if (!body.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email))
+      return showError('Please enter a valid email address.');
+    if (!body.phone) return showError('Please enter your phone number.');
+
+    btn.disabled = true;
+    btn.textContent = 'Processing…';
+
+    try {
+      const r = await fetch('/api/create-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await r.json();
+      if (data.redirectUrl) { window.location.href = data.redirectUrl; return; }
+      throw new Error(data.error || 'Failed to create checkout.');
+    } catch (err) {
+      showError(err.message);
+    }
+  });
+
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  init();
+</script>
+
 </body>
 </html>
