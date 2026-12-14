@@ -39,7 +39,7 @@ const ACT_KINDS = [
   { id:'follow_up',  label:'Follow-up' },
 ];
 
-const OWNERS = ['Elad','Divine'];
+let OWNERS = ['Divine','Jordan-Lee'];  // fallback; replaced from ops.staff on load
 
 function pkgStyle(pkg) {
   if (!pkg) return { bg:'rgba(255,255,255,.1)', fg:'#8a8a8a' };
@@ -62,7 +62,23 @@ function daysAgo(dateStr) {
 // ═══════════════════════════════════════════════════════════════════════
 export async function renderPipeline(host) {
   let prospects = [];
+  let actsByProspect = {};   // prospect_id → Set of activity kinds
+  let lastActDate = {};      // prospect_id → most recent activity date
   let filter = { owner:'all', segment:null };
+
+  // load pipeline owners from ops.staff (not hardcoded)
+  async function loadOwners() {
+    const { data } = await app.sb.schema('ops')
+      .from('staff')
+      .select('preferred_name, full_name, role_level')
+      .eq('active', true)
+      .in('role_level', ['manager','staff'])
+      .order('role_level', { ascending: true })
+      .order('preferred_name', { ascending: true });
+    if (data && data.length) {
+      OWNERS = data.map(s => s.preferred_name || s.full_name.split(' ')[0]);
+    }
+  }
 
   async function load() {
     const { data, error } = await pub()
@@ -73,6 +89,25 @@ export async function renderPipeline(host) {
       .order('company_name', { ascending: true });
     if (error) { toast(error.message, true); return; }
     prospects = data || [];
+
+    // load activity kinds per prospect for contact indicators
+    actsByProspect = {};
+    lastActDate = {};
+    if (prospects.length) {
+      const ids = prospects.map(p => p.id);
+      const { data: acts } = await pub()
+        .from('shoot_activities')
+        .select('prospect_id,kind,happened_at')
+        .in('prospect_id', ids)
+        .order('happened_at', { ascending: false });
+      if (acts) {
+        for (const a of acts) {
+          if (!actsByProspect[a.prospect_id]) actsByProspect[a.prospect_id] = new Set();
+          actsByProspect[a.prospect_id].add(a.kind);
+          if (!lastActDate[a.prospect_id]) lastActDate[a.prospect_id] = a.happened_at;
+        }
+      }
+    }
   }
 
   function filtered() {
@@ -164,6 +199,15 @@ export async function renderPipeline(host) {
     wire();
   }
 
+  const CONTACT_ICONS = [
+    { kind:'email',    label:'Emailed',   icon:'✉', color:'#4da3ff' },
+    { kind:'call',     label:'Called',     icon:'✆', color:'#3ddc84' },
+    { kind:'whatsapp', label:'WhatsApp',   icon:'W',  color:'#25d366' },
+    { kind:'meeting',  label:'Met',        icon:'●',  color:'#c77dff' },
+    { kind:'visit',    label:'Visited',    icon:'⌂',  color:'#ffb020' },
+    { kind:'quote_sent',label:'Quoted',    icon:'$',  color:'#c6ff00' },
+  ];
+
   function cardHtml(p, isWon) {
     const sub = [p.suburb, segLabel(p.segment)].filter(Boolean).join(' · ');
     const t = today();
@@ -178,11 +222,26 @@ export async function renderPipeline(host) {
       const c = pkgStyle(p.target_package);
       tagHtml = `<span class="tag" style="background:${c.bg};color:${c.fg}">${esc(p.target_package)}</span>`;
     }
+
+    // contact indicators — show which methods have been used
+    const kinds = actsByProspect[p.id];
+    let contactHtml = '';
+    if (kinds && kinds.size) {
+      const dots = CONTACT_ICONS
+        .filter(c => kinds.has(c.kind))
+        .map(c => `<span title="${c.label}" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:${c.color}22;color:${c.color};font-size:9px;line-height:1">${c.icon}</span>`)
+        .join('');
+      if (dots) contactHtml = `<div style="display:flex;gap:3px;margin-top:5px">${dots}</div>`;
+    } else if (!isWon && p.stage === 'lead') {
+      contactHtml = `<div style="font-size:9px;color:#555;margin-top:5px">Not contacted</div>`;
+    }
+
     return `
       <div class="pc" data-pid="${p.id}" style="cursor:pointer${isWon ? ';border-color:rgba(61,220,132,.3)' : ''}">
         <div class="pn">${esc(p.company_name)}</div>
         <div class="pm">${esc(sub)}${p.why_fit ? '<br>' + esc(clip(p.why_fit, 60)) : ''}</div>
         ${tagHtml}
+        ${contactHtml}
       </div>`;
   }
 
@@ -218,7 +277,7 @@ export async function renderPipeline(host) {
 
     const stageOpts = ['lead','contacted','meeting','proposal','negotiating','won','lost','dormant']
       .map(s => `<option value="${s}" ${p.stage===s?'selected':''}>${cap(s)}</option>`).join('');
-    const ownerOpts = ['','Elad','Divine']
+    const ownerOpts = ['', ...OWNERS]
       .map(o => `<option value="${o}" ${p.assigned_to===o?'selected':''}>${o||'Unassigned'}</option>`).join('');
 
     const sub = [p.suburb, segLabel(p.segment)].filter(Boolean).join(' · ');
@@ -322,9 +381,13 @@ export async function renderPipeline(host) {
       <div style="font-size:10px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase;color:${stage?.color || '#fff'};margin-bottom:14px">${esc(stage?.label || stageId)} · ${cards.length}</div>
       ${cards.map(p => {
         const sub = [p.suburb, segLabel(p.segment)].filter(Boolean).join(' · ');
+        const kinds = actsByProspect[p.id];
+        const dots = kinds ? CONTACT_ICONS.filter(c => kinds.has(c.kind)).map(c =>
+          `<span title="${c.label}" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:${c.color}22;color:${c.color};font-size:8px;line-height:1">${c.icon}</span>`
+        ).join('') : '';
         return `<div class="row" data-jpid="${p.id}" style="cursor:pointer">
           <div class="row-main"><div class="row-title">${esc(p.company_name)}</div>
-          <div class="row-sub">${esc(sub)}${p.assigned_to ? ' · ' + esc(p.assigned_to) : ''}</div></div>
+          <div class="row-sub">${esc(sub)}${p.assigned_to ? ' · ' + esc(p.assigned_to) : ''}${dots ? ' ' : ''}${dots}</div></div>
           ${p.target_package ? `<span class="pill" style="font-size:9px">${esc(p.target_package)}</span>` : ''}
         </div>`;
       }).join('')}
@@ -359,7 +422,7 @@ export async function renderPipeline(host) {
   function openAddForm() {
     const segOpts = 'agency,production_co,video_production,brand_fashion,brand_beauty,brand_food,brand_homeware,brand_jewellery,brand_ecommerce,photographer,content_creator,collective,casting_agency,model_agency,talent_agency,photography_school,film_school,workshop_provider,other'
       .split(',').map(s => `<option value="${s}">${segLabel(s)}</option>`).join('');
-    const ownerOpts = ['','Elad','Divine'].map(o => `<option value="${o}">${o||'Unassigned'}</option>`).join('');
+    const ownerOpts = ['', ...OWNERS].map(o => `<option value="${o}">${o||'Unassigned'}</option>`).join('');
 
     sheet.open(`
       <div style="font-size:16px;font-weight:900;margin-bottom:16px">Add prospect</div>
@@ -477,6 +540,7 @@ export async function renderPipeline(host) {
   }
 
   // ── go ──────────────────────────────────────────────────────────────
+  await loadOwners();
   await load();
   paint();
 }

@@ -1,19 +1,28 @@
 /**
  * Admin utility endpoint — protected by ADMIN_SECRET env var.
  *
- * GET  /api/admin/util?secret=XXX&action=list        — list all confirmed bookings
- * POST /api/admin/util?secret=XXX&action=flush       — delete ALL booking data (test reset)
- * GET  /api/admin/util?secret=XXX&action=test-email  — send a test email via Brevo
+ * Secret is read from the x-admin-secret header (NOT the query string).
+ *
+ * GET  /api/admin/util?action=list        — list all confirmed bookings
+ * POST /api/admin/util?action=flush       — delete ALL booking data (test reset)
+ * GET  /api/admin/util?action=test-email  — send a test email via Brevo
  */
 
 import { kv } from '../_kv.js';
 
 const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
+const ALLOWED_ORIGINS = [
+  'https://shootstudios.co.za',
+  'https://www.shootstudios.co.za',
+];
 
-function setCors(res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+function setCors(req, res) {
+  const origin = req.headers.origin || '';
+  if (ALLOWED_ORIGINS.includes(origin) || process.env.NODE_ENV !== 'production') {
+    res.setHeader('Access-Control-Allow-Origin', origin || '*');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-admin-secret');
 }
 
 function auth(req, res) {
@@ -22,7 +31,8 @@ function auth(req, res) {
     res.status(500).json({ error: 'ADMIN_SECRET env var not set.' });
     return false;
   }
-  if (req.query.secret !== secret) {
+  const provided = req.headers['x-admin-secret'];
+  if (!provided || provided !== secret) {
     res.status(401).json({ error: 'Unauthorized.' });
     return false;
   }
@@ -30,7 +40,7 @@ function auth(req, res) {
 }
 
 export default async function handler(req, res) {
-  setCors(res);
+  setCors(req, res);
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (!auth(req, res)) return;
 
