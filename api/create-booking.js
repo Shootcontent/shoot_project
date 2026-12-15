@@ -66,6 +66,7 @@ function isRestartPromo(duration, date, time) {
 // Festive closure 2026/27, set by Elad on 14 December. Ranges are inclusive.
 // The same list is in index.html; change both together.
 const STUDIO_CLOSED = [
+  { from: '2026-12-16', to: '2026-12-16', label: 'Day of Reconciliation' },
   { from: '2026-12-23', to: '2026-12-27', label: 'Christmas' },
   { from: '2026-12-31', to: '2027-01-04', label: 'New Year' },
 ];
