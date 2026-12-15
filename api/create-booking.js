@@ -25,15 +25,15 @@ const OWNER_EMAILS = ['hello@shootstudios.co.za', 'elad@asapsolutions.co.za'];
 const YOCO_CHARGE_URL = 'https://online.yoco.com/v1/charges/';
 
 const VALID_STUDIOS  = new Set(['curve', 'studio1', 'pool']);
-const VALID_DURATIONS = new Set(['1hr', '90min', '2hrs', '3hrs', '4hrs', 'halfday', 'fullday']);
+const VALID_DURATIONS = new Set(['1hr', '90min', '2hrs', '3hrs', '4hrs', 'halfday', '8hrs', 'fullday']);
 const DATE_RE         = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE         = /^\d{2}:\d{2}$/;
 const EMAIL_RE        = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Pricing tables — mirrors frontend BM.studioPrices
 const STUDIO_PRICES = {
-  curve:   { '90min': 550, '2hrs': 900,  '3hrs': 1350, halfday: 1750, fullday: 3300 },
-  studio1: { '90min': 550, '2hrs': 700,  '3hrs': 1050, halfday: 1650, fullday: 3150 },
+  curve:   { '90min': 550, '2hrs': 900,  '3hrs': 1350, halfday: 1750, '8hrs': 2650, fullday: 3300 },
+  studio1: { '90min': 550, '2hrs': 700,  '3hrs': 1050, halfday: 1650, '8hrs': 2450, fullday: 3150 },
   pool:    { '90min': 850, '2hrs': 1100, '3hrs': 1650, halfday: 2650, fullday: 5300 },
 };
 const PHOTO_PRICES  = { basic: 1400, standard: 2500, premium: 10000 };
@@ -46,7 +46,21 @@ const START_HOURS   = 8;     // 08:00 — before this triggers early-hours surch
 const AFTER_HOURS   = 17;    // 17:00 — after this triggers after-hours surcharge
 
 // Duration → decimal hours
-const DURATION_HOURS = { '1hr': 1, '90min': 1.5, '2hrs': 2, '3hrs': 3, '4hrs': 4, halfday: 5, fullday: 10 };
+const DURATION_HOURS = { '1hr': 1, '90min': 1.5, '2hrs': 2, '3hrs': 3, '4hrs': 4, halfday: 5, '8hrs': 8, fullday: 10 };
+
+// January Restart: 3 hours for the 2-hour price. Weekdays 5–29 Jan 2027,
+// start 08:00–10:00 so the session ends by 13:00. Must match isRestartPromo() in index.html.
+const RESTART = { from: '2027-01-05', to: '2027-01-29', earliestStart: 8, latestStart: 10 };
+function isRestartPromo(duration, date, time) {
+  if (duration !== '3hrs' || !date || !time) return false;
+  if (date < RESTART.from || date > RESTART.to) return false;
+  const dow = new Date(date + 'T00:00:00').getDay();
+  if (dow === 0 || dow === 6) return false;
+  const [h, m] = String(time).split(':').map(Number);
+  const start = h + (m || 0) / 60;
+  return start >= RESTART.earliestStart && start <= RESTART.latestStart;
+}
+
 
 // Studio closed — no bookings taken on these dates, whatever the package.
 // Festive closure 2026/27, set by Elad on 14 December. Ranges are inclusive.
@@ -155,9 +169,8 @@ async function calcServerAmount(body) {
     studioTotal += prices[duration];
   }
 
-  // --- May promo: 3hrs → pay 2hrs price
-  const isInMay = date && new Date(date + 'T00:00:00').getMonth() === 4;
-  if (duration === '3hrs' && isInMay) {
+  // --- January Restart: 3hrs → pay 2hrs price
+  if (isRestartPromo(duration, date, time)) {
     studioTotal = 0;
     for (const s of studios) {
       studioTotal += STUDIO_PRICES[s]['2hrs'];
@@ -269,7 +282,7 @@ function setCors(res) {
 
 // ── Email helpers ─────────────────────────────────────────────────────────────
 
-const DUR_LABELS    = { '1hr': '1 hour', '90min': '90 minutes', '2hrs': '2 hours', '3hrs': '3 hours', '4hrs': '4 hours', halfday: 'Half day (5hrs)', fullday: 'Full day (10hrs)' };
+const DUR_LABELS    = { '1hr': '1 hour', '90min': '90 minutes', '2hrs': '2 hours', '3hrs': '3 hours', '4hrs': '4 hours', halfday: 'Half day (5hrs)', '8hrs': 'Working day (8hrs)', fullday: 'Full day (10hrs)' };
 const STUDIO_NAMES  = { curve: 'The Curve', studio1: 'Studio One', pool: 'The Pool' };
 
 async function sendEmails(booking) {

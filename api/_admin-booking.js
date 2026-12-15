@@ -17,9 +17,9 @@ import crypto from 'crypto';
 import { kv, kvHGetAll } from './_kv.js';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-const DURATION_MINS = { '90min': 90, '2hrs': 120, '3hrs': 180, halfday: 300, fullday: 600 };
+const DURATION_MINS = { '90min': 90, '2hrs': 120, '3hrs': 180, halfday: 300, '8hrs': 480, fullday: 600 };
 const STUDIO_NAMES  = { curve: 'The Curve', studio1: 'Studio One', pool: 'The Pool' };
-const DUR_LABELS    = { '90min': '90 min', '2hrs': '2 hrs', '3hrs': '3 hrs', halfday: 'Half day (5 hrs)', fullday: 'Full day (10 hrs)' };
+const DUR_LABELS    = { '90min': '90 min', '2hrs': '2 hrs', '3hrs': '3 hrs', halfday: 'Half day (5 hrs)', '8hrs': 'Working day (8 hrs)', fullday: 'Full day (10 hrs)' };
 const QUOTE_TTL     = 60 * 60 * 24 * 30;  // 30 days
 const PAYMENT_TTL   = 60 * 60 * 48;        // 48 hours default
 const BUFFER_MINS   = 30;                  // mandatory gap between bookings

@@ -12,7 +12,7 @@ import { kv } from '../_kv.js';
 import { listQuotes } from '../_admin-booking.js';
 
 const STUDIO_NAMES = { curve: 'The Curve', studio1: 'Studio One', pool: 'The Pool' };
-const DUR_LABELS   = { '90min': '90 min', '2hrs': '2 hrs', '3hrs': '3 hrs', halfday: 'Half day', fullday: 'Full day' };
+const DUR_LABELS   = { '90min': '90 min', '2hrs': '2 hrs', '3hrs': '3 hrs', halfday: 'Half day', '8hrs': 'Working day', fullday: 'Full day' };
 
 function normalize(b) {
   const cents = b.amountPaid ?? b.amountCents ?? 0;

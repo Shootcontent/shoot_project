@@ -14,7 +14,7 @@ const OWNER_EMAILS = ['hello@shootstudios.co.za', 'elad@asapsolutions.co.za'];
 
 const YOCO_CHECKOUT_URL = 'https://payments.yoco.com/api/checkouts';
 const STUDIO_NAMES      = { curve: 'The Curve', studio1: 'Studio One', pool: 'The Pool' };
-const DUR_LABELS        = { '90min': '90 min', '2hrs': '2 hrs', '3hrs': '3 hrs', halfday: 'Half day (5 hrs)', fullday: 'Full day (10 hrs)' };
+const DUR_LABELS        = { '90min': '90 min', '2hrs': '2 hrs', '3hrs': '3 hrs', halfday: 'Half day (5 hrs)', '8hrs': 'Working day (8 hrs)', fullday: 'Full day (10 hrs)' };
 
 function setCors(res) {
   res.setHeader('Access-Control-Allow-Origin', 'same-origin');

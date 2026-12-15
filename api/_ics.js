@@ -3,9 +3,9 @@
  * Generates a VCALENDAR event in Africa/Johannesburg (SAST, UTC+2).
  */
 
-const DURATION_MINS = { '90min': 90, '2hrs': 120, '3hrs': 180, halfday: 300, fullday: 600 };
+const DURATION_MINS = { '90min': 90, '2hrs': 120, '3hrs': 180, halfday: 300, '8hrs': 480, fullday: 600 };
 const STUDIO_NAMES  = { curve: 'The Curve', studio1: 'Studio One', pool: 'The Pool' };
-const DUR_LABELS    = { '90min': '90 minutes', '2hrs': '2 hours', '3hrs': '3 hours', halfday: 'Half day (5hrs)', fullday: 'Full day (10hrs)' };
+const DUR_LABELS    = { '90min': '90 minutes', '2hrs': '2 hours', '3hrs': '3 hours', halfday: 'Half day (5hrs)', '8hrs': 'Working day (8hrs)', fullday: 'Full day (10hrs)' };
 
 function pad(n) { return String(n).padStart(2, '0'); }
 

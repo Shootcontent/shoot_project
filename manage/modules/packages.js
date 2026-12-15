@@ -8,14 +8,14 @@ import { app, can } from '../app.js';
 import { $, $$, esc, toast, sheet, rands } from '../ui.js';
 
 const STUDIO_PRICES = {
-  curve:   { '90min': 550,  '2hrs': 900,  '3hrs': 1350, halfday: 1750, fullday: 3300 },
-  studio1: { '90min': 550,  '2hrs': 700,  '3hrs': 1050, halfday: 1650, fullday: 3150 },
+  curve:   { '90min': 550,  '2hrs': 900,  '3hrs': 1350, halfday: 1750, '8hrs': 2650, fullday: 3300 },
+  studio1: { '90min': 550,  '2hrs': 700,  '3hrs': 1050, halfday: 1650, '8hrs': 2450, fullday: 3150 },
   pool:    { '90min': 850,  '2hrs': 1100, '3hrs': 1650, halfday: 2650, fullday: 5300 },
 };
 
 const STUDIO_LABELS = { curve:'The Curve', studio1:'Studio One', pool:'The Pool' };
-const DUR_LABELS = { '90min':'90 min', '2hrs':'2 hours', '3hrs':'3 hours', halfday:'Half day', fullday:'Full day' };
-const DUR_KEYS = ['90min','2hrs','3hrs','halfday','fullday'];
+const DUR_LABELS = { '90min':'90 min', '2hrs':'2 hours', '3hrs':'3 hours', halfday:'Half day', '8hrs':'Working day (8 hrs)', fullday:'Full day' };
+const DUR_KEYS = ['90min','2hrs','3hrs','halfday','8hrs','fullday'];
 
 const PACKAGES = [
   { name:'Agency Day', desc:'Full day for agencies running castings or test shoots. Dedicated studio, priority booking, coffee included.', note:'Leads with: casting agencies, model agencies, talent agencies' },
@@ -41,7 +41,7 @@ export async function renderPackages(host) {
     `<tr>
       <td style="padding:12px 14px 12px 0;border-top:1px solid var(--border);font-weight:700;font-size:13px">${DUR_LABELS[d]}</td>
       ${['curve','studio1','pool'].map(s =>
-        `<td style="padding:12px 14px;border-top:1px solid var(--border);text-align:right;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums">${rands(STUDIO_PRICES[s][d])}</td>`
+        `<td style="padding:12px 14px;border-top:1px solid var(--border);text-align:right;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums">${STUDIO_PRICES[s][d] ? rands(STUDIO_PRICES[s][d]) : '—'}</td>`
       ).join('')}
     </tr>`
   ).join('');

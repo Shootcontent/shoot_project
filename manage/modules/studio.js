@@ -23,6 +23,7 @@ const DURATIONS = [
   { id:'2hrs',    label:'2 hours',            hrs: 2 },
   { id:'3hrs',    label:'3 hours',            hrs: 3 },
   { id:'halfday', label:'Half day (5 hrs)',   hrs: 5 },
+  { id:'8hrs',    label:'Working day (8 hrs)', hrs: 8 },
   { id:'fullday', label:'Full day (10 hrs)',  hrs: 10 },
 ];
 const TIMES = Array.from({ length: 26 }, (_, i) => {

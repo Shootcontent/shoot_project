@@ -8,7 +8,7 @@ import { createQuote, listQuotes } from '../_admin-booking.js';
 import { auditLog } from '../_audit.js';
 
 const VALID_STUDIOS   = new Set(['curve', 'studio1', 'pool']);
-const VALID_DURATIONS = new Set(['90min', '2hrs', '3hrs', 'halfday', 'fullday']);
+const VALID_DURATIONS = new Set(['90min', '2hrs', '3hrs', 'halfday', '8hrs', 'fullday']);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^\d{2}:\d{2}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

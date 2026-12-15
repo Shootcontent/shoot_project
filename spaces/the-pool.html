@@ -117,7 +117,7 @@
             <div class="pricing-row"><span>90 minutes</span><span>R850</span></div>
             <div class="pricing-row"><span>2 hours</span><span>R1,100</span></div>
             <div class="pricing-row" id="promo-3hr">
-              <span>3 hours <span class="promo-row-badge">May Special</span></span>
+              <span>3 hours <span class="promo-row-badge">Jan Restart</span></span>
               <span><span class="promo-original">R1,650</span><span class="promo-price">R1,100</span></span>
             </div>
             <div class="pricing-row"><span>Half day (5 hrs)</span><span>R2,650</span></div>
@@ -145,7 +145,7 @@
 </footer>
 <script>
   document.addEventListener('scroll', () => { document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 60); });
-  if (new Date().getMonth() !== 4) { const r = document.getElementById('promo-3hr'); if (r) r.style.display = 'none'; }
+  { const d = new Date(), t = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); if (t > '2027-01-29') { const r = document.getElementById('promo-3hr'); if (r) r.style.display = 'none'; } } // January Restart ends 29 Jan 2027
 </script>
 </body>
 </html>

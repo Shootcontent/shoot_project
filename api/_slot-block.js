@@ -15,7 +15,7 @@
 
 import { kv, kvHGetAll } from './_kv.js';
 
-const DURATION_MINS = { '90min': 90, '2hrs': 120, '3hrs': 180, halfday: 300, fullday: 600 };
+const DURATION_MINS = { '90min': 90, '2hrs': 120, '3hrs': 180, halfday: 300, '8hrs': 480, fullday: 600 };
 
 function genBlockId() {
   return `BLK-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;

@@ -30,7 +30,7 @@ export const CAP_EXEMPT     = ['agency-day', 'pool-party'];
 
 export function durationTier(d) {
   if (d === '1hr' || d === '90min') return 'short';
-  if (d === 'fullday') return 'fullday';
+  if (d === 'fullday' || d === '8hrs') return 'fullday';
   return 'standard';
 }
 
@@ -62,7 +62,7 @@ export const PACKAGES = {
 
 // Request-only packages (not in PACKAGES because they never enter the pricing path):
 // product-run (R3,750), brand-partner (R3,450/month), agency-day (R5,950)
-// boudoir-session (R2,450), lingerie-lookbook (R3,950) — prices unapproved
+// boudoir-session (R2,450), lingerie-lookbook (R3,950) — approved 14 Dec, check Divine's diary before confirming
 
 export function getPackage(id) {
   return PACKAGES[id] || null;
