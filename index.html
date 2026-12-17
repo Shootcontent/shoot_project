@@ -3929,6 +3929,10 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
         <span class="bm-price-label">Free add-on:</span>
         <span class="bm-price-val" id="sb-free-addon" style="color:#4ade80;">−R0</span>
       </div>
+      <div class="bm-price-row" id="sb-joining-credit-row" style="display:none;">
+        <span class="bm-price-label" style="color:#c6ff00;">Joining credit:</span>
+        <span class="bm-price-val" id="sb-joining-credit" style="color:#c6ff00;">FREE</span>
+      </div>
       <div class="bm-price-divider"></div>
       <div class="bm-total-row">
         <span class="bm-total-label">TOTAL</span>
@@ -4741,15 +4745,15 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     // Package pricing branch
     if (BM.bookingMode === 'package' && BM.packageId) {
       const pkg = PACKAGES[BM.packageId];
-      if (!pkg) return { total: 0, studioTotal: 0, studioOriginal: 0, promoDiscount: 0, promoApplied: false, photoTotal: 0, addonTotal: 0, extraTotal: 0, cameraTotal: 0, surchargeTotal: 0, surchargeLabel: '', discountPct: 0, discountAmt: 0, freeAddonAmt: 0, memberSaving: 0 };
+      if (!pkg) return { total: 0, studioTotal: 0, studioOriginal: 0, promoDiscount: 0, promoApplied: false, photoTotal: 0, addonTotal: 0, extraTotal: 0, cameraTotal: 0, surchargeTotal: 0, surchargeLabel: '', discountPct: 0, discountAmt: 0, freeAddonAmt: 0, memberSaving: 0, joiningCreditApplied: false };
 
       if (pkg.group === 'prepaid') {
-        return { total: pkg.price, studioTotal: 0, studioOriginal: 0, promoDiscount: 0, promoApplied: false, photoTotal: 0, addonTotal: 0, extraTotal: 0, cameraTotal: 0, surchargeTotal: 0, surchargeLabel: '', discountPct: 0, discountAmt: 0, freeAddonAmt: 0, memberSaving: 0, packagePrice: pkg.price };
+        return { total: pkg.price, studioTotal: 0, studioOriginal: 0, promoDiscount: 0, promoApplied: false, photoTotal: 0, addonTotal: 0, extraTotal: 0, cameraTotal: 0, surchargeTotal: 0, surchargeLabel: '', discountPct: 0, discountAmt: 0, freeAddonAmt: 0, memberSaving: 0, joiningCreditApplied: false, packagePrice: pkg.price };
       }
 
       const { surchargeHours, surchargeLabel } = getBookingConditions(BM.date, BM.time, pkg.duration, 0);
       const surchargeTotal = Math.round(surchargeHours * SURCHARGE_RATE);
-      return { total: pkg.price + surchargeTotal, studioTotal: 0, studioOriginal: 0, promoDiscount: 0, promoApplied: false, photoTotal: 0, addonTotal: 0, extraTotal: 0, cameraTotal: 0, surchargeTotal, surchargeLabel, discountPct: 0, discountAmt: 0, freeAddonAmt: 0, memberSaving: 0, packagePrice: pkg.price };
+      return { total: pkg.price + surchargeTotal, studioTotal: 0, studioOriginal: 0, promoDiscount: 0, promoApplied: false, photoTotal: 0, addonTotal: 0, extraTotal: 0, cameraTotal: 0, surchargeTotal, surchargeLabel, discountPct: 0, discountAmt: 0, freeAddonAmt: 0, memberSaving: 0, joiningCreditApplied: false, packagePrice: pkg.price };
     }
 
     const promo = applyPromotion({ duration: BM.duration, date: BM.date, time: BM.time });
@@ -4806,6 +4810,21 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     const { surchargeHours, surchargeLabel } = getBookingConditions(BM.date, BM.time, BM.duration, BM.extraHours);
     const surchargeTotal = Math.round(surchargeHours * SURCHARGE_RATE);
 
+    // Joining credit: free studio hire when eligible
+    let joiningCreditApplied = false;
+    if (typeof DC !== 'undefined' && DC.applied && DC.isMember && DC.joiningCreditRemaining > 0 && isCreditEligibleClient()) {
+      joiningCreditApplied = true;
+    }
+
+    // When joining credit applies, studio hire + extra + surcharge are free
+    if (joiningCreditApplied) {
+      return { studioTotal, studioOriginal, promoDiscount: 0, promoApplied: false,
+               photoTotal, addonTotal, assistTotal, extraTotal, cameraTotal, surchargeTotal, surchargeLabel,
+               discountPct: 0, discountAmt: 0, freeAddonAmt: 0, memberSaving: 0,
+               joiningCreditApplied: true,
+               total: addonTotal + cameraTotal + photoTotal };
+    }
+
     let discountable  = studioTotal + addonTotal + extraTotal + cameraTotal; // studio hire + equipment only
 
     // Member perk: one free add-on (cheapest)
@@ -4850,7 +4869,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
     return { studioTotal, studioOriginal, promoDiscount, promoApplied: promo.applied,
              photoTotal, addonTotal, assistTotal, extraTotal, cameraTotal, surchargeTotal, surchargeLabel,
-             discountPct, discountAmt, freeAddonAmt, memberSaving,
+             discountPct, discountAmt, freeAddonAmt, memberSaving, joiningCreditApplied: false,
              total: subtotal - discountAmt - freeAddonAmt };
   }
 
@@ -4917,7 +4936,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     const calcResult = calcTotal();
     const { studioTotal, studioOriginal, promoDiscount, promoApplied,
             photoTotal, addonTotal, assistTotal, extraTotal, cameraTotal, surchargeTotal,
-            discountPct, discountAmt, freeAddonAmt, memberSaving, total } = calcResult;
+            discountPct, discountAmt, freeAddonAmt, memberSaving, joiningCreditApplied, total } = calcResult;
 
     // Package mode: show/hide package-specific sidebar elements
     const inPkgMode = BM.bookingMode === 'package' && BM.packageId;
@@ -5040,6 +5059,14 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       freeAddonRow.style.display = '';
     } else {
       freeAddonRow.style.display = 'none';
+    }
+
+    // Joining credit row
+    const jcRow = document.getElementById('sb-joining-credit-row');
+    if (joiningCreditApplied) {
+      jcRow.style.display = '';
+    } else {
+      jcRow.style.display = 'none';
     }
 
     document.getElementById('sb-total').textContent = fmt(total);
@@ -5343,7 +5370,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   // PAYMENT FLOW
   // ══════════════════════════════════════════
     function buildPaymentSummary() {
-    const { total, promoApplied, promoDiscount, discountAmt, freeAddonAmt, memberSaving } = calcTotal();
+    const { total, promoApplied, promoDiscount, discountAmt, freeAddonAmt, memberSaving, joiningCreditApplied } = calcTotal();
     const studioNames = { curve: 'The Curve', studio1: 'Studio One', pool: 'The Pool Area' };
     const durLabels   = { '1hr': '1 hr', '90min': '90 min', '2hrs': '2 hrs', '3hrs': '3 hrs', '4hrs': '4 hrs', halfday: 'Half day', '8hrs': 'Working day', fullday: 'Full day' };
     const selected    = Object.keys(BM.studios).filter(id => BM.studios[id]);
@@ -5376,13 +5403,14 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
         <span style="font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.6);">Total Due</span>
         <span style="font-size:30px;font-weight:900;color:#c6ff00;">${fmt(total)}</span>
       </div>
+      ${joiningCreditApplied ? `<div style="font-size:12px;color:#c6ff00;background:#1a1a1a;padding:8px 12px;border-radius:6px;margin-top:4px;">SHOOT. Club — Joining credit applied (${DC.joiningCreditRemaining} remaining)</div>` : ''}
       ${promoApplied ? `<div style="font-size:12px;color:#c6ff00;padding:4px 0;">✦ January Restart applied — saved ${fmt(promoDiscount)}</div>` : ''}
-      ${DC.applied && DC.isMember && memberSaving > 0 ? `<div style="font-size:12px;color:#c6ff00;background:#1a1a1a;padding:8px 12px;border-radius:6px;margin-top:4px;">SHOOT. Club — saving ${fmt(memberSaving)}${freeAddonAmt > 0 ? ' (incl. free add-on)' : ''}</div>` : ''}
+      ${!joiningCreditApplied && DC.applied && DC.isMember && memberSaving > 0 ? `<div style="font-size:12px;color:#c6ff00;background:#1a1a1a;padding:8px 12px;border-radius:6px;margin-top:4px;">SHOOT. Club — saving ${fmt(memberSaving)}${freeAddonAmt > 0 ? ' (incl. free add-on)' : ''}</div>` : ''}
       ${!DC.isMember && discountAmt > 0 ? `<div style="font-size:12px;color:#c6ff00;padding:2px 0;">${DC.code} discount — saved ${fmt(discountAmt)}</div>` : ''}
     `;
-    const { total: t } = calcTotal();
+    const { total: t, joiningCreditApplied: jc } = calcTotal();
     const payBtn = document.getElementById('bm-pay-btn');
-    if (payBtn) payBtn.textContent = `Pay ${fmt(t)} Now`;
+    if (payBtn) payBtn.textContent = (t === 0 && jc) ? 'Confirm Booking — Free Session' : (t === 0 ? 'Confirm Booking' : `Pay ${fmt(t)} Now`);
   }
 
   async function processPayment() {
@@ -5390,10 +5418,9 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     const errDiv = document.getElementById('bm-pay-error');
     errDiv.style.display = 'none';
     btn.disabled    = true;
-    btn.textContent = 'Preparing payment…';
-
     const selected = Object.keys(BM.studios).filter(id => BM.studios[id]);
-    const { total } = calcTotal();
+    const { total, joiningCreditApplied: jcApplied } = calcTotal();
+    btn.textContent = (total === 0 && jcApplied) ? 'Confirming your session…' : 'Preparing payment…';
     const inPkg = BM.bookingMode === 'package' && BM.packageId;
     const pkgDef = inPkg ? PACKAGES[BM.packageId] : null;
 
@@ -5463,7 +5490,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       errDiv.textContent   = err.message || 'Could not start payment. Please try again.';
       errDiv.style.display = 'block';
       btn.disabled         = false;
-      btn.textContent      = `Pay ${fmt(total)} Now`;
+      btn.textContent      = (total === 0 && jcApplied) ? 'Confirm Booking — Free Session' : `Pay ${fmt(total)} Now`;
     }
   }
 
@@ -5860,7 +5887,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
 /* ── Discount Code (booking modal) ── */
 const DC = { code: null, discount: 0, discountType: 'percent', discountFixed: 0, applied: false,
-             isMember: false, memberCode: null, memberId: null, memberRate: 0, memberRateLabel: '', memberTier: '', remainingCapCents: 0 };
+             isMember: false, memberCode: null, memberId: null, memberRate: 0, memberRateLabel: '', memberTier: '', remainingCapCents: 0, joiningCreditRemaining: 0 };
 
 function getMemberRateClient(date, time) {
   if (!date) return 0;
@@ -5876,6 +5903,20 @@ function getMemberRateClient(date, time) {
   }
   // Other weekday = 10%
   return 10;
+}
+
+function isCreditEligibleClient() {
+  if (BM.bookingMode === 'package') return false;
+  if (BM.duration !== '90min') return false;
+  const selected = Object.keys(BM.studios).filter(id => BM.studios[id]);
+  if (!selected.some(s => s === 'curve' || s === 'studio1')) return false;
+  if (!BM.date || !BM.time) return false;
+  const d = new Date(BM.date + 'T00:00:00');
+  const dow = d.getDay();
+  if (dow < 1 || dow > 4) return false;
+  const [hh, mm] = BM.time.split(':').map(Number);
+  const startHour = hh + mm / 60;
+  return startHour >= 8 && startHour < 13;
 }
 
 window.applyDiscountCode = async function () {
@@ -5916,6 +5957,7 @@ window.applyDiscountCode = async function () {
         DC.memberRateLabel  = data.memberRateLabel;
         DC.memberTier       = data.memberTier;
         DC.remainingCapCents = data.remainingCapCents;
+        DC.joiningCreditRemaining = data.joiningCreditRemaining || 0;
         DC.discount         = 0;
         DC.discountType     = 'percent';
         DC.discountFixed    = 0;
@@ -6003,6 +6045,7 @@ window.submitEntryMember = async function () {
       DC.memberRateLabel  = data.memberRateLabel;
       DC.memberTier       = data.memberTier;
       DC.remainingCapCents = data.remainingCapCents;
+      DC.joiningCreditRemaining = data.joiningCreditRemaining || 0;
       DC.applied          = true;
 
       // Pre-fill details
@@ -6229,7 +6272,7 @@ const _origOpen = window.openBookingModal;
 window.openBookingModal = function (preStudio, opts) {
   DC.code = null; DC.discount = 0; DC.discountType = 'percent'; DC.discountFixed = 0; DC.applied = false;
   DC.isMember = false; DC.memberCode = null; DC.memberId = null; DC.memberRate = 0;
-  DC.memberRateLabel = ''; DC.memberTier = ''; DC.remainingCapCents = 0;
+  DC.memberRateLabel = ''; DC.memberTier = ''; DC.remainingCapCents = 0; DC.joiningCreditRemaining = 0;
   const inp = document.getElementById('bm-discount-input');
   const sts = document.getElementById('bm-discount-status');
   const btn = document.getElementById('bm-discount-btn');

@@ -1,5 +1,5 @@
 import { getCoupon } from './_coupon.js';
-import { getMemberByCode, getMemberByEmail, getRemainingCap } from './_member.js';
+import { getMemberByCode, getMemberByEmail, getRemainingCap, hasJoiningCredit } from './_member.js';
 import { getMemberRate } from './_member-discount.js';
 
 function setCors(res) {
@@ -40,6 +40,10 @@ export default async function handler(req, res) {
       const { rate, label } = getMemberRate(date, time);
       const remainingCapCents = await getRemainingCap(member.memberId);
 
+      const creditRemaining = hasJoiningCredit(member)
+        ? (member.joiningCreditTotal ?? 2) - (member.joiningCreditUsed ?? 0)
+        : 0;
+
       return res.status(200).json({
         valid:            true,
         isMember:         true,
@@ -49,6 +53,7 @@ export default async function handler(req, res) {
         memberRate:       rate,
         memberRateLabel:  label,
         remainingCapCents,
+        joiningCreditRemaining: creditRemaining,
         firstName:        member.firstName || '',
         lastName:         member.lastName || '',
         phone:            member.phone || '',

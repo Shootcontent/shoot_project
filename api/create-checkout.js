@@ -15,7 +15,7 @@ import { kv, kvHGetAll } from './_kv.js';
 import { getCoupon } from './_coupon.js';
 import { icsAttachment } from './_ics.js';
 import { isWeekendCutoff } from './_weekend-cutoff.js';
-import { getMemberByEmail, getMemberByCode, getRemainingCap, MEMBERSHIP_PRICE } from './_member.js';
+import { getMemberByEmail, getMemberByCode, getRemainingCap, MEMBERSHIP_PRICE, isCreditEligible, hasJoiningCredit, useJoiningCredit } from './_member.js';
 import { calcMemberDiscount } from './_member-discount.js';
 import { getPackage, isBookable, isPrepaid } from './_packages.js';
 
@@ -148,8 +148,9 @@ async function calcAmount(body) {
   if (lensChoice && rentalDuration) camera += LENS_PRICES[lensChoice]?.[rentalDuration] || 0;
   const surcharge  = time ? Math.round(getSurchargeHours(date, time, duration, extraHours) * SURCHARGE_RATE) : 0;
 
-  // Member perk: one free add-on per booking
+  // Member perk: one free add-on per booking + joining credit
   let freeAddonAmt = 0;
+  let joiningCreditUsed = false;
   const bookingEmail = (body.email || '').toLowerCase().trim();
   const normalMemberCode = (memberCode || '').toUpperCase().trim();
 
@@ -160,6 +161,12 @@ async function calcAmount(body) {
     if (member && member.email === bookingEmail && member.status === 'active' &&
         (!member.expiresAt || new Date(member.expiresAt) > new Date())) {
       validMember = member;
+
+      // Joining credit: free 90min session on Curve/Studio One, Mon–Thu 08:00–13:00
+      if (isCreditEligible({ studios, date, time, duration }) && hasJoiningCredit(member)) {
+        joiningCreditUsed = true;
+      }
+
       // Free add-on: subtract cheapest add-on
       if (addons && addons.length > 0) {
         const addonPrices = addons.map(a => ADDON_PRICES[a] || 0).filter(p => p > 0);
@@ -169,6 +176,11 @@ async function calcAmount(body) {
         }
       }
     }
+  }
+
+  // Joining credit → entire studio booking is free (addons/equipment still charged)
+  if (joiningCreditUsed) {
+    return { total: addonAmt + camera + photoAmt, memberSavedCents: 0, memberId: validMember?.memberId || null, joiningCredit: true };
   }
 
   const discountable = studio + extra + addonAmt + camera; // studio hire + equipment only
@@ -321,6 +333,7 @@ export default async function handler(req, res) {
   const amountRands = typeof calcResult === 'object' ? calcResult.total : calcResult;
   const memberSavedCents = typeof calcResult === 'object' ? calcResult.memberSavedCents : 0;
   const memberIdForSavings = typeof calcResult === 'object' ? calcResult.memberId : null;
+  const isJoiningCredit = typeof calcResult === 'object' && calcResult.joiningCredit === true;
   const finalAmount = Math.max(0, amountRands); // defensive: never negative
   const amountCents = finalAmount * 100;
 
@@ -403,6 +416,7 @@ export default async function handler(req, res) {
       memberCode:     (body.memberCode || '').toUpperCase().trim() || null,
       memberSavedCents: memberSavedCents || 0,
       memberId:       memberIdForSavings || null,
+      joiningCredit:  isJoiningCredit,
       amountCents,
       paymentStatus:  'pending',
       bookingStatus:  'pending',
@@ -444,7 +458,13 @@ export default async function handler(req, res) {
         }).catch(() => {});
       }
 
-      console.log(`[create-checkout] free booking confirmed bookingId=${bookingId} discount=${bookingRecord.discountCode} amount=R0`);
+      // Consume joining credit if applicable
+      if (isJoiningCredit && memberIdForSavings) {
+        useJoiningCredit(memberIdForSavings).catch(e =>
+          console.error('[create-checkout] useJoiningCredit:', e));
+      }
+
+      console.log(`[create-checkout] free booking confirmed bookingId=${bookingId} discount=${bookingRecord.discountCode} joiningCredit=${isJoiningCredit} amount=R0`);
 
       succeeded = true;
       return res.status(200).json({ freeBooking: true, bookingId });
