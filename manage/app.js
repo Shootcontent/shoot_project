@@ -239,6 +239,7 @@ async function boot(token) {
   if (error || !staff) { bootError('Could not load your profile.'); return; }
   app.me = staff;
   app.authMethod = claims.amr || 'passkey';
+  try { localStorage.setItem('shoot_last_user', staff.login_code); } catch(e) {}
 
   // Which screens this person may open
   const { data: access } = await app.sb
