@@ -22,6 +22,8 @@ const DURATION_HOURS = { '1hr': 1, '90min': 1.5, '2hrs': 2, '3hrs': 3, '4hrs': 4
 // January Restart: 3 hours for the 2-hour price. Weekdays 5–29 Jan 2027,
 // start 08:00–10:00 so the session ends by 13:00. Must match isRestartPromo() in index.html.
 const RESTART = { from: '2027-01-05', to: '2027-01-29', earliestStart: 8, latestStart: 10 };
+// Display gate — advertising hidden until this date. Pricing (isRestartPromo) stays active.
+const RESTART_VISIBLE_FROM = '2027-01-01';
 function isRestartPromo(duration, date, time) {
   if (duration !== '3hrs' || !date || !time) return false;
   if (date < RESTART.from || date > RESTART.to) return false;

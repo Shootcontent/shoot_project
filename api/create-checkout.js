@@ -48,6 +48,8 @@ const DURATION_HOURS = { '1hr': 1, '90min': 1.5, '2hrs': 2, '3hrs': 3, '4hrs': 4
 // January Restart: 3 hours for the 2-hour price. Weekdays 5–29 Jan 2027,
 // start 08:00–10:00 so the session ends by 13:00. Must match isRestartPromo() in index.html.
 const RESTART = { from: '2027-01-05', to: '2027-01-29', earliestStart: 8, latestStart: 10 };
+// Display gate — advertising hidden until this date. Pricing (isRestartPromo) stays active.
+const RESTART_VISIBLE_FROM = '2027-01-01';
 function isRestartPromo(duration, date, time) {
   if (duration !== '3hrs' || !date || !time) return false;
   if (date < RESTART.from || date > RESTART.to) return false;
@@ -58,6 +60,19 @@ function isRestartPromo(duration, date, time) {
   return start >= RESTART.earliestStart && start <= RESTART.latestStart;
 }
 
+
+// Festive closure 2026/27, set by Elad on 14 December. Ranges are inclusive.
+// The same list is in index.html and create-booking.js; change all together.
+const STUDIO_CLOSED = [
+  { from: '2026-12-16', to: '2026-12-16', label: 'Day of Reconciliation' },
+  { from: '2026-12-23', to: '2026-12-27', label: 'Christmas' },
+  { from: '2026-12-31', to: '2027-01-04', label: 'New Year' },
+];
+
+function closedPeriod(date) {
+  if (!date) return null;
+  return STUDIO_CLOSED.find(p => date >= p.from && date <= p.to) || null;
+}
 
 const SA_HOLIDAYS = new Set([
   '2025-01-01','2025-03-21','2025-04-18','2025-04-21','2025-04-28',
@@ -314,6 +329,9 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Invalid duration.' });
     if (!date || !DATE_RE.test(date) || date < new Date().toISOString().split('T')[0])
       return res.status(400).json({ error: 'Invalid or past date.' });
+    const closed = closedPeriod(date);
+    if (closed)
+      return res.status(403).json({ error: `The studio is closed for ${closed.label}, from ${closed.from} to ${closed.to}. Please pick a date outside that period.` });
     if (isWeekendCutoff(date))
       return res.status(403).json({ error: 'Weekend bookings close on Friday at 4:00 PM. Please contact us directly to arrange a weekend session.', weekendCutoff: true });
     if (!time || !TIME_RE.test(time))

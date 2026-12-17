@@ -1972,7 +1972,8 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 </section>
 
 <!-- JANUARY RESTART BANNER (id kept as may-promo for the existing styles) -->
-<section id="may-promo">
+<!-- Hidden until RESTART_VISIBLE_FROM (JS gates display on load) -->
+<section id="may-promo" style="display:none">
   <!-- Atmospheric background layers -->
   <div class="promo-bg-block promo-bg-block--1" aria-hidden="true"></div>
   <div class="promo-bg-block promo-bg-block--2" aria-hidden="true"></div>
@@ -2394,6 +2395,18 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 .bm-choice--guest  .bm-choice-ghost { color:rgba(0,0,0,.08); }
 .bm-choice:hover .bm-choice-ghost { transform:translateY(-58%) scale(1.07); }
 
+/* Join the club pill — absolutely positioned so both halves stay bottom-aligned */
+.bm-join-club-btn {
+  position:absolute; top:20px; left:20px; z-index:2;
+  display:inline-flex; align-items:center; gap:4px;
+  padding:10px 20px;
+  font-family:var(--font-body); font-size:12px; font-weight:800;
+  letter-spacing:1.5px; text-transform:uppercase; text-decoration:none;
+  color:#c6ff00; border:2px solid #c6ff00; border-radius:30px;
+  background:transparent; transition:background .2s, color .2s;
+}
+.bm-join-club-btn:hover { background:#c6ff00; color:#000; }
+
 .bm-choice-body { position:relative; z-index:1; width:100%; }
 .bm-choice-kicker {
   display:block; font-size:10px; font-weight:800; letter-spacing:2px;
@@ -2455,6 +2468,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   .bm-choice-perks li::before { margin-top:7px; }
   .bm-choice-go { font-size:10px; letter-spacing:1px; margin-top:14px; }
   .bm-choice-ghost { font-size:132px; right:-10px; letter-spacing:-7px; }
+  .bm-join-club-btn { top:14px; left:14px; padding:8px 16px; font-size:11px; }
   .bm-sheet.bm-entry #bm-entry-member-form { margin:22px 16px; }
 }
 
@@ -3242,6 +3256,10 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
             <div id="bm-entry-member-card" class="bm-choice bm-choice--member" role="button" tabindex="0"
                  onclick="showEntryMemberLogin()"
                  onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showEntryMemberLogin();}">
+              <!-- Join the club — absolutely positioned so it stays out of flow -->
+              <a href="/membership.html" class="bm-join-club-btn"
+                 onclick="event.stopPropagation();"
+                 onkeydown="event.stopPropagation();">JOIN THE CLUB &nbsp;→</a>
               <span class="bm-choice-ghost" aria-hidden="true">01</span>
               <div class="bm-choice-body">
                 <span class="bm-choice-kicker">Already with us</span>
@@ -3434,7 +3452,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
                   <option value="">Select...</option>
                   <option value="90min">90 minutes</option>
                   <option value="2hrs">2 hours</option>
-                  <option value="3hrs">3 hours ★ January Restart</option>
+                  <option value="3hrs">3 hours</option>
                   <option value="halfday">Half day (5hrs)</option>
                   <option value="8hrs">Working day (8hrs)</option>
                   <option value="fullday">Full day (10hrs)</option>
@@ -4116,6 +4134,14 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
   // so the session ends by 13:00. Must match isRestartPromo() in
   // api/create-booking.js, api/create-checkout.js and api/admin/_calc-price.js.
   const RESTART = { from: '2027-01-05', to: '2027-01-29', earliestStart: 8, latestStart: 10 };
+
+  // Display gate — hide all January Restart advertising until this date.
+  // Does NOT affect isRestartPromo() pricing — a December visitor booking a
+  // January slot still gets the discount silently.
+  const RESTART_VISIBLE_FROM = '2027-01-01';
+  function isRestartVisible() {
+    return new Date().toISOString().slice(0, 10) >= RESTART_VISIBLE_FROM;
+  }
   function isRestartPromo(duration, dateStr, timeStr) {
     if (duration !== '3hrs' || !dateStr || !timeStr) return false;
     if (dateStr < RESTART.from || dateStr > RESTART.to) return false;
@@ -4972,18 +4998,18 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
       sbStudio.textContent = fmt(studioTotal);
     }
 
-    // Promo discount row
+    // Promo discount row (hidden until RESTART_VISIBLE_FROM)
     const promoSideRow = document.getElementById('sb-promo-row');
-    if (promoApplied && promoDiscount > 0) {
+    if (isRestartVisible() && promoApplied && promoDiscount > 0) {
       document.getElementById('sb-promo-discount').textContent = '−' + fmt(promoDiscount);
       promoSideRow.classList.add('visible');
     } else {
       promoSideRow.classList.remove('visible');
     }
 
-    // Promo strip above duration fields
+    // Promo strip above duration fields (hidden until RESTART_VISIBLE_FROM)
     const promoStrip = document.getElementById('bm-promo-strip');
-    if (promoApplied) {
+    if (isRestartVisible() && promoApplied) {
       promoStrip.classList.add('visible');
     } else {
       promoStrip.classList.remove('visible');
@@ -5594,6 +5620,12 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
   // Override href="#book" buttons to open modal instead
   document.addEventListener('DOMContentLoaded', () => {
+    // Show January Restart advertising only after the visibility date
+    if (isRestartVisible()) {
+      document.getElementById('may-promo').style.display = '';
+      const opt3hrs = document.querySelector('#bm-duration option[value="3hrs"]');
+      if (opt3hrs) opt3hrs.textContent = '3 hours ★ January Restart';
+    }
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     window.scrollTo(0, 0);
     document.querySelectorAll('a[href="#book"]').forEach(a => {
