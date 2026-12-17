@@ -5890,18 +5890,16 @@ const DC = { code: null, discount: 0, discountType: 'percent', discountFixed: 0,
              isMember: false, memberCode: null, memberId: null, memberRate: 0, memberRateLabel: '', memberTier: '', remainingCapCents: 0, joiningCreditRemaining: 0 };
 
 function getMemberRateClient(date, time) {
-  if (!date) return 0;
+  if (!date) return 10;
   const d = new Date(date + 'T00:00:00');
   const dow = d.getDay();
-  // Weekend = no discount
-  if (dow === 0 || dow === 6) return 0;
-  // Mon-Thu off-peak (08:00-13:00) = 25%
+  // Mon-Thu off-peak (08:00-13:00) = 15%
   if (dow >= 1 && dow <= 4 && time) {
     const [hh, mm] = time.split(':').map(Number);
     const startHour = hh + mm / 60;
-    if (startHour >= 8 && startHour < 13) return 25;
+    if (startHour >= 8 && startHour < 13) return 15;
   }
-  // Other weekday = 10%
+  // All other hours (incl weekends/holidays) = 10%
   return 10;
 }
 

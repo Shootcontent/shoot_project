@@ -103,9 +103,8 @@ export default async function handler(req, res) {
         joiningCreditExpires: member.joining_credit_expires,
       },
       rates: {
-        offPeak:    isFounding ? 30 : 25,
-        weekday:    isFounding ? 15 : 10,
-        weekend:    0,
+        offPeak:    isFounding ? 20 : 15,
+        other:      isFounding ? 15 : 10,
         isFounding,
       },
       savings: (savings || []).map(s => ({
