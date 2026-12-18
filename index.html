@@ -3126,6 +3126,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 .bm-pkg-c .pkg-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
 .bm-pkg-c .pkg-chip{font-size:9px;letter-spacing:.4px;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.07);color:#9a9a9a}
 .bm-pkg-c .pkg-chip.rule{background:rgba(198,255,0,.12);color:#c6ff00}
+.bm-pkg-c .pkg-ask-cta{margin-top:10px;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#c6ff00}
 .bm-pkg-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
 @media(max-width:700px){.bm-pkg-mini{grid-template-columns:1fr}}
 .bm-pkg-mini .bm-pkg-c{padding:10px}.bm-pkg-mini .bm-pkg-c .ds{display:none}
@@ -3345,7 +3346,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
                 <div class="gnum">01</div>
                 <div class="gt">Creators &amp;<br>portraits</div>
                 <div class="gd">Portraits, headshots, reels and personal branding. One or two people, in and out.</div>
-                <div class="gf"><span>6 packages · from R450</span><span>→</span></div>
+                <div class="gf"><span>8 packages · from R450</span><span>→</span></div>
               </div>
               <div class="bm-g" onclick="showPkgGroup('agencies')">
                 <div class="gnum">03</div>
@@ -4278,6 +4279,8 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
   function peopleRule(id, p) {
     if (!p || (id && CAP_EXEMPT.includes(id))) return null;
+    const pkg = PACKAGES[id];
+    if (pkg && pkg.maxPeople) return { included: pkg.maxPeople, cap: pkg.maxPeople, extra: 0 };
     const room = ROOM_CAP[p.studio];
     if (!room) return null;
     const tier = durationTier(p.duration);
@@ -4290,9 +4293,11 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     'headshot-hour':    { name: 'Headshot Hour',    group: 'creators',  price: 450,  studio: 'studio1', duration: '1hr',    dayRule: 'mon-thu', startWindow: null,          included: 'lighting' },
     'power-90':         { name: 'The Power 90',     group: 'creators',  price: 550,  studio: 'studio1', duration: '90min',  dayRule: 'any',     startWindow: null,          included: 'two-light setup; 4 people included, max 6' },
     'early-call':       { name: 'The Early Call',    group: 'creators',  price: 595,  studio: 'studio1', duration: '2hrs',   dayRule: 'mon-thu', startWindow: [8, 13],       included: 'lighting' },
-    'student-rate':     { name: 'Student Rate',      group: 'creators',  price: 495,  studio: 'studio1', duration: '2hrs',   dayRule: 'mon-thu', startWindow: [8, 13],       included: 'lighting; max 2 people; card checked on arrival' },
+    'student-rate':     { name: 'Student Rate',      group: 'creators',  price: 495,  studio: 'studio1', duration: '2hrs',   dayRule: 'mon-thu', startWindow: [8, 13],       included: 'lighting; max 2 people; card checked on arrival', maxPeople: 2 },
     'creator-session':  { name: 'Creator Session',   group: 'creators',  price: 1150, studio: 'studio1', duration: '3hrs',   dayRule: 'any',     startWindow: null,          included: 'mic, sunset lamp, snoot' },
     'reel-run':         { name: 'The Reel Run',      group: 'creators',  price: 1450, studio: 'studio1', duration: '4hrs',   dayRule: 'any',     startWindow: null,          included: 'mic, RGB, sunset lamp' },
+    'ten-portraits':    { name: 'Ten Portraits',     group: 'creators',  price: 900,  studio: 'studio1', duration: '1hr',    dayRule: 'mon-thu', startWindow: [8, 16],       included: '2 looks, 10 edited images; shot by Wilsy Kituka', photographer: 'wilsy', maxPeople: 2 },
+    'frames-25':        { name: 'Twenty-Five Frames', group: 'creators', price: 3450, studio: 'studio1', duration: '3hrs',   dayRule: 'mon-thu', startWindow: [8, 14],       included: '3 looks, 25 edited images + social layouts; styled and shot by Divine Buya', photographer: 'divine', maxPeople: 2 },
     'pool-party':       { name: 'The Pool Party',    group: 'agencies',  price: 5300, studio: 'pool',    duration: 'fullday', dayRule: 'any',    startWindow: null,          included: 'full day outdoor' },
     'block-10':         { name: 'The Block — 10',    group: 'prepaid',   price: 2950, hours: 10, rate: 295, validMonths: 6, studios: ['studio1', 'curve'] },
     'block-20':         { name: 'The Block — 20',    group: 'prepaid',   price: 5400, hours: 20, rate: 270, validMonths: 9, studios: ['studio1', 'curve'] },
@@ -4302,7 +4307,7 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
     creators: {
       title: 'Creators & portraits',
       sub: 'Studio One, lighting set up and ready. Pick the length that suits the shoot.',
-      packages: ['headshot-hour','power-90','early-call','student-rate','creator-session','reel-run'],
+      packages: ['headshot-hour','power-90','early-call','student-rate','creator-session','reel-run','ten-portraits','frames-25'],
     },
     agencies: {
       title: 'Agencies & film',
@@ -4359,9 +4364,15 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
 
     group.packages.forEach(id => {
       const p = PACKAGES[id];
+      const isRequest = !!p.photographer; // photographer packages go to WhatsApp
       const card = document.createElement('div');
       card.className = 'bm-pkg-c';
-      card.onclick = () => selectPackage(id);
+      if (isRequest) {
+        card.onclick = () => window.open('https://wa.me/27609948107?text=' + encodeURIComponent('Hi SHOOT. — I\u2019d like to ask about ' + p.name + ' (R' + p.price.toLocaleString('en-ZA') + ')'), '_blank');
+        card.style.cursor = 'pointer';
+      } else {
+        card.onclick = () => selectPackage(id);
+      }
 
       let desc = '';
       let chips = '';
@@ -4373,17 +4384,16 @@ src="https://www.facebook.com/tr?id=814230861395059&ev=PageView&noscript=1"
         desc = (DUR_LABELS[p.duration] || p.duration) + ' · ' + p.included;
         if (p.dayRule === 'mon-thu') chips += '<span class="pkg-chip rule">Mon–Thu</span>';
         else chips += '<span class="pkg-chip">Any day</span>';
-        if (p.startWindow) chips += `<span class="pkg-chip rule">${String(p.startWindow[0]).padStart(2,'0')}:00–${String(p.startWindow[1]).padStart(2,'0')}:00</span>`;
-        if (id === 'student-rate') chips += '<span class="pkg-chip rule">Max 2 people</span>';
-        else {
-          const r = peopleRule(id, p);
-          if (r) chips += `<span class="pkg-chip rule">${r.included === r.cap
-            ? 'Max ' + r.cap + ' people'
-            : r.included + ' people, max ' + r.cap}</span>`;
-        }
+        if (p.startWindow) chips += `<span class="pkg-chip rule">Start by ${String(p.startWindow[1]).padStart(2,'0')}:00</span>`;
+        const r = peopleRule(id, p);
+        if (r) chips += `<span class="pkg-chip rule">${r.included === r.cap
+          ? 'Max ' + r.cap + ' people'
+          : r.included + ' people, max ' + r.cap}</span>`;
+        if (p.photographer) chips += `<span class="pkg-chip">${p.included.match(/shot by .+/i)?.[0] || p.photographer}</span>`;
       }
 
-      card.innerHTML = `<div class="nm">${p.name}</div><div class="pr">R${p.price.toLocaleString('en-ZA')}</div><div class="ds">${desc}</div><div class="pkg-chips">${chips}</div>`;
+      const ctaLabel = isRequest ? 'Ask about this' : '';
+      card.innerHTML = `<div class="nm">${p.name}</div><div class="pr">R${p.price.toLocaleString('en-ZA')}</div><div class="ds">${desc}</div><div class="pkg-chips">${chips}</div>${isRequest ? '<div class="pkg-ask-cta">' + ctaLabel + '</div>' : ''}`;
       container.appendChild(card);
     });
 
